@@ -32,10 +32,11 @@ Logo projet        : assets/images/logo_taskforce.png
 >   - aucun secret ne sort ;
 >   - quand l'agent a lu un contenu extérieur et a des données de l'entreprise en main, une sortie attend une personne.
 >
->   C'est une exception à R1 pour le web, à confirmer par la Présidence.
+>   C'est une exception à R1, limitée à la lecture du web, confirmée par la Présidence le 01/12/2026 : les écritures,
+>   les push et les fusions gardent R1 entier.
 > - **Ce qui sort** :
 >   - la gestion de projet et ce qui s'y rattache : tickets, cycles, backlog, roadmap, tableaux, notes, la vue Workflow, Cortex ;
->   - W3 à W5, à confirmer ;
+>   - W3 à W5, c'est-à-dire le moteur de processus, son édition et sa vue (confirmé le 01/12/2026) ;
 >   - tout ce qui gelait ou se masquait.
 >
 >   Les connecteurs restent et s'ouvrent à tous les agents.
@@ -58,10 +59,12 @@ Logo projet        : assets/images/logo_taskforce.png
 >      ce qu'il permet de brancher ; GitLab, Jira, Teams.
 >
 >   Soit 12 à 17 semaines de travail, et deux à trois mois avec deux lots en parallèle.
-> - **Les critères de la v1** :
->   - le 5 (le processus d'E20, avec W3 à W5) et le d du point de décision (« une étape de processus ») se réécrivent après
->     confirmation ;
->   - le 10 se lit désormais : les surfaces sorties sont retirées.
+> - **Les critères de la v1**, réécrits le 01/12/2026 :
+>   - le 5 : une mission du client test passe de bout en bout sous ses règles. Il faut une règle de chaque famille (une
+>     réglementation, une convention d'ingénierie, une norme interne), écrite en mots par une personne nommée, et un
+>     point de pause tenu. L'essai : E20 joué ;
+>   - le d du point de décision : « a-t-il écrit ou changé lui-même une règle ? » ;
+>   - le 10 : les surfaces sorties sont retirées.
 
 > **▶ 22/11/2026 :** la v1, tranchée par délégation. Ce qui suit est retenu par délégation de la Présidence au Conseil,
 > selon l'avis de sa majorité (« Alright ecoute prends les meilleurs decision avec le conseille pour cette v1 et c'est

@@ -24,6 +24,30 @@ related:
 
 ---
 
+## 2026-12-01 : la Présidence confirme l'exception à R1 pour la lecture du web et la sortie de W3 à W5
+
+**Fait** : le secrétariat a remonté les deux points de l'entrée précédente :
+- l'exception à R1 pour le web, avec ses deux voies ;
+- la sortie de W3 à W5.
+
+La Présidence répond : « ok pour les deux, on garde ta reco sur le web ».
+
+**Trouvé** : rien de neuf.
+
+**Décidé** (Présidence, 01/12/2026) :
+- **Le web.** L'exception à R1 se limite à la lecture du web.
+  - La recherche et la page lue sont permises par défaut et gardées au dossier, sous les deux protections du socle.
+  - Les écritures, les push et les fusions gardent R1 entier.
+  - L'autre voie est écartée : l'accord par défaut, qu'une règle écrite par une personne nommée aurait pu assouplir.
+- **W3 à W5 sortent** avec la gestion de projet : TaskForce ne fait ni moteur, ni éditeur, ni vue de processus. Les points de pause et les listes courtes restent, portés par les règles.
+- **Les deux critères touchés sont réécrits** à la roadmap :
+  - **le critère 5 de la v1 :** une mission du client test passe de bout en bout sous ses règles. Il faut une règle de chaque famille (une réglementation, une convention d'ingénierie, une norme interne), écrite en mots par une personne nommée, et un point de pause tenu ;
+  - **le critère d du point de décision :** « a-t-il écrit ou changé lui-même une règle ? ».
+
+**Prochain coup** :
+- **L'étape 0 continue.**
+- **L'étape 1 suit,** une fois la suite du dossier fusionnée, parce qu'elle touche aussi les règles et le vérificateur. Elle porte l'exception au socle et au runner, avec son ADR.
+
 ## 2026-12-01 : la Présidence tranche la direction en tête-à-tête
 
 **Fait** : avant de finaliser le produit, la Présidence a voulu trancher la direction seule avec le secrétariat, sans réunir le Conseil (« J'aimerais discuter uniquement avec toi »). Trois échanges ont suivi :
