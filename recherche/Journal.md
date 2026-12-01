@@ -24,6 +24,86 @@ related:
 
 ---
 
+## 2026-12-01 : la Présidence tranche la direction en tête-à-tête
+
+**Fait** : avant de finaliser le produit, la Présidence a voulu trancher la direction seule avec le secrétariat, sans réunir le Conseil (« J'aimerais discuter uniquement avec toi »). Trois échanges ont suivi :
+- où se place TaskForce ;
+- ce qu'elle fait et ce qu'elle ne fait pas ;
+- à quoi sert une app si l'on s'intègre aux outils des équipes.
+
+Le secrétariat a relu dans le code de `dev` (`1bbcf959`) :
+- les règles par défaut et le socle ;
+- la saisie d'une règle ;
+- les pages de l'app ;
+- le catalogue des connecteurs.
+
+**Trouvé** :
+- `[ÉTABLI]` Le socle classe `web.search` et `web.fetch` comme irréversibles.
+  - Chaque recherche et chaque page web attendent l'accord d'une personne, et aucune règle d'entreprise ne peut l'assouplir.
+  - Le dossier garde déjà la requête et l'adresse, par la chronologie du runner, mais pas ce que l'agent a lu.
+- `[ÉTABLI]` La saisie d'une règle existe.
+  - On l'écrit en mots ; le modèle de l'espace la traduit ; elle est vérifiée sans lui, sur des cas.
+  - Elle a un auteur et une portée : l'espace, un rôle, une personne ou un projet. Quand elle demande un accord, elle nomme la personne qui l'accorde.
+  - Les règles par défaut portent un propriétaire, une raison et une date de révision.
+- `[ÉTABLI]` L'app compte 28 pages dans un espace de travail.
+  - Plus de la moitié relèvent de la gestion de projet : backlog, cycles, roadmap, tickets, flux de travail.
+  - Une mission a sa page, mais aucun registre ne les rassemble.
+- `[ÉTABLI]` Le catalogue compte 104 préréglages de serveurs MCP et trois intégrations natives : GitHub, Slack et Plane.
+  - La connexion se fait en un clic, et chaque outil connu a sa classe.
+  - Un seul préréglage a été essayé de bout en bout.
+- `[DÉDUIT]` Les agents de code ont leurs propres permissions.
+  - Ce qui leur manque : une règle pour tous les agents, une personne qui en répond, l'accord demandé à la bonne personne, et la preuve de quelle règle a jugé quel geste.
+  - Un éditeur qui atteste le travail de son propre agent est juge et partie.
+
+**Décidé** (Présidence, 01/12/2026 : « ok on valide, Cortex compris ») :
+- **La place.** TaskForce tient le début et la fin d'une tâche d'agent. L'agent, au milieu, n'est pas à elle.
+  - Au départ : les règles et les sources.
+  - À l'arrivée : le dossier signé et sa page de vérification.
+  - La phrase : « Rules and verifiable audit trails for AI agents », soit les règles et la preuve vérifiable du travail des agents IA.
+- **Le web.** « on doit assumer le travail des agents et le rendre auditable et justifiable, visualisable quoi, donc on interdit pas la recherche web, bon sauf si la personne cree une regle ».
+  - Le web est permis par défaut et gardé au dossier.
+  - Le socle garde deux protections : aucun secret ne sort ; quand l'agent a lu un contenu extérieur et a des données de l'entreprise en main, une sortie attend une personne.
+  - Le dossier distingue ce qu'on a fourni à l'agent de ce qu'il a trouvé seul, et garde l'empreinte de ce qu'il a lu.
+- **La gestion de projet sort,** avec ce qui s'y rattache : « gestion de projet faut degager je pense et tout ce qui est relatif aussi du coup, vaut mieux s'integrer correctement plutot que de gerer un truc mal quoi ».
+  - Sortent : les tickets, les cycles, le backlog, la roadmap, les tableaux, les notes, et Cortex.
+  - TaskForce ne fait plus d'agent à elle.
+  - Les connecteurs restent et s'ouvrent à tous les agents.
+- **S'intégrer partout,** par les standards et non par un connecteur par application : « On doit pouvoir s'integrer a n'importe quelle app c'est ca la cles ».
+  - MCP : TaskForce devient la porte entre un agent et les outils de l'entreprise.
+  - Les hooks des agents : Claude Code, Cursor, puis les suivants.
+  - Git : GitHub, puis GitLab.
+  - Les tickets et la messagerie : Linear, Jira et GitHub pour lancer une mission ; Slack et Teams pour les accords.
+- **L'app reste,** réduite à trois écrans pour ceux qui ne sont pas le développeur. L'app de bureau du Store convient.
+  - La page de vérification, sur le web : un auditeur n'installe rien.
+  - Les règles et les sources.
+  - Le registre des missions.
+- **Cinq étapes, dans l'ordre.** Le retrait vient après l'étape 2, pour qu'une mission puisse toujours partir de quelque part.
+  - 0 : finir TF-J2-7.
+  - 1 : le web et les sources.
+  - 2 : partir des outils.
+  - 3 : retirer la gestion de projet.
+  - 4 : se brancher partout.
+
+  Les durées sont à la roadmap.
+
+**Précisions du secrétariat** :
+- **R199, R201 et R202 sont remplacées sur ces points.** L'ancre devient le ticket de l'outil d'où vient la demande, et ce qui gelait ou se masquait sort.
+- **Le web touche R1, que la décision du 22/11/2026 laissait en place.** Une requête web envoie sa question au-dehors. Le web permis par défaut, sous les deux protections, est donc une exception à R1 pour le web. La Présidence doit la confirmer en connaissant ce lien. L'autre voie garderait R1 intacte : le web attend l'accord par défaut, et une règle écrite par une personne nommée peut l'assouplir.
+- **W3 à W5 tombent avec la gestion de projet.** Ce sont le moteur de processus, son édition et sa vue : TaskForce ne fait pas d'éditeur de processus. Les points de pause et les listes courtes restent, portés par les règles. À confirmer par la Présidence, avec la réécriture du critère 5 de la v1 et du critère d du point de décision.
+- **ADR-029 à ADR-031 vont dans le sens de cette direction :** le travail vient d'où il est, la classe d'une écriture externe, une source sans copie.
+
+**Prochain coup** :
+- **En mode développement,** l'étape 0 :
+  - la page de vérification et la suite du dossier, relues et fusionnées ;
+  - puis la production, sur un mot de la Présidence.
+- **À la Présidence :**
+  - confirmer l'exception à R1 pour le web et la sortie de W3 à W5 ;
+  - publier le post LinkedIn ;
+  - parler au client test.
+- **Au secrétariat :**
+  - réécrire les critères touchés, une fois la confirmation reçue ;
+  - la relecture des signaux de R207, le 17/12/2026.
+
 ## 2026-11-22 : la Présidence délègue au Conseil et tranche les séances n°28 à n°30
 
 **Fait** : le secrétariat a remonté à la Présidence les dix-huit points à trancher de la séance n°30, chacun avec l'avis de la majorité, et recommandé de suivre la majorité partout. La Présidence répond : « Alright ecoute prends les meilleurs decision avec le conseille pour cette v1 et c'est partie ». C'est une délégation : les dix-huit points sont tranchés selon l'avis de la majorité du Conseil, tel que le [PV n°30](./conseil/seances/2026-11-17-finir-la-v1.md) l'écrit. Le secrétariat consigne la décision aux PV [n°28](./conseil/seances/2026-11-17-le-recentrage.md), [n°29](./conseil/seances/2026-11-17-preciser-avant-de-trancher.md) et n°30, avec les lignes que la Présidence avait déjà tranchées le 17/11/2026 (« R204: Ok », « R200: ok », « R202: ok je comprends oui on s'engage pas, on fourni juste le necessaire pour augmenter la confiance » ; l'installation chez le client, le rachat acceptable, la session de l'agent dans le commit écartée). Il range les suites : Q27 à Q36 mises à jour, Q37 à Q39 ajoutées ; E30 à E37 inscrites ; trois projets d'ADR ([ADR-029](./decisions/ADR-029-DRAFT-la-couche-le-travail-vient-d-ou-il-est.md), [ADR-030](./decisions/ADR-030-DRAFT-la-classe-d-une-ecriture-externe.md), [ADR-031](./decisions/ADR-031-DRAFT-une-source-de-travail-sans-copie.md)) ; un bloc à la roadmap ; le plan des lots de la séance n°25 annoté.

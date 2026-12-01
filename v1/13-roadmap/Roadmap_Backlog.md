@@ -24,6 +24,45 @@ Logo projet        : assets/images/logo_taskforce.png
 **Date :** 08/06/2026  
 **Auteur(s) :** Pierre MICHEL
 
+> **▶ 01/12/2026 :** la direction, tranchée par la Présidence en tête-à-tête (voir le [Journal](../../recherche/Journal.md)).
+> Sur les points suivants, elle remplace le bloc du 22/11/2026 :
+> - **La place** : les règles et la preuve vérifiable du travail de n'importe quel agent IA. Au départ, les règles et les
+>   sources ; à l'arrivée, le dossier signé et sa page de vérification. TaskForce ne fait pas l'agent.
+> - **Le web** : permis par défaut et gardé au dossier, sous deux protections du socle :
+>   - aucun secret ne sort ;
+>   - quand l'agent a lu un contenu extérieur et a des données de l'entreprise en main, une sortie attend une personne.
+>
+>   C'est une exception à R1 pour le web, à confirmer par la Présidence.
+> - **Ce qui sort** :
+>   - la gestion de projet et ce qui s'y rattache : tickets, cycles, backlog, roadmap, tableaux, notes, la vue Workflow, Cortex ;
+>   - W3 à W5, à confirmer ;
+>   - tout ce qui gelait ou se masquait.
+>
+>   Les connecteurs restent et s'ouvrent à tous les agents.
+> - **Ce qui reste** :
+>   - l'espace, les membres et les rôles ;
+>   - les projets, réduits à un dépôt et ses règles ;
+>   - trois écrans : la page de vérification, les règles et les sources, le registre des missions ;
+>   - l'app de bureau et un serveur d'équipe.
+> - **Les étapes**, en travail des agents, relectures comprises :
+>   0. Finir TF-J2-7 (1 à 2 semaines) : [#552](https://github.com/taskforce-project/taskforce-fullstack/pull/552) et
+>      [#555](https://github.com/taskforce-project/taskforce-fullstack/pull/555) relues et fusionnées, puis la
+>      production sur un mot de la Présidence.
+>   1. Le web et les sources (2 à 3 semaines) : le web permis sous les deux protections, l'empreinte de ce que l'agent a
+>      lu, les sources fournies et les sources trouvées. Le pilote du client test peut commencer ensuite.
+>   2. Partir des outils (3 à 4 semaines) : une mission lancée d'un ticket GitHub puis Linear, le lien du dossier renvoyé
+>      sur le ticket, les accords dans Slack, le registre des missions.
+>   3. Retirer la gestion de projet (2 semaines) : les pages, les notes et Cortex ; les projets réduits aux dépôts ; le
+>      site, la documentation et la fiche du Store.
+>   4. Se brancher partout (4 à 6 semaines) : le mode observé dans Claude Code puis Cursor ; la porte MCP ; Codex, selon
+>      ce qu'il permet de brancher ; GitLab, Jira, Teams.
+>
+>   Soit 12 à 17 semaines de travail, et deux à trois mois avec deux lots en parallèle.
+> - **Les critères de la v1** :
+>   - le 5 (le processus d'E20, avec W3 à W5) et le d du point de décision (« une étape de processus ») se réécrivent après
+>     confirmation ;
+>   - le 10 se lit désormais : les surfaces sorties sont retirées.
+
 > **▶ 22/11/2026 :** la v1, tranchée par délégation. Ce qui suit est retenu par délégation de la Présidence au Conseil,
 > selon l'avis de sa majorité (« Alright ecoute prends les meilleurs decision avec le conseille pour cette v1 et c'est
 > partie », le 22/11/2026), sur les séances [n°28](../../recherche/conseil/seances/2026-11-17-le-recentrage.md),
