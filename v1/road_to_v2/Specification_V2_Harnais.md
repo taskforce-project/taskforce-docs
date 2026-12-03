@@ -660,6 +660,11 @@ pourquoi.
   `GET /api/workspaces/{slug}/delivery/runs/{id}/evidence?format=json|md` : le JSON suit `contracts/evidence` et se
   vérifie sans TaskForce ; le Markdown dit si la chaîne tenait au moment de l'export. Dans l'app, « Download the
   record » sous la chronologie d'un run terminé.
+- Fait du 25/11 au 03/12/2026 (TF-J2-7, PR #551, #552 et #555, dans `dev`) : la signature est là, sans attendre un
+  client. Chaque dossier est scellé en Ed25519, sur l'encodage DSSE d'un énoncé in-toto v1 dont le sujet est la tête
+  de la chaîne, à la fin de la mission puis après chaque geste qui suit ; la clé vient de l'environnement du serveur,
+  et sa garde est celle que déclare l'exploitant. Le témoin écrit la tête dans un commentaire de la pull request, là
+  où l'exploitant n'est pas seul à écrire : voir la [fiche Backend](../02-produit/Backend.md), BE-J2-EVIDENCE.
 
 ### 9.2 Ce qu'il contient
 
@@ -693,6 +698,11 @@ les règles RGPD de l'espace (à préciser avec le registre des traitements).
 Pas encore : aujourd'hui, le dossier part avec son run (clé étrangère en cascade). À revoir avec la durée de
 conservation.
 
+Fait le 25/11/2026 (#551, V135) : le dossier tient à sa propre ligne, `mission_dossiers`, qui ne dépend que de
+l'espace ; supprimer l'issue, le projet ou la mission le laisse, et la base refuse de changer ou d'effacer un
+événement, un sceau ou la ligne du dossier. Un texte gardé à côté de la chaîne s'efface, son empreinte reste, et
+l'effacement entre au dossier. La durée de conservation réglée par l'espace reste à faire.
+
 ### 9.5 Export
 
 - `dossier.json` : le journal complet et ses empreintes, pour une machine.
@@ -700,12 +710,22 @@ conservation.
 - Une commande vérifie un dossier exporté en recalculant ses empreintes, sans TaskForce.
 - Le format est documenté et versionné (R9'). Pas de standard publié avant d'avoir des clients.
 
+Fait du 25/11 au 03/12/2026 (TF-J2-7) : l'export en JSON (`taskforce-evidence/1`), en Markdown, et en DSSE (le
+dernier sceau seul) ; le vérificateur partagé (`npm run verify` dans `taskforce-runner`, le même code dans l'app)
+recalcule les empreintes, l'en-tête et les textes, rejuge les décisions avec le paquet de règles, et vérifie le sceau
+et le témoin ; OpenSSL suffit pour la signature. Le sceau suit des standards publiés (DSSE, in-toto) plutôt qu'un
+format à nous (E34). La lecture humaine est la page de vérification, et sa page exportée, qui s'imprime.
+
 ### 9.6 Lisible par un auditeur
 
 Le dossier répond aux questions d'un auditeur : qui a demandé, quel agent a agi, sur quelles sources, sous quelles
 règles, qui a décidé, ce qui est sorti, comment le défaire. L'AI Act demande, pour les systèmes à haut risque, des
 traces automatiques (article 12) et une supervision humaine effective (article 14) : le dossier va dans ce sens, sans
 que TaskForce prétende rendre un client conforme.
+
+Fait le 03/12/2026 (#552, R212) : la page de vérification répond à ces questions en sept rubriques, assemblées par
+du code depuis le dossier, vérifié avant d'en rien dire ; sa consigne dit en quatre lignes comment vérifier le dossier
+contre la pull request, sans TaskForce. Sans note écrite du témoin, elle ne conclut pas, et le dit.
 
 ## 10. Les agents : celui de votre choix
 
