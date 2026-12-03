@@ -198,12 +198,35 @@ ne dépendait pas. Groq, retiré le 16/07, est revenu en production web par l'ai
 partent chez le fournisseur choisi : la séance n°14 du Conseil l'a relevé (R82).
 </div>
 
+<div style="background-color: #f8f9fa; padding: 1rem; border-left: 4px solid #0d6efd; margin: 1rem 0;">
+<strong>Le dossier signé d'une mission, son témoin et le vérificateur partagé (TF-J2-7, du 25/11 au 03/12/2026 ;
+`taskforce-fullstack` #551, #552 et #555, dans `dev`, pas encore en production)</strong><br>
+Quatre pièces, et un flux. <strong>Le dossier</strong> : le runner envoie les événements de la mission, numérotés ; le
+backend les chaîne à la réception (<code>MissionEvidenceService</code>) et les garde dans des tables qui survivent à
+l'issue (V135, voir §6). <strong>Le sceau</strong> : à la fin de la mission, puis après chaque geste qui suit, le backend
+signe la tête de la chaîne (<code>EvidenceSigner</code> : Ed25519, une enveloppe DSSE d'un énoncé in-toto), avec une clé
+qui vient de son environnement (<code>DELIVERY_EVIDENCE_SIGNING_KEY</code>) et qu'aucune route ne sert. <strong>Le
+témoin</strong> : un passage du backend, sur un fil à lui (<code>MissionWitness</code>), écrit cette tête dans un
+commentaire de la pull request de la mission, par l'API de GitHub et le compte que l'équipe a connecté ; il reprend
+pendant sept jours un témoin que GitHub a empêché. <strong>Le vérificateur partagé</strong> : un seul code
+(<code>taskforce-runner/src/harness/verifier</code>), que le runner sert en ligne de commande (<code>npm run verify</code>)
+et que l'app reçoit en copie (<code>frontend/lib/evidence</code>, par <code>npm run share:app</code>) pour sa page de
+vérification.<br><br>
+<strong>Le flux de la vérification.</strong> Le lecteur ouvre la page de vérification (dans l'app, ou par le lien du
+témoin, <code>/verify/{id}</code>) ou télécharge le dossier ; le vérificateur recalcule la chaîne, l'en-tête et les
+textes, rejuge les décisions avec les règles exportées, et vérifie le sceau ; la consigne dit de comparer la tête et la clé
+au commentaire de la pull request, hors de TaskForce. Ce commentaire ancre le dossier : qui ne peut pas poster depuis ce
+compte GitHub ne peut pas réécrire ce qui précède sa tête sans que le commentaire montre une autre empreinte. Détail :
+[fiche Backend](../02-produit/Backend.md), BE-J2-EVIDENCE.
+</div>
+
 Dépendances externes : Keycloak (identité), Stripe (facturation), GitHub & Slack (OAuth
-intégrations), MinIO (stockage), RabbitMQ (temps réel), SMTP/Mailtrap (email).
+intégrations), MinIO (stockage), RabbitMQ (temps réel), SMTP/Mailtrap (email). GitHub porte aussi le témoin d'un
+dossier, un commentaire dans la pull request de la mission (TF-J2-7).
 
 ## 6. Modèle de données
 
-Persistance gérée par Hibernate en `ddl-auto=validate` + **migrations Flyway** `V1`→`V80`
+Persistance gérée par Hibernate en `ddl-auto=validate` + **migrations Flyway** `V1`→`V135`
 (`backend/tf-api/src/main/resources/db/migration/`). Le schéma appartient aux migrations ; les entités
 doivent rester synchronisées. Scripts d'init : `01-init-keycloak-db.sql`, `02-init-pgvector.sql`.
 
@@ -216,7 +239,13 @@ Issue     N─M ProjectLabel ;  Issue N─M Cycle (via CycleIssue)
 Team      1─N TeamMember ─ User ;  Channel 1─N ChatMessage ; Channel N─M ChannelMember ─ User
 Integration 1─N { IssueGitHubLink | SlackChannel }
 User 1─1 OtpVerification ; User 1─N { Subscription, Notification }
+Workspace 1─N MissionDossier 1─N { DeliveryRunEvidence, MissionDossierSeal, MissionDossierText }
+Workspace 1─N MissionPerson ─ User
 ```
+
+Depuis V135 (TF-J2-7), le dossier de preuve d'une mission tient à ses propres tables, qui ne dépendent que de l'espace
+et survivent à l'issue, au projet et à la mission : voir le [MLD](./Modele_Donnees_MCD_MLD.md) §4.8 et le
+[dictionnaire de données](./Dictionnaire_Donnees.md), régénérés le 03/12/2026.
 
 Chronologie des migrations détaillée dans [Modules §4](./Modules.md). Les 19 énumérations vivent dans
 `core/enums/` (plan/abonnement, OTP, rôles, issue, cycle, discussion, chat, intégrations).

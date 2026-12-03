@@ -4,7 +4,7 @@ title: Dictionnaire de données
 doc_type: reference
 statut: active
 version: 2.0
-date: "01/11/2026"
+date: "03/12/2026"
 auteur: Pierre MICHEL
 tags: [architecture, donnees, dictionnaire, postgresql, e8]
 ---
@@ -14,8 +14,8 @@ tags: [architecture, donnees, dictionnaire, postgresql, e8]
 > **Document GÉNÉRÉ**, il ne se modifie pas à la main. Régénération :
 > `node scripts/generate-schema-docs.mjs`.
 >
-> Périmètre : **75 tables** métier, **789 colonnes**, **137 clés étrangères**,
-> **111 migrations Flyway** appliquées. Introspection d'`information_schema` sur la base réelle.
+> Périmètre : **94 tables** métier, **1014 colonnes**, **179 clés étrangères**,
+> **130 migrations Flyway** appliquées. Introspection d'`information_schema` sur la base réelle.
 
 La colonne **ON DELETE** n'est renseignée que lorsqu'elle diffère du comportement par défaut.
 C'est une information de conception, pas un détail : elle dit si la suppression d'un parent
@@ -231,7 +231,7 @@ Le domaine que le cahier des charges décrit : les tâches, leur affectation, la
 
 ### `issues`
 
-22 colonnes · 7 clé(s) étrangère(s).
+23 colonnes · 7 clé(s) étrangère(s).
 
 | Colonne | Type | Nullable | Clés | Défaut | ON DELETE |
 |---|---|:--:|---|---|---|
@@ -257,6 +257,7 @@ Le domaine que le cahier des charges décrit : les tâches, leur affectation, la
 | `pinned` | bool | non |  | `false` |  |
 | `assignment_status` | varchar(20) | oui |  |  |  |
 | `assignment_assigned_by_id` | int8 | oui | FK → `users.id` |  | SET NULL |
+| `imported_from` | varchar(64) | oui |  |  |  |
 
 ### `issue_statuses`
 
@@ -289,7 +290,7 @@ Le domaine que le cahier des charges décrit : les tâches, leur affectation, la
 
 ### `issue_comments`
 
-7 colonnes · 2 clé(s) étrangère(s).
+9 colonnes · 2 clé(s) étrangère(s).
 
 | Colonne | Type | Nullable | Clés | Défaut | ON DELETE |
 |---|---|:--:|---|---|---|
@@ -300,10 +301,12 @@ Le domaine que le cahier des charges décrit : les tâches, leur affectation, la
 | `is_edited` | bool | non |  | `false` |  |
 | `created_at` | timestamp | non |  | `now()` |  |
 | `updated_at` | timestamp | non |  | `now()` |  |
+| `via` | varchar(60) | oui |  |  |  |
+| `model` | varchar(128) | oui |  |  |  |
 
 ### `issue_activity`
 
-8 colonnes · 2 clé(s) étrangère(s).
+9 colonnes · 2 clé(s) étrangère(s).
 
 | Colonne | Type | Nullable | Clés | Défaut | ON DELETE |
 |---|---|:--:|---|---|---|
@@ -315,6 +318,7 @@ Le domaine que le cahier des charges décrit : les tâches, leur affectation, la
 | `new_value` | varchar(500) | oui |  |  |  |
 | `created_at` | timestamp | non |  | `now()` |  |
 | `via` | varchar(60) | oui |  |  |  |
+| `model` | varchar(128) | oui |  |  |  |
 
 ### `issue_checklist_items`
 
@@ -473,13 +477,26 @@ Le domaine que le cahier des charges décrit : les tâches, leur affectation, la
 | `features_json` | jsonb | non |  | `'{}'::jsonb` |  |
 | `created_at` | timestamp | non |  | `now()` |  |
 
+### `project_objectives`
+
+6 colonnes · 2 clé(s) étrangère(s).
+
+| Colonne | Type | Nullable | Clés | Défaut | ON DELETE |
+|---|---|:--:|---|---|---|
+| `project_id` | int8 | non | PK, FK → `projects.id` |  | CASCADE |
+| `goal` | varchar(280) | non |  |  |  |
+| `target_date` | date | oui |  |  |  |
+| `criteria` | jsonb | non |  |  |  |
+| `updated_by` | int8 | oui | FK → `users.id` |  | SET NULL |
+| `updated_at` | timestamp | non |  |  |  |
+
 ## 4.3 IA, affectation intelligente et graphe de connaissances
 
-Le moteur d'affectation et sa mémoire. `knowledge_nodes` porte les vecteurs d'embedding utilisés par la recherche sémantique.
+Le moteur d'affectation et sa mémoire. `knowledge_nodes` porte les vecteurs d'embedding utilisés par la recherche sémantique. Le choix du modèle, ce que sait faire chaque modèle et le banc des modèles, avec ses essais à l'aveugle, sont gardés ici aussi.
 
 ### `ai_conversation`
 
-10 colonnes · 2 clé(s) étrangère(s).
+11 colonnes · 3 clé(s) étrangère(s).
 
 | Colonne | Type | Nullable | Clés | Défaut | ON DELETE |
 |---|---|:--:|---|---|---|
@@ -493,10 +510,11 @@ Le moteur d'affectation et sa mémoire. `knowledge_nodes` porte les vecteurs d'e
 | `updated_by` | varchar(255) | oui |  |  |  |
 | `summary` | text | oui |  |  |  |
 | `summary_upto_id` | int8 | oui |  |  |  |
+| `project_id` | int8 | oui | FK → `projects.id` |  | SET NULL |
 
 ### `ai_message`
 
-7 colonnes · 1 clé(s) étrangère(s).
+9 colonnes · 1 clé(s) étrangère(s).
 
 | Colonne | Type | Nullable | Clés | Défaut | ON DELETE |
 |---|---|:--:|---|---|---|
@@ -507,6 +525,8 @@ Le moteur d'affectation et sa mémoire. `knowledge_nodes` porte les vecteurs d'e
 | `mode` | varchar(16) | oui |  |  |  |
 | `total_tokens` | int8 | non |  | `0` |  |
 | `created_at` | timestamp | non |  | `CURRENT_TIMESTAMP` |  |
+| `model` | varchar(128) | oui |  |  |  |
+| `reading` | jsonb | oui |  |  |  |
 
 ### `ai_documents`
 
@@ -664,7 +684,7 @@ Le moteur d'affectation et sa mémoire. `knowledge_nodes` porte les vecteurs d'e
 
 ### `analysis_job`
 
-16 colonnes · 4 clé(s) étrangère(s).
+15 colonnes · 4 clé(s) étrangère(s).
 
 | Colonne | Type | Nullable | Clés | Défaut | ON DELETE |
 |---|---|:--:|---|---|---|
@@ -674,7 +694,6 @@ Le moteur d'affectation et sa mémoire. `knowledge_nodes` porte les vecteurs d'e
 | `user_id` | int8 | oui | FK → `users.id` |  | SET NULL |
 | `depth` | varchar(8) | non |  | `'QUICK'::character varying` |  |
 | `status` | varchar(24) | non |  | `'QUEUED'::character varying` |  |
-| `plan_json` | text | non |  | `'[]'::text` |  |
 | `question` | text | oui |  |  |  |
 | `answer` | text | oui |  |  |  |
 | `error` | text | oui |  |  |  |
@@ -742,6 +761,87 @@ Le moteur d'affectation et sa mémoire. `knowledge_nodes` porte les vecteurs d'e
 | `updated_at` | timestamp | non |  | `CURRENT_TIMESTAMP` |  |
 | `created_by` | varchar(255) | oui |  |  |  |
 | `updated_by` | varchar(255) | oui |  |  |  |
+
+### `ai_model_choices`
+
+3 colonnes · 1 clé(s) étrangère(s).
+
+| Colonne | Type | Nullable | Clés | Défaut | ON DELETE |
+|---|---|:--:|---|---|---|
+| `user_id` | int8 | non | PK, FK → `users.id` |  | CASCADE |
+| `model` | varchar(128) | non |  |  |  |
+| `chosen_at` | timestamp | non |  |  |  |
+
+### `model_capability_runs`
+
+14 colonnes · 2 clé(s) étrangère(s).
+
+| Colonne | Type | Nullable | Clés | Défaut | ON DELETE |
+|---|---|:--:|---|---|---|
+| `id` | int8 | non | PK | `nextval('model_capability_runs_id_seq'::` |  |
+| `workspace_id` | int8 | non | FK → `workspaces.id` |  | CASCADE |
+| `started_by` | int8 | oui | FK → `users.id` |  | SET NULL |
+| `started_at` | timestamp | non |  |  |  |
+| `finished_at` | timestamp | oui |  |  |  |
+| `model` | varchar(128) | non |  |  |  |
+| `suite_version` | int4 | non |  |  |  |
+| `total` | int4 | non |  |  |  |
+| `passed` | int4 | non |  | `0` |  |
+| `suite` | varchar(32) | non |  | `'capability'::character varying` |  |
+| `load_ms` | int8 | oui |  |  |  |
+| `memory_bytes` | int8 | oui |  |  |  |
+| `gpu_bytes` | int8 | oui |  |  |  |
+| `load_problem` | varchar(16) | oui |  |  |  |
+
+### `model_capability_results`
+
+12 colonnes · 2 clé(s) étrangère(s).
+
+| Colonne | Type | Nullable | Clés | Défaut | ON DELETE |
+|---|---|:--:|---|---|---|
+| `id` | int8 | non | PK | `nextval('model_capability_results_id_seq` |  |
+| `run_id` | int8 | non | FK → `model_capability_runs.id`, UK |  | CASCADE |
+| `case_key` | varchar(64) | non | UK |  |  |
+| `capability` | varchar(32) | non |  |  |  |
+| `passed` | bool | non |  |  |  |
+| `details` | text | non |  |  |  |
+| `created_at` | timestamp | non |  |  |  |
+| `duration_ms` | int8 | oui |  |  |  |
+| `person_passed` | bool | oui |  |  |  |
+| `person_id` | int8 | oui | FK → `users.id` |  | SET NULL |
+| `person_at` | timestamp | oui |  |  |  |
+| `too_slow` | bool | non |  | `false` |  |
+
+### `model_blind_trials`
+
+10 colonnes · 3 clé(s) étrangère(s).
+
+| Colonne | Type | Nullable | Clés | Défaut | ON DELETE |
+|---|---|:--:|---|---|---|
+| `id` | int8 | non | PK | `nextval('model_blind_trials_id_seq'::reg` |  |
+| `workspace_id` | int8 | non | FK → `workspaces.id` |  | CASCADE |
+| `user_id` | int8 | non | FK → `users.id` |  | CASCADE |
+| `project_id` | int8 | non |  |  |  |
+| `issue_id` | int8 | non | FK → `issues.id` |  | CASCADE |
+| `issue_key` | varchar(64) | non |  |  |  |
+| `task` | varchar(32) | non |  |  |  |
+| `started_at` | timestamp | non |  |  |  |
+| `decided_at` | timestamp | oui |  |  |  |
+| `chosen_letter` | varchar(1) | oui |  |  |  |
+
+### `model_blind_trial_answers`
+
+7 colonnes · 1 clé(s) étrangère(s).
+
+| Colonne | Type | Nullable | Clés | Défaut | ON DELETE |
+|---|---|:--:|---|---|---|
+| `id` | int8 | non | PK | `nextval('model_blind_trial_answers_id_se` |  |
+| `trial_id` | int8 | non | FK → `model_blind_trials.id`, UK |  | CASCADE |
+| `letter` | varchar(1) | non | UK |  |  |
+| `model` | varchar(128) | non |  |  |  |
+| `answer` | text | oui |  |  |  |
+| `duration_ms` | int8 | oui |  |  |  |
+| `too_slow` | bool | non |  | `false` |  |
 
 ## 4.4 Authentification et sécurité
 
@@ -925,7 +1025,7 @@ Abonnements et historique. Aucune donnée de carte n'est stockée : la facturati
 
 ## 4.6 Intégrations et communications
 
-Connecteurs externes, webhooks et leurs envois, notifications et leurs préférences. Les identifiants de connecteurs sont chiffrés en base (AES-256-GCM).
+Connecteurs externes, webhooks et leurs envois, notifications et leurs préférences. Les identifiants de connecteurs sont chiffrés en base (AES-256-GCM). Une connexion appartient à une personne ; l'entreprise choisit où TaskForce range ce qu'il écrit.
 
 ### `integrations`
 
@@ -943,7 +1043,7 @@ Connecteurs externes, webhooks et leurs envois, notifications et leurs préfére
 
 ### `connector_connection`
 
-9 colonnes · 2 clé(s) étrangère(s).
+15 colonnes · 3 clé(s) étrangère(s).
 
 | Colonne | Type | Nullable | Clés | Défaut | ON DELETE |
 |---|---|:--:|---|---|---|
@@ -956,10 +1056,16 @@ Connecteurs externes, webhooks et leurs envois, notifications et leurs préfére
 | `updated_at` | timestamp | non |  | `CURRENT_TIMESTAMP` |  |
 | `created_by` | varchar(255) | oui |  |  |  |
 | `updated_by` | varchar(255) | oui |  |  |  |
+| `owner_id` | int8 | oui | FK → `users.id` |  | CASCADE |
+| `scope` | varchar(16) | non |  | `'WORKSPACE'::character varying` |  |
+| `state` | varchar(24) | non |  | `'CONNECTED'::character varying` |  |
+| `account_label` | varchar(255) | oui |  |  |  |
+| `tools_pin` | text | oui |  |  |  |
+| `pinned_at` | timestamp | oui |  |  |  |
 
 ### `mcp_oauth_states`
 
-16 colonnes · 2 clé(s) étrangère(s).
+24 colonnes · 2 clé(s) étrangère(s).
 
 | Colonne | Type | Nullable | Clés | Défaut | ON DELETE |
 |---|---|:--:|---|---|---|
@@ -979,6 +1085,14 @@ Connecteurs externes, webhooks et leurs envois, notifications et leurs préfére
 | `expires_at` | timestamp | non |  |  |  |
 | `return_to` | varchar(500) | oui |  |  |  |
 | `mcp_name` | varchar(60) | oui |  |  |  |
+| `shared` | bool | non |  | `false` |  |
+| `allow_writes` | bool | non |  | `false` |  |
+| `resource` | text | oui |  |  |  |
+| `revocation_endpoint` | text | oui |  |  |  |
+| `client_source` | varchar(16) | oui |  |  |  |
+| `iss_required` | bool | non |  | `false` |  |
+| `code` | text | oui |  |  |  |
+| `finish_hash` | varchar(64) | oui |  |  |  |
 
 ### `webhooks`
 
@@ -1091,6 +1205,89 @@ Connecteurs externes, webhooks et leurs envois, notifications et leurs préfére
 | `created_by` | varchar(255) | oui |  |  |  |
 | `updated_by` | varchar(255) | oui |  |  |  |
 
+### `connector_app`
+
+11 colonnes · 2 clé(s) étrangère(s).
+
+| Colonne | Type | Nullable | Clés | Défaut | ON DELETE |
+|---|---|:--:|---|---|---|
+| `id` | int8 | non | PK | `nextval('connector_app_id_seq'::regclass` |  |
+| `workspace_id` | int8 | non | FK → `workspaces.id` |  | CASCADE |
+| `connector_key` | varchar(64) | non |  |  |  |
+| `client_id` | varchar(512) | non |  |  |  |
+| `client_secret` | text | oui |  |  |  |
+| `saved_by` | int8 | oui | FK → `users.id` |  | SET NULL |
+| `created_at` | timestamp | non |  | `CURRENT_TIMESTAMP` |  |
+| `updated_at` | timestamp | non |  | `CURRENT_TIMESTAMP` |  |
+| `created_by` | varchar(255) | oui |  |  |  |
+| `updated_by` | varchar(255) | oui |  |  |  |
+| `issuer` | text | oui |  |  |  |
+
+### `mcp_oauth_client`
+
+6 colonnes · 0 clé(s) étrangère(s).
+
+| Colonne | Type | Nullable | Clés | Défaut | ON DELETE |
+|---|---|:--:|---|---|---|
+| `id` | int8 | non | PK | `nextval('mcp_oauth_client_id_seq'::regcl` |  |
+| `issuer` | text | non |  |  |  |
+| `redirect_uri` | text | non |  |  |  |
+| `client_id` | varchar(512) | non |  |  |  |
+| `client_secret` | text | oui |  |  |  |
+| `created_at` | timestamp | non |  | `now()` |  |
+
+### `storage_targets`
+
+15 colonnes · 3 clé(s) étrangère(s).
+
+| Colonne | Type | Nullable | Clés | Défaut | ON DELETE |
+|---|---|:--:|---|---|---|
+| `id` | int8 | non | PK | `nextval('storage_targets_id_seq'::regcla` |  |
+| `workspace_id` | int8 | non | FK → `workspaces.id` |  | CASCADE |
+| `project_id` | int8 | oui | FK → `projects.id` |  | CASCADE |
+| `kind` | varchar(24) | non |  |  |  |
+| `connector_key` | varchar(64) | oui |  |  |  |
+| `drive_id` | varchar(255) | oui |  |  |  |
+| `folder_id` | varchar(512) | oui |  |  |  |
+| `folder_name` | varchar(255) | oui |  |  |  |
+| `folder_url` | text | oui |  |  |  |
+| `local_path` | text | oui |  |  |  |
+| `chosen_by` | int8 | oui | FK → `users.id` |  | SET NULL |
+| `created_at` | timestamp | non |  | `CURRENT_TIMESTAMP` |  |
+| `updated_at` | timestamp | non |  | `CURRENT_TIMESTAMP` |  |
+| `created_by` | varchar(255) | oui |  |  |  |
+| `updated_by` | varchar(255) | oui |  |  |  |
+
+### `stored_documents`
+
+23 colonnes · 4 clé(s) étrangère(s).
+
+| Colonne | Type | Nullable | Clés | Défaut | ON DELETE |
+|---|---|:--:|---|---|---|
+| `id` | int8 | non | PK | `nextval('stored_documents_id_seq'::regcl` |  |
+| `workspace_id` | int8 | non | FK → `workspaces.id` |  | CASCADE |
+| `project_id` | int8 | oui | FK → `projects.id` |  | SET NULL |
+| `title` | varchar(255) | non |  |  |  |
+| `file_name` | varchar(255) | non |  |  |  |
+| `media_type` | varchar(127) | non |  |  |  |
+| `size_bytes` | int8 | non |  |  |  |
+| `sha256` | varchar(64) | non |  |  |  |
+| `kind` | varchar(24) | non |  |  |  |
+| `connector_key` | varchar(64) | oui |  |  |  |
+| `location` | text | non |  |  |  |
+| `drive_id` | varchar(255) | oui |  |  |  |
+| `folder_name` | varchar(255) | oui |  |  |  |
+| `web_url` | text | oui |  |  |  |
+| `version` | varchar(255) | oui |  |  |  |
+| `requested_by` | int8 | oui | FK → `users.id` |  | SET NULL |
+| `approved_by` | int8 | oui | FK → `users.id` |  | SET NULL |
+| `via` | varchar(24) | non |  |  |  |
+| `record_id` | uuid | oui |  |  |  |
+| `created_at` | timestamp | non |  | `CURRENT_TIMESTAMP` |  |
+| `updated_at` | timestamp | non |  | `CURRENT_TIMESTAMP` |  |
+| `created_by` | varchar(255) | oui |  |  |  |
+| `updated_by` | varchar(255) | oui |  |  |  |
+
 ## 4.7 Documentation, tableaux de bord, prospects et retours
 
 Pages de documentation collaborative, composition du tableau de bord par utilisateur, demandes commerciales, et retours envoyés depuis l'app.
@@ -1167,11 +1364,11 @@ Pages de documentation collaborative, composition du tableau de bord par utilisa
 
 ## 4.8 Délégation aux agents de code
 
-Les tickets confiés à un agent de code (Claude Code par le runner local, ou GitHub Copilot) : chaque exécution, sa chronologie, les actions de l'agent qui attendent la décision de la personne qui a délégué, et le dossier de preuve de la mission. Ce dossier est un journal chaîné, ajouté et jamais modifié : chaque événement porte l'empreinte du précédent, et celle du dernier, posée sur `delivery_runs.evidence_root`, le scelle.
+Les tickets confiés à un agent de code (Claude Code par le runner local, ou GitHub Copilot) : chaque exécution, sa chronologie, les actions de l'agent qui attendent la décision de la personne qui a délégué, et le dossier de preuve de la mission. Ce dossier est un journal chaîné, ajouté et jamais modifié : chaque événement porte l'empreinte du précédent, et celle du dernier, posée sur `delivery_runs.evidence_root`, le scelle. Depuis TF-J2-7 (V135), le dossier tient à sa propre ligne, `mission_dossiers`, qui ne dépend que de l'espace et survit à l'issue ; ses sceaux signés (`mission_dossier_seals`), les textes gardés à côté de la chaîne (`mission_dossier_texts`) et les identifiants opaques des personnes (`mission_people`) l'accompagnent, et la base refuse de changer ou d'effacer un événement, un sceau ou la ligne du dossier : un dossier ne part qu'avec son espace.
 
 ### `delivery_runs`
 
-33 colonnes · 3 clé(s) étrangère(s).
+44 colonnes · 4 clé(s) étrangère(s).
 
 | Colonne | Type | Nullable | Clés | Défaut | ON DELETE |
 |---|---|:--:|---|---|---|
@@ -1208,6 +1405,17 @@ Les tickets confiés à un agent de code (Claude Code par le runner local, ou Gi
 | `outcome_by` | int8 | oui | FK → `users.id` |  | SET NULL |
 | `outcome_at` | timestamp | oui |  |  |  |
 | `outcome_reason` | varchar(2000) | oui |  |  |  |
+| `parent_run_id` | int8 | oui | FK → `delivery_runs.id` |  | SET NULL |
+| `base_sha` | varchar(64) | oui |  |  |  |
+| `agent_session` | varchar(64) | oui |  |  |  |
+| `work_mode` | varchar(8) | oui |  |  |  |
+| `changes_more` | int4 | non |  | `0` |  |
+| `branch_gone` | bool | non |  | `false` |  |
+| `tests_stale` | bool | non |  | `false` |  |
+| `follow_up` | jsonb | oui |  |  |  |
+| `origin` | varchar(16) | oui |  |  |  |
+| `origin_run_id` | int8 | oui |  |  |  |
+| `evidence_runner_seq` | int4 | non |  | `0` |  |
 
 ### `delivery_run_events`
 
@@ -1228,7 +1436,7 @@ Les tickets confiés à un agent de code (Claude Code par le runner local, ou Gi
 
 ### `delivery_run_approvals`
 
-17 colonnes · 2 clé(s) étrangère(s).
+21 colonnes · 2 clé(s) étrangère(s).
 
 | Colonne | Type | Nullable | Clés | Défaut | ON DELETE |
 |---|---|:--:|---|---|---|
@@ -1249,6 +1457,22 @@ Les tickets confiés à un agent de code (Claude Code par le runner local, ou Gi
 | `rule_id` | varchar(120) | oui |  |  |  |
 | `rule_reason` | varchar(500) | oui |  |  |  |
 | `scope` | varchar(16) | oui |  |  |  |
+| `approvers` | jsonb | oui |  |  |  |
+| `signatures` | int4 | non |  | `1` |  |
+| `separate_roles` | bool | non |  | `false` |  |
+| `binding` | bool | non |  | `false` |  |
+
+### `delivery_run_approval_signatures`
+
+5 colonnes · 2 clé(s) étrangère(s).
+
+| Colonne | Type | Nullable | Clés | Défaut | ON DELETE |
+|---|---|:--:|---|---|---|
+| `id` | int8 | non | PK | `nextval('delivery_run_approval_signature` |  |
+| `approval_id` | int8 | non | FK → `delivery_run_approvals.id`, UK |  | CASCADE |
+| `user_id` | int8 | oui | FK → `users.id`, UK |  | SET NULL |
+| `allow` | bool | non |  |  |  |
+| `signed_at` | timestamp | non |  | `now()` |  |
 
 ### `delivery_run_evidence`
 
@@ -1257,7 +1481,7 @@ Les tickets confiés à un agent de code (Claude Code par le runner local, ou Gi
 | Colonne | Type | Nullable | Clés | Défaut | ON DELETE |
 |---|---|:--:|---|---|---|
 | `id` | int8 | non | PK | `nextval('delivery_run_evidence_id_seq'::` |  |
-| `run_id` | int8 | non | FK → `delivery_runs.id`, UK |  | CASCADE |
+| `run_id` | int8 | non | FK → `mission_dossiers.run_id`, UK |  | CASCADE |
 | `seq` | int4 | non | UK |  |  |
 | `at` | varchar(32) | non |  |  |  |
 | `type` | varchar(32) | non |  |  |  |
@@ -1267,13 +1491,111 @@ Les tickets confiés à un agent de code (Claude Code par le runner local, ou Gi
 | `prev` | varchar(71) | non |  |  |  |
 | `hash` | varchar(71) | non |  |  |  |
 
+### `delivery_run_changes`
+
+12 colonnes · 1 clé(s) étrangère(s).
+
+| Colonne | Type | Nullable | Clés | Défaut | ON DELETE |
+|---|---|:--:|---|---|---|
+| `id` | int8 | non | PK | `nextval('delivery_run_changes_id_seq'::r` |  |
+| `run_id` | int8 | non | FK → `delivery_runs.id` |  | CASCADE |
+| `path` | varchar(1024) | non |  |  |  |
+| `status` | varchar(16) | non |  |  |  |
+| `added` | int4 | oui |  |  |  |
+| `removed` | int4 | oui |  |  |  |
+| `is_binary` | bool | non |  | `false` |  |
+| `truncated` | bool | non |  | `false` |  |
+| `withheld` | bool | non |  | `false` |  |
+| `revision` | varchar(64) | non |  |  |  |
+| `body` | text | oui |  |  |  |
+| `updated_at` | timestamp | non |  |  |  |
+
+### `delivery_run_commands`
+
+11 colonnes · 2 clé(s) étrangère(s).
+
+| Colonne | Type | Nullable | Clés | Défaut | ON DELETE |
+|---|---|:--:|---|---|---|
+| `id` | int8 | non | PK | `nextval('delivery_run_commands_id_seq'::` |  |
+| `run_id` | int8 | non | FK → `delivery_runs.id` |  | CASCADE |
+| `kind` | varchar(16) | non |  |  |  |
+| `path` | varchar(1024) | oui |  |  |  |
+| `text` | varchar(2000) | oui |  |  |  |
+| `status` | varchar(16) | non |  | `'PENDING'::character varying` |  |
+| `message` | varchar(1000) | oui |  |  |  |
+| `requested_by` | int8 | oui | FK → `users.id` |  | SET NULL |
+| `created_at` | timestamp | non |  |  |  |
+| `taken_at` | timestamp | oui |  |  |  |
+| `ended_at` | timestamp | oui |  |  |  |
+
+### `mission_dossiers`
+
+11 colonnes · 2 clé(s) étrangère(s).
+
+| Colonne | Type | Nullable | Clés | Défaut | ON DELETE |
+|---|---|:--:|---|---|---|
+| `run_id` | int8 | non | PK |  |  |
+| `workspace_id` | int8 | non | FK → `workspaces.id` |  | CASCADE |
+| `project_id` | int8 | oui |  |  |  |
+| `issue_id` | int8 | oui |  |  |  |
+| `issue_key` | varchar(80) | oui |  |  |  |
+| `delegated_by` | int8 | oui | FK → `users.id` |  | SET NULL |
+| `rules_bundle` | text | oui |  |  |  |
+| `created_at` | timestamp | non |  | `now()` |  |
+| `link_id` | varchar(32) | oui | UK |  |  |
+| `witnessed_at` | timestamp | oui |  |  |  |
+| `witness_tried_at` | timestamp | oui |  |  |  |
+
+### `mission_dossier_seals`
+
+8 colonnes · 1 clé(s) étrangère(s).
+
+| Colonne | Type | Nullable | Clés | Défaut | ON DELETE |
+|---|---|:--:|---|---|---|
+| `id` | int8 | non | PK | `nextval('mission_dossier_seals_id_seq'::` |  |
+| `run_id` | int8 | non | FK → `mission_dossiers.run_id`, UK |  | CASCADE |
+| `seq` | int4 | non | UK |  |  |
+| `root` | varchar(71) | non |  |  |  |
+| `sealed_at` | varchar(32) | non |  |  |  |
+| `key_id` | varchar(71) | non |  |  |  |
+| `envelope` | text | non |  |  |  |
+| `late` | bool | non |  | `false` |  |
+
+### `mission_dossier_texts`
+
+9 colonnes · 2 clé(s) étrangère(s).
+
+| Colonne | Type | Nullable | Clés | Défaut | ON DELETE |
+|---|---|:--:|---|---|---|
+| `id` | int8 | non | PK | `nextval('mission_dossier_texts_id_seq'::` |  |
+| `run_id` | int8 | non | FK → `mission_dossiers.run_id`, UK |  | CASCADE |
+| `hash` | varchar(71) | non | UK |  |  |
+| `kind` | varchar(16) | non |  |  |  |
+| `salt` | varchar(32) | oui |  |  |  |
+| `body` | text | oui |  |  |  |
+| `person` | varchar(48) | oui |  |  |  |
+| `erased_at` | timestamp | oui |  |  |  |
+| `erased_by` | int8 | oui | FK → `users.id` |  | SET NULL |
+
+### `mission_people`
+
+5 colonnes · 2 clé(s) étrangère(s).
+
+| Colonne | Type | Nullable | Clés | Défaut | ON DELETE |
+|---|---|:--:|---|---|---|
+| `id` | int8 | non | PK | `nextval('mission_people_id_seq'::regclas` |  |
+| `workspace_id` | int8 | non | FK → `workspaces.id`, UK |  | CASCADE |
+| `user_id` | int8 | non | FK → `users.id`, UK |  | CASCADE |
+| `person` | varchar(48) | non | UK |  |  |
+| `created_at` | timestamp | non |  | `now()` |  |
+
 ## 4.9 Règles du harnais, dossiers de Cortex et évaluations
 
-Ce qui encadre les agents au-delà d'une mission. Les règles de l'espace, versionnées, jugent à la fois les actions des agents de code et les outils que Cortex veut lancer ; sans version enregistrée, la table par défaut s'applique. Chaque réponse de Cortex qui appelle un outil garde un dossier chaîné, au format de celui d'une mission, et la banque d'évaluations fige des cas tirés de ces dossiers pour les rejouer avec un modèle nommé, sans jamais toucher l'espace.
+Ce qui encadre les agents au-delà d'une mission. Les processus de l'espace, chaque version immuable avec son auteur et son empreinte. Les règles de l'espace, versionnées, jugent à la fois les actions des agents de code et les outils que Cortex veut lancer ; sans version enregistrée, la table par défaut s'applique. Chaque réponse de Cortex qui appelle un outil garde un dossier chaîné, au format de celui d'une mission, et la banque d'évaluations fige des cas tirés de ces dossiers pour les rejouer avec un modèle nommé, sans jamais toucher l'espace.
 
 ### `harness_rule_sets`
 
-6 colonnes · 2 clé(s) étrangère(s).
+12 colonnes · 4 clé(s) étrangère(s).
 
 | Colonne | Type | Nullable | Clés | Défaut | ON DELETE |
 |---|---|:--:|---|---|---|
@@ -1281,6 +1603,40 @@ Ce qui encadre les agents au-delà d'une mission. Les règles de l'espace, versi
 | `workspace_id` | int8 | non | FK → `workspaces.id`, UK |  | CASCADE |
 | `version` | int4 | non | UK |  |  |
 | `rules` | jsonb | non |  |  |  |
+| `created_by` | int8 | oui | FK → `users.id` |  | SET NULL |
+| `created_at` | timestamp | non |  | `now()` |  |
+| `scope` | varchar(16) | non |  | `'WORKSPACE'::character varying` |  |
+| `project_id` | int8 | oui | FK → `projects.id` |  | CASCADE |
+| `process_key` | varchar(80) | oui |  |  |  |
+| `role` | varchar(16) | oui |  |  |  |
+| `user_id` | int8 | oui | FK → `users.id` |  | CASCADE |
+| `digest` | varchar(71) | oui |  |  |  |
+
+### `process_definitions`
+
+6 colonnes · 3 clé(s) étrangère(s).
+
+| Colonne | Type | Nullable | Clés | Défaut | ON DELETE |
+|---|---|:--:|---|---|---|
+| `id` | int8 | non | PK | `nextval('process_definitions_id_seq'::re` |  |
+| `workspace_id` | int8 | non | FK → `workspaces.id` |  | CASCADE |
+| `project_id` | int8 | non | FK → `projects.id`, UK |  | CASCADE |
+| `process_key` | varchar(80) | non | UK |  |  |
+| `created_by` | int8 | oui | FK → `users.id` |  | SET NULL |
+| `created_at` | timestamp | non |  | `now()` |  |
+
+### `process_versions`
+
+8 colonnes · 2 clé(s) étrangère(s).
+
+| Colonne | Type | Nullable | Clés | Défaut | ON DELETE |
+|---|---|:--:|---|---|---|
+| `id` | int8 | non | PK | `nextval('process_versions_id_seq'::regcl` |  |
+| `definition_id` | int8 | non | FK → `process_definitions.id`, UK |  | CASCADE |
+| `version` | int4 | non | UK |  |  |
+| `name` | varchar(200) | non |  |  |  |
+| `model` | jsonb | non |  |  |  |
+| `digest` | varchar(71) | non |  |  |  |
 | `created_by` | int8 | oui | FK → `users.id` |  | SET NULL |
 | `created_at` | timestamp | non |  | `now()` |  |
 

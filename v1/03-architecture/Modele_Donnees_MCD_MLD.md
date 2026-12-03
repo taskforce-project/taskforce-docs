@@ -4,7 +4,7 @@ title: "Modèle de données : MCD / MLD (MERISE)"
 doc_type: reference
 statut: active
 version: 2.0
-date: "01/11/2026"
+date: "03/12/2026"
 auteur: Pierre MICHEL
 tags: [architecture, donnees, mcd, mld, merise, erd, postgresql, flyway, e8]
 ---
@@ -22,8 +22,8 @@ tags: [architecture, donnees, mcd, mld, merise, erd, postgresql, flyway, e8]
 
 ## 1. Périmètre et méthode
 
-- **75 tables** métier (hors `flyway_schema_history`), **789 colonnes**, **137 clés étrangères**.
-- **111 migrations Flyway** appliquées avec succès.
+- **94 tables** métier (hors `flyway_schema_history`), **1014 colonnes**, **179 clés étrangères**.
+- **130 migrations Flyway** appliquées avec succès.
 - **MERISE** : le MCD (§3) décrit les domaines et leur poids ; le MLD (§4) est le schéma relationnel
   réel, table par table. Le MPD (physique) est PostgreSQL 18 avec l'extension pgvector.
 - Diagrammes en **Mermaid**, rendus nativement par GitHub et Obsidian.
@@ -97,21 +97,21 @@ produire le document.
 
 Le passage au logique fait apparaître des tables de liaison, d'historisation et de configuration
 qui n'ont pas d'existence conceptuelle. D'où l'écart entre 12 entités et
-75 tables. Leur poids relatif dit où se concentre la complexité, et il correspond à
+94 tables. Leur poids relatif dit où se concentre la complexité, et il correspond à
 ce qu'on attend : le coeur métier des projets et des tâches est de loin le plus lourd.
 
 | Domaine | Tables |
 |---|:--:|
 | 4.1 IAM et Workspace | 7 |
-| 4.2 Projets et Issues (coeur métier) | 21 |
-| 4.3 IA, affectation intelligente et graphe de connaissances | 14 |
+| 4.2 Projets et Issues (coeur métier) | 22 |
+| 4.3 IA, affectation intelligente et graphe de connaissances | 19 |
 | 4.4 Authentification et sécurité | 7 |
 | 4.5 Facturation | 2 |
-| 4.6 Intégrations et communications | 9 |
+| 4.6 Intégrations et communications | 13 |
 | 4.7 Documentation, tableaux de bord, prospects et retours | 4 |
-| 4.8 Délégation aux agents de code | 4 |
-| 4.9 Règles du harnais, dossiers de Cortex et évaluations | 7 |
-| **Total métier** | **75** |
+| 4.8 Délégation aux agents de code | 11 |
+| 4.9 Règles du harnais, dossiers de Cortex et évaluations | 9 |
+| **Total métier** | **94** |
 
 ## 4. MLD : schéma relationnel réel, par domaine
 
@@ -186,7 +186,7 @@ erDiagram
 
 Le domaine que le cahier des charges décrit : les tâches, leur affectation, la charge et les compétences qui la conditionnent.
 
-**21 tables** : `projects`, `project_members`, `project_teams`, `project_labels`, `project_favorites`, `issues`, `issue_statuses`, `issue_types`, `issue_comments`, `issue_activity`, `issue_checklist_items`, `issue_relations`, `issue_label_assignments`, `issue_worklogs`, `issue_sequence_counters`, `cycles`, `cycle_issues`, `attachments`, `member_leaves`, `member_skill_profiles`, `assignment_events`.
+**22 tables** : `projects`, `project_members`, `project_teams`, `project_labels`, `project_favorites`, `issues`, `issue_statuses`, `issue_types`, `issue_comments`, `issue_activity`, `issue_checklist_items`, `issue_relations`, `issue_label_assignments`, `issue_worklogs`, `issue_sequence_counters`, `cycles`, `cycle_issues`, `attachments`, `member_leaves`, `member_skill_profiles`, `assignment_events`, `project_objectives`.
 
 ```mermaid
 erDiagram
@@ -306,6 +306,10 @@ erDiagram
     int8 assignee_user_id FK
     int8 assigned_by_user_id FK
   }
+  project_objectives {
+    int8 project_id PK
+    int8 updated_by FK
+  }
   workspaces ||--|{ projects : "workspace_id / ON DELETE CASCADE"
   users ||--|{ projects : "created_by / ON DELETE RESTRICT"
   projects ||--|{ project_members : "project_id / ON DELETE CASCADE"
@@ -353,13 +357,15 @@ erDiagram
   issues ||--o{ assignment_events : "issue_id / ON DELETE SET NULL"
   users ||--|{ assignment_events : "assignee_user_id / ON DELETE RESTRICT"
   users ||--o{ assignment_events : "assigned_by_user_id / ON DELETE SET NULL"
+  projects ||--|{ project_objectives : "project_id / ON DELETE CASCADE"
+  users ||--o{ project_objectives : "updated_by / ON DELETE SET NULL"
 ```
 
 ### 4.3 IA, affectation intelligente et graphe de connaissances
 
-Le moteur d'affectation et sa mémoire. `knowledge_nodes` porte les vecteurs d'embedding utilisés par la recherche sémantique.
+Le moteur d'affectation et sa mémoire. `knowledge_nodes` porte les vecteurs d'embedding utilisés par la recherche sémantique. Le choix du modèle, ce que sait faire chaque modèle et le banc des modèles, avec ses essais à l'aveugle, sont gardés ici aussi.
 
-**14 tables** : `ai_conversation`, `ai_message`, `ai_documents`, `ai_runs`, `ai_generations`, `ai_token_usage`, `ai_insight_snapshots`, `brain_workspaces`, `knowledge_nodes`, `knowledge_edges`, `analysis_job`, `decision_brief`, `decision_priority`, `saved_chart`.
+**19 tables** : `ai_conversation`, `ai_message`, `ai_documents`, `ai_runs`, `ai_generations`, `ai_token_usage`, `ai_insight_snapshots`, `brain_workspaces`, `knowledge_nodes`, `knowledge_edges`, `analysis_job`, `decision_brief`, `decision_priority`, `saved_chart`, `ai_model_choices`, `model_capability_runs`, `model_capability_results`, `model_blind_trials`, `model_blind_trial_answers`.
 
 ```mermaid
 erDiagram
@@ -367,6 +373,7 @@ erDiagram
     int8 id PK
     int8 workspace_id FK
     int8 user_id FK
+    int8 project_id FK
   }
   ai_message {
     int8 id PK
@@ -436,8 +443,34 @@ erDiagram
     int8 workspace_id FK
     int8 created_by_id FK
   }
+  ai_model_choices {
+    int8 user_id PK
+  }
+  model_capability_runs {
+    int8 id PK
+    int8 workspace_id FK
+    int8 started_by FK
+  }
+  model_capability_results {
+    int8 id PK
+    int8 run_id FK
+    varchar case_key UK
+    int8 person_id FK
+  }
+  model_blind_trials {
+    int8 id PK
+    int8 workspace_id FK
+    int8 user_id FK
+    int8 issue_id FK
+  }
+  model_blind_trial_answers {
+    int8 id PK
+    int8 trial_id FK
+    varchar letter UK
+  }
   workspaces ||--|{ ai_conversation : "workspace_id / ON DELETE CASCADE"
   users ||--|{ ai_conversation : "user_id / ON DELETE CASCADE"
+  projects ||--o{ ai_conversation : "project_id / ON DELETE SET NULL"
   ai_conversation ||--|{ ai_message : "conversation_id / ON DELETE CASCADE"
   workspaces ||--|{ ai_documents : "workspace_id / ON DELETE CASCADE"
   workspaces ||--|{ ai_runs : "workspace_id / ON DELETE CASCADE"
@@ -461,6 +494,15 @@ erDiagram
   issues ||--o{ decision_priority : "issue_id / ON DELETE SET NULL"
   workspaces ||--|{ saved_chart : "workspace_id / ON DELETE CASCADE"
   users ||--o{ saved_chart : "created_by_id / ON DELETE SET NULL"
+  users ||--|{ ai_model_choices : "user_id / ON DELETE CASCADE"
+  workspaces ||--|{ model_capability_runs : "workspace_id / ON DELETE CASCADE"
+  users ||--o{ model_capability_runs : "started_by / ON DELETE SET NULL"
+  model_capability_runs ||--|{ model_capability_results : "run_id / ON DELETE CASCADE"
+  users ||--o{ model_capability_results : "person_id / ON DELETE SET NULL"
+  workspaces ||--|{ model_blind_trials : "workspace_id / ON DELETE CASCADE"
+  users ||--|{ model_blind_trials : "user_id / ON DELETE CASCADE"
+  issues ||--|{ model_blind_trials : "issue_id / ON DELETE CASCADE"
+  model_blind_trials ||--|{ model_blind_trial_answers : "trial_id / ON DELETE CASCADE"
 ```
 
 ### 4.4 Authentification et sécurité
@@ -537,9 +579,9 @@ erDiagram
 
 ### 4.6 Intégrations et communications
 
-Connecteurs externes, webhooks et leurs envois, notifications et leurs préférences. Les identifiants de connecteurs sont chiffrés en base (AES-256-GCM).
+Connecteurs externes, webhooks et leurs envois, notifications et leurs préférences. Les identifiants de connecteurs sont chiffrés en base (AES-256-GCM). Une connexion appartient à une personne ; l'entreprise choisit où TaskForce range ce qu'il écrit.
 
-**9 tables** : `integrations`, `connector_connection`, `mcp_oauth_states`, `webhooks`, `webhook_deliveries`, `slack_channels`, `issue_github_links`, `notifications`, `notification_preferences`.
+**13 tables** : `integrations`, `connector_connection`, `mcp_oauth_states`, `webhooks`, `webhook_deliveries`, `slack_channels`, `issue_github_links`, `notifications`, `notification_preferences`, `connector_app`, `mcp_oauth_client`, `storage_targets`, `stored_documents`.
 
 ```mermaid
 erDiagram
@@ -553,6 +595,7 @@ erDiagram
     int8 id PK
     int8 workspace_id FK
     int8 connected_by FK
+    int8 owner_id FK
   }
   mcp_oauth_states {
     varchar state PK
@@ -589,10 +632,32 @@ erDiagram
     int8 user_id FK
     varchar event_key UK
   }
+  connector_app {
+    int8 id PK
+    int8 workspace_id FK
+    int8 saved_by FK
+  }
+  mcp_oauth_client {
+    int8 id PK
+  }
+  storage_targets {
+    int8 id PK
+    int8 workspace_id FK
+    int8 project_id FK
+    int8 chosen_by FK
+  }
+  stored_documents {
+    int8 id PK
+    int8 workspace_id FK
+    int8 project_id FK
+    int8 requested_by FK
+    int8 approved_by FK
+  }
   workspaces ||--|{ integrations : "workspace_id / ON DELETE CASCADE"
   users ||--o{ integrations : "installed_by / ON DELETE SET NULL"
   workspaces ||--|{ connector_connection : "workspace_id / ON DELETE CASCADE"
   users ||--o{ connector_connection : "connected_by / ON DELETE SET NULL"
+  users ||--o{ connector_connection : "owner_id / ON DELETE CASCADE"
   workspaces ||--|{ mcp_oauth_states : "workspace_id / ON DELETE CASCADE"
   users ||--o{ mcp_oauth_states : "user_id / ON DELETE SET NULL"
   workspaces ||--|{ webhooks : "workspace_id / ON DELETE CASCADE"
@@ -605,6 +670,15 @@ erDiagram
   workspaces ||--|{ notifications : "workspace_id / ON DELETE CASCADE"
   users ||--o{ notifications : "actor_id / ON DELETE SET NULL"
   users ||--|{ notification_preferences : "user_id / ON DELETE CASCADE"
+  workspaces ||--|{ connector_app : "workspace_id / ON DELETE CASCADE"
+  users ||--o{ connector_app : "saved_by / ON DELETE SET NULL"
+  workspaces ||--|{ storage_targets : "workspace_id / ON DELETE CASCADE"
+  projects ||--o{ storage_targets : "project_id / ON DELETE CASCADE"
+  users ||--o{ storage_targets : "chosen_by / ON DELETE SET NULL"
+  workspaces ||--|{ stored_documents : "workspace_id / ON DELETE CASCADE"
+  projects ||--o{ stored_documents : "project_id / ON DELETE SET NULL"
+  users ||--o{ stored_documents : "requested_by / ON DELETE SET NULL"
+  users ||--o{ stored_documents : "approved_by / ON DELETE SET NULL"
 ```
 
 ### 4.7 Documentation, tableaux de bord, prospects et retours
@@ -641,9 +715,9 @@ erDiagram
 
 ### 4.8 Délégation aux agents de code
 
-Les tickets confiés à un agent de code (Claude Code par le runner local, ou GitHub Copilot) : chaque exécution, sa chronologie, les actions de l'agent qui attendent la décision de la personne qui a délégué, et le dossier de preuve de la mission. Ce dossier est un journal chaîné, ajouté et jamais modifié : chaque événement porte l'empreinte du précédent, et celle du dernier, posée sur `delivery_runs.evidence_root`, le scelle.
+Les tickets confiés à un agent de code (Claude Code par le runner local, ou GitHub Copilot) : chaque exécution, sa chronologie, les actions de l'agent qui attendent la décision de la personne qui a délégué, et le dossier de preuve de la mission. Ce dossier est un journal chaîné, ajouté et jamais modifié : chaque événement porte l'empreinte du précédent, et celle du dernier, posée sur `delivery_runs.evidence_root`, le scelle. Depuis TF-J2-7 (V135), le dossier tient à sa propre ligne, `mission_dossiers`, qui ne dépend que de l'espace et survit à l'issue ; ses sceaux signés (`mission_dossier_seals`), les textes gardés à côté de la chaîne (`mission_dossier_texts`) et les identifiants opaques des personnes (`mission_people`) l'accompagnent, et la base refuse de changer ou d'effacer un événement, un sceau ou la ligne du dossier : un dossier ne part qu'avec son espace.
 
-**4 tables** : `delivery_runs`, `delivery_run_events`, `delivery_run_approvals`, `delivery_run_evidence`.
+**11 tables** : `delivery_runs`, `delivery_run_events`, `delivery_run_approvals`, `delivery_run_approval_signatures`, `delivery_run_evidence`, `delivery_run_changes`, `delivery_run_commands`, `mission_dossiers`, `mission_dossier_seals`, `mission_dossier_texts`, `mission_people`.
 
 ```mermaid
 erDiagram
@@ -652,6 +726,7 @@ erDiagram
     int8 issue_id FK
     int8 started_by FK
     int8 outcome_by FK
+    int8 parent_run_id FK
   }
   delivery_run_events {
     int8 id PK
@@ -663,31 +738,96 @@ erDiagram
     int8 run_id FK
     int8 decided_by FK
   }
+  delivery_run_approval_signatures {
+    int8 id PK
+    int8 approval_id FK
+    int8 user_id FK
+  }
   delivery_run_evidence {
     int8 id PK
     int8 run_id FK
     int4 seq UK
   }
+  delivery_run_changes {
+    int8 id PK
+    int8 run_id FK
+  }
+  delivery_run_commands {
+    int8 id PK
+    int8 run_id FK
+    int8 requested_by FK
+  }
+  mission_dossiers {
+    int8 run_id PK
+    int8 workspace_id FK
+    int8 delegated_by FK
+    varchar link_id UK
+  }
+  mission_dossier_seals {
+    int8 id PK
+    int8 run_id FK
+    int4 seq UK
+  }
+  mission_dossier_texts {
+    int8 id PK
+    int8 run_id FK
+    varchar hash UK
+    int8 erased_by FK
+  }
+  mission_people {
+    int8 id PK
+    int8 workspace_id FK
+    int8 user_id FK
+    varchar person UK
+  }
   issues ||--|{ delivery_runs : "issue_id / ON DELETE CASCADE"
   users ||--o{ delivery_runs : "started_by / ON DELETE SET NULL"
   users ||--o{ delivery_runs : "outcome_by / ON DELETE SET NULL"
+  delivery_runs ||--o{ delivery_runs : "parent_run_id / ON DELETE SET NULL"
   delivery_runs ||--|{ delivery_run_events : "run_id / ON DELETE CASCADE"
   delivery_runs ||--|{ delivery_run_approvals : "run_id / ON DELETE CASCADE"
   users ||--o{ delivery_run_approvals : "decided_by / ON DELETE SET NULL"
-  delivery_runs ||--|{ delivery_run_evidence : "run_id / ON DELETE CASCADE"
+  delivery_run_approvals ||--|{ delivery_run_approval_signatures : "approval_id / ON DELETE CASCADE"
+  users ||--o{ delivery_run_approval_signatures : "user_id / ON DELETE SET NULL"
+  mission_dossiers ||--|{ delivery_run_evidence : "run_id / ON DELETE CASCADE"
+  delivery_runs ||--|{ delivery_run_changes : "run_id / ON DELETE CASCADE"
+  delivery_runs ||--|{ delivery_run_commands : "run_id / ON DELETE CASCADE"
+  users ||--o{ delivery_run_commands : "requested_by / ON DELETE SET NULL"
+  workspaces ||--|{ mission_dossiers : "workspace_id / ON DELETE CASCADE"
+  users ||--o{ mission_dossiers : "delegated_by / ON DELETE SET NULL"
+  mission_dossiers ||--|{ mission_dossier_seals : "run_id / ON DELETE CASCADE"
+  mission_dossiers ||--|{ mission_dossier_texts : "run_id / ON DELETE CASCADE"
+  users ||--o{ mission_dossier_texts : "erased_by / ON DELETE SET NULL"
+  workspaces ||--|{ mission_people : "workspace_id / ON DELETE CASCADE"
+  users ||--|{ mission_people : "user_id / ON DELETE CASCADE"
 ```
 
 ### 4.9 Règles du harnais, dossiers de Cortex et évaluations
 
-Ce qui encadre les agents au-delà d'une mission. Les règles de l'espace, versionnées, jugent à la fois les actions des agents de code et les outils que Cortex veut lancer ; sans version enregistrée, la table par défaut s'applique. Chaque réponse de Cortex qui appelle un outil garde un dossier chaîné, au format de celui d'une mission, et la banque d'évaluations fige des cas tirés de ces dossiers pour les rejouer avec un modèle nommé, sans jamais toucher l'espace.
+Ce qui encadre les agents au-delà d'une mission. Les processus de l'espace, chaque version immuable avec son auteur et son empreinte. Les règles de l'espace, versionnées, jugent à la fois les actions des agents de code et les outils que Cortex veut lancer ; sans version enregistrée, la table par défaut s'applique. Chaque réponse de Cortex qui appelle un outil garde un dossier chaîné, au format de celui d'une mission, et la banque d'évaluations fige des cas tirés de ces dossiers pour les rejouer avec un modèle nommé, sans jamais toucher l'espace.
 
-**7 tables** : `harness_rule_sets`, `cortex_records`, `cortex_record_events`, `eval_cases`, `eval_runs`, `eval_results`, `eval_bank_settings`.
+**9 tables** : `harness_rule_sets`, `process_definitions`, `process_versions`, `cortex_records`, `cortex_record_events`, `eval_cases`, `eval_runs`, `eval_results`, `eval_bank_settings`.
 
 ```mermaid
 erDiagram
   harness_rule_sets {
     int8 id PK
     int8 workspace_id FK
+    int4 version UK
+    int8 created_by FK
+    int8 project_id FK
+    int8 user_id FK
+  }
+  process_definitions {
+    int8 id PK
+    int8 workspace_id FK
+    int8 project_id FK
+    varchar process_key UK
+    int8 created_by FK
+  }
+  process_versions {
+    int8 id PK
+    int8 definition_id FK
     int4 version UK
     int8 created_by FK
   }
@@ -723,6 +863,13 @@ erDiagram
   }
   workspaces ||--|{ harness_rule_sets : "workspace_id / ON DELETE CASCADE"
   users ||--o{ harness_rule_sets : "created_by / ON DELETE SET NULL"
+  projects ||--o{ harness_rule_sets : "project_id / ON DELETE CASCADE"
+  users ||--o{ harness_rule_sets : "user_id / ON DELETE CASCADE"
+  workspaces ||--|{ process_definitions : "workspace_id / ON DELETE CASCADE"
+  projects ||--|{ process_definitions : "project_id / ON DELETE CASCADE"
+  users ||--o{ process_definitions : "created_by / ON DELETE SET NULL"
+  process_definitions ||--|{ process_versions : "definition_id / ON DELETE CASCADE"
+  users ||--o{ process_versions : "created_by / ON DELETE SET NULL"
   workspaces ||--|{ cortex_records : "workspace_id / ON DELETE CASCADE"
   users ||--|{ cortex_records : "user_id / ON DELETE CASCADE"
   cortex_records ||--|{ cortex_record_events : "record_id / ON DELETE CASCADE"
