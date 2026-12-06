@@ -95,7 +95,7 @@ référentiel (blocs → compétences C1–C32) et la **matrice de couverture** 
 
 ## 2. Tableau de bord santé
 
-> **▶ 03/12/2026 :** la direction du 01/12 a fixé les étapes ([Backlog](./v1/13-roadmap/Roadmap_Backlog.md)). L'étape 0 est faite dans `dev` : TF-J2-7, le dossier signé de chaque mission, son témoin dans la pull request, le vérificateur partagé et la page de vérification ([#551](https://github.com/taskforce-project/taskforce-fullstack/pull/551), [#552](https://github.com/taskforce-project/taskforce-fullstack/pull/552), [#555](https://github.com/taskforce-project/taskforce-fullstack/pull/555)). Prochaine action : la mise en production, sur le go de la Présidence ; puis l'étape 1, le web et les sources. Le tableau ci-dessous date du 08/06/2026 et n'a pas été revérifié depuis.
+> **▶ 06/12/2026 :** la direction du 01/12 a fixé les étapes ([Backlog](./v1/13-roadmap/Roadmap_Backlog.md)). L'étape 0, TF-J2-7 (le dossier signé de chaque mission, son témoin dans la pull request, le vérificateur partagé et la page de vérification), est en production desktop : la release 1.18.0 ([#558](https://github.com/taskforce-project/taskforce-fullstack/pull/558)) et TaskForce Desktop 1.15.0, en préversion ; la webapp n'est pas encore déployée, son hébergement étant hors ligne. Ensuite : l'hébergement, puis l'étape 1, le web et les sources. Le tableau ci-dessous date du 08/06/2026 et n'a pas été revérifié depuis.
 
 État de chaque domaine fonctionnel **vérifié dans le code au 08/06/2026** (branche `feat/dashboard`).
 

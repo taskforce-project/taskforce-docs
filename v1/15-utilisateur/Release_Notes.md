@@ -23,6 +23,14 @@ tags: [utilisateur, release-notes, changelog, versions, e29, rncp, soutenance]
 
 ---
 
+## produit v1.18.0 (06/12/2026) : le dossier signé d'une mission et sa page de vérification
+
+- **Le dossier signé d'une mission** : chaque mission garde un dossier complet, qui survit à son issue, scellé en Ed25519 (une enveloppe DSSE d'un énoncé in-toto). À la fin de la mission, TaskForce écrit un témoin dans la pull request : un commentaire qui ancre la tête du dossier hors de TaskForce.
+- **Sa page de vérification** : elle lit le dossier et dit ce qui a été demandé, jugé, vérifié et décidé, sans dire que le changement répond à une norme. Elle s'exporte avec le dossier, et sa consigne en quatre lignes le vérifie contre la pull request, sans TaskForce, avec le vérificateur libre que partagent la page et le runner.
+- **Le témoin et les personnes, côté serveur** : le passage du témoin tourne sur un fil à lui et n'écrit qu'une note écrite, sur la tête que montre son commentaire ; une mission en retard dont la pull request se tait ne retient plus les autres ; un compte purgé ne nomme plus personne ; le résultat d'une correction est scellé de nouveau ; un accord pour toute la mission ne couvre jamais une demande qui lie.
+- **Limites connues, dites sur la page** : qui tient la clé de signature peut remplacer ou ôter la note du témoin, et la page dit alors que rien n'ancre le dossier ; dans les dossiers écrits avant cette version, un commentaire sur une tête intermédiaire qu'aucune note ne nomme ; pendant la reprise d'un témoin, le commentaire d'une autre mission sur la même pull request.
+- **Publication** : sur `main` ; la webapp n'est pas encore déployée, son hébergement étant hors ligne. **TaskForce Desktop 1.15.0** (préversion) embarque le backend, l'app et le runner de cette version.
+
 ## produit v1.3.0 (20/10/2026) : tout le travail entre la webapp et l'app desktop
 
 - **Espaces entiers, Brain OS compris, dans les deux sens** : un fichier d'espace (.zip) porte l'espace, son Brain OS (pages, liens, fichiers) et tous les projets que la personne voit. Dans l'app, Operations > From the web app > Copy everything copie chaque espace de la webapp ; Réglages > General > Copy to the web app renvoie un espace entier. La webapp a la même carte (télécharger le fichier, l'importer). Chaque import crée un nouvel espace, sans rien fusionner.
