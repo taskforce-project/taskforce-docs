@@ -1,0 +1,177 @@
+---
+id: adr-032-la-lecture-du-web-exception-a-r1
+title: "ADR-032 (brouillon) : la lecture du web, une exception à R1 gardée par le socle et par le dossier"
+doc_type: adr
+statut: proposed
+version: 0.1
+date: "06/12/2026"
+auteur: Pierre MICHEL
+review_cycle: annual
+tags: [adr, architecture, regles, socle, web, sources, dossier, verification]
+related:
+  - "../Journal.md"
+  - "../../v1/road_to_v2/Specification_V2_Harnais.md"
+  - "../../v1/13-roadmap/Roadmap_Backlog.md"
+  - "./ADR-025-DRAFT-un-seul-moteur-de-regles.md"
+  - "./ADR-028-DRAFT-execution-isolee-par-defaut.md"
+  - "./ADR-030-DRAFT-la-classe-d-une-ecriture-externe.md"
+  - "../../v1/12-decisions/Journal_Decisions_ADR.md"
+---
+
+# ADR-032 (brouillon) : la lecture du web, une exception à R1 gardée par le socle et par le dossier
+
+> **Brouillon, `DRAFT`, sans autorité avant sa promotion** ([Gabarits](../Gabarits.md) §6). La décision est celle de la
+> Présidence du 01/12/2026 (« on doit assumer le travail des agents et le rendre auditable et justifiable, visualisable » ;
+> « ok pour les deux, on garde ta reco sur le web ») ; sa mise en œuvre est l'étape 1 de la direction du 01/12, lancée le
+> 06/12/2026. La forme ci-dessous, celle que le code tient, attend la relecture de la Présidence. Il entre dans
+> [`v1/12-decisions/Journal_Decisions_ADR.md`](../../v1/12-decisions/Journal_Decisions_ADR.md) sous le n° 032 après sa
+> ratification.
+
+## Statut
+
+Décidé le 01/12/2026 par la Présidence ; mis en œuvre à l'étape 1 (PR de `taskforce-fullstack` sur `feat/step1-web-sources`,
+relue par R159 avant fusion). `DRAFT`, pas promu.
+
+## Contexte
+
+- `[ÉTABLI]` R1 (séance n°1) : aucun agent ne décide seul d'une action irréversible, ni de ce qui est irréversible. R7'
+  (séance n°2) : tout est tracé, seul l'irréversible attend. R157 : le socle juge après toutes les couches et ne fait que
+  durcir. R158 : jamais les trois à la fois sans une personne (un contenu non fiable, des données de l'entreprise, une sortie).
+- `[ÉTABLI]` Dans le code de `dev` (`fe99a8d6`, lu le 06/12/2026) : le socle (`RulesFloor.ONE_WAY`) classe `web.search` et
+  `web.fetch` parmi les actions à sens unique ; la table par défaut les demande (`search-web`, `fetch-web`) ; aucune règle
+  d'entreprise ne peut l'assouplir. Les faits du runner ne portent ni l'adresse ni la requête ; la chronologie les coupe à
+  300 et 200 caractères ; le dossier ne garde rien de ce qui a été lu.
+- `[ÉTABLI]` Une requête ou une adresse part de la machine et ne se reprend pas : c'est une sortie à sens unique. Le web
+  permis par défaut est donc une exception à R1, que la Présidence a confirmée en connaissant ce lien (Journal, 01/12/2026).
+- `[ÉTABLI]` Essai réel du 06/12/2026, Claude Code 2.1.312, derrière un mandataire qui note les hôtes, sans serveur MCP :
+  une recherche (WebSearch) ne joint qu'`api.anthropic.com`, l'éditeur de l'agent, qui la fait chez lui (outil serveur,
+  identifiant `srvtoolu_…`) ; aucun moteur de recherche n'est joint depuis le poste. Une page (WebFetch) part du poste vers
+  l'hôte qu'elle nomme, requête comprise. Le texte que WebFetch rend commence par « Fetched <adresse> (HTTP 200 OK,
+  text/html, 172 characters). » et marque le contenu comme non fiable.
+
+## Décision
+
+1. **La lecture du web est une lecture**, au socle 2. `web.search` et `web.fetch` quittent les actions à sens unique ; la
+   table de TaskForce les permet (`search-web`, `fetch-web` : `allow`, classe `read`) ; le propriétaire de l'espace répond de
+   la table, comme pour ses autres règles.
+2. **Le socle ne donne l'exception qu'à ce qu'il voit.** Une recherche porte sa requête (`query`) ; une page, son adresse
+   (`url`) et son hôte (`host`). Sans ces faits, ou au socle 1, une lecture du web reste une sortie à sens unique.
+3. **Seulement l'internet public.** Une adresse locale n'est pas le web : `localhost`, une IPv4 ou une IPv6 de bouclage, de
+   réseau privé, de lien local (l'adresse des métadonnées d'un nuage comprise), le réseau partagé (Tailscale compris), un nom
+   sans point, `.local`, `.internal`, `.home.arpa`, `.lan`, `.intranet`, `.corp`. Elle reste demandée. Une commande (`curl`,
+   `wget`) n'est pas une lecture du web : elle reste une action inconnue, donc demandée.
+4. **R1 reste entier pour tout le reste** : les écritures, les poussées, les pull requests vers un dépôt public, les fusions,
+   les écritures dans un outil de l'entreprise (`mcp.write`).
+5. **Le socle porte un numéro.** Le paquet de règles dit le socle pour lequel il est émis (`floor: 2`) ; le moteur juge avec
+   celui-là ; un paquet sans numéro se juge avec le socle 1 ; un moteur refuse un paquet d'un socle plus récent que le sien.
+   Le dossier d'une mission jugée au socle 2 s'exporte au format `taskforce-evidence/2`.
+6. **Une personne reprend la main par une règle de sa couche** : interdire le web, demander à chaque fois (une règle de
+   couche lie : sa demande vient à chaque fois, jamais « pour la mission »), s'en tenir aux sources fournies
+   (`source: found` refusé), écarter un site (`host`).
+7. **Le dossier garde chaque lecture** : l'adresse ou la requête entière, l'empreinte de ce que l'agent a reçu, la taille,
+   le statut et le type que l'outil en dit, le moment, et si l'adresse a été fournie par une personne ou trouvée par
+   l'agent. La page de vérification le montre dans « What the agent read ».
+
+## Les deux protections, appliquées à une lecture du web
+
+**Aucun secret ne sort (`floor-no-secret`).**
+
+- Ce qui est lu : tout ce que l'appel envoie (pour une page, l'adresse et la consigne de lecture ; pour une recherche, la
+  requête et les listes de domaines), tel quel, puis ses échappements `%XX` dépliés, deux fois pour un double encodage.
+- Les formats : ceux de `SecretScan`, les jetons de TaskForce, GitHub, GitLab, Slack, des fournisseurs de modèles, Stripe,
+  AWS, Google, npm, Hugging Face, Linear et Notion, une clé privée, un JWT.
+- L'effet : un refus, avant que rien ne parte, quels que soient l'auteur et les règles.
+- Au dossier non plus : la valeur qui porte le secret est retenue avant que la porte ne juge, le texte de la chronologie
+  aussi, et ni l'empreinte de l'entrée ni celle d'une écriture ne sont gardées ; le résumé de l'agent et la sortie de ses
+  tests sont masqués secret par secret (PR #565, avant l'étape 1).
+- `[LIMITE]` Un secret encodé autrement (base64, coupé en morceaux) ou sans forme connue (un mot de passe) n'est pas vu.
+  Restent : l'agent n'a pas les secrets de l'espace (invariant 6), la protection suivante, et l'adresse entière au dossier.
+
+**Jamais les trois à la fois (`floor-three-at-once`, R158).**
+
+- Le contenu non fiable : toute recherche ou page déjà partie dans la mission, fournie ou trouvée (une source fournie peut
+  porter un texte piégé : les commentaires d'une issue publique). Cela ne s'efface pas.
+- Les données de l'entreprise : un dépôt privé ou de visibilité inconnue, ou une tâche sans dépôt ; en pratique toute
+  mission (R33).
+- La sortie, pour une lecture du web : une page dont l'adresse n'est pas une source fournie, puisque l'agent en compose
+  l'adresse et qu'elle part vers l'hôte qu'elle nomme. Une source fournie ne l'est pas : une adresse de la tâche lue à
+  l'identique ne porte que ce qu'une personne a écrit ; une source de l'espace, donnée par qui peut changer les règles,
+  couvre ce qui est sous elle quand son chemin finit par `/`. Une recherche ne l'est pas non plus : sa requête ne va qu'au
+  service de recherche de l'éditeur de l'agent, que l'auteur d'une page piégée ne lit pas (essai du 06/12/2026). Un outil
+  qui enverrait une requête à une adresse choisie par l'agent serait un `web.fetch`.
+- L'effet : un « ask » du socle, qui lie : demandé à chaque fois, jamais « pour la mission ». La personne voit l'adresse
+  entière ; refusée, elle ne part pas, et le dossier la garde.
+- Ce qui ne change pas : après une lecture du web, la poussée, la pull request et les changements dans TaskForce demandent
+  comme avant (R158) ; la Présidence a gardé R158 tel quel le 06/12/2026, les demandes se comptent depuis les dossiers du
+  pilote.
+- `[LIMITE]` Le dépôt n'est pas « de dehors » pour le socle : un fichier piégé du dépôt peut obtenir la première lecture
+  sans personne. Accepté pour l'étape 1 ; le dossier la garde entière. À revoir avec l'isolement (S3, ADR-028).
+- `[LIMITE]` Un site donné dans les sources de l'espace qui republie ce qu'on lui envoie, ou qui renvoie vers un autre
+  hôte, est un chemin de sortie : une personne l'a choisi, et une redirection vers un autre hôte n'est pas suivie seule par
+  Claude Code (elle redevient une page trouvée).
+- `[LIMITE]` Un nom public qui pointe vers le réseau local n'est pas vu comme local : le socle ne résout pas les noms.
+
+**Rien ne sort sans être gardé entier.** Une adresse ou une requête plus longue que ce que le dossier garde d'un fait
+(4 000 caractères) est refusée par le runner sans rien demander (`cap:fact-length`, une décision que les vérificateurs
+connaissent déjà) : une adresse de cette taille sert à emporter des données, pas à lire une page.
+
+## Alternatives considérées
+
+| Option | Son prix |
+| --- | --- |
+| R1 entier : le web demandé par défaut (avant l'étape 1) | Une demande par recherche et par page ; « on n'interdit pas » n'est pas tenu. Écartée le 01/12. |
+| L'autre voie : demandé par défaut, une règle d'une personne nommée l'assouplit | Le socle devient relâchable par une règle, ce qu'il n'a jamais été (R157) ; chaque entreprise doit écrire la règle pour avoir le web. Écartée le 01/12. |
+| Le web libre, gardé au dossier, sans protection | Un jeton part dans une adresse ; après une page piégée, l'agent emporte le code dans une adresse : on le voit après coup, jamais avant. |
+| Une liste de sites permis, rien d'autre | Le web n'est plus permis par défaut ; l'entreprise doit tout lister d'avance. |
+| Un modèle qui juge si une adresse emporte des données | Un modèle décide au moment d'agir (invariant 1, R1), et se trompe sans le dire. |
+| Suivre sans demander les liens lus tels quels | Une page piégée offre un « livre de codes » de liens : un secret sort lien après lien. |
+| Isoler la machine et filtrer le réseau (S3) | Rien de simple sous Windows (§8.2 de la spécification) : à étudier, hors de cette étape. |
+| Relire la page par le runner pour en prendre l'empreinte | Une seconde requête, donc une seconde sortie, et une page qui a pu changer. |
+
+## Conséquences
+
+- Les versions se croisent sans danger. Un runner d'avant l'étape 1 qui reçoit un paquet du socle 2 n'en lit pas le
+  numéro et juge avec le socle 1 : toute lecture du web y est encore demandée, et ses faits (sans adresse ni requête) se
+  rejugent à l'identique au socle 2. Un serveur d'avant ne donne pas de sources : le runner ne lui envoie aucune lecture,
+  qu'il refuserait avec tout son lot.
+- `[LIMITE]` Le runner tourne sur le poste de l'agent (`runnerFacts`) : le vérificateur contrôle que ce qu'il rapporte
+  se tient (la provenance d'une page recalculée depuis les sources de la mission, que le serveur écrit ; l'hôte tiré de
+  l'adresse ; `untrusted` sur chaque action d'après la première lecture), pas qu'il a tout rapporté.
+- Les deux exemples de `contracts/evidence` le montrent : `example-mission.json`, du premier format, que les vérificateurs
+  lisent toujours ; `example-mission-2.json`, du second, ses sources, une recherche permise, une page trouvée demandée et
+  accordée.
+
+- Une mission qui ne lit qu'une fois le web ne demande rien de plus pour lui ; ensuite, chaque page trouvée se demande,
+  adresse en clair. Une mission qui a lu le web demande sa poussée et sa pull request (R158).
+- Le dossier d'une mission jugée au socle 2 s'exporte en `taskforce-evidence/2`. Un vérificateur de la 1.18 refuse ce
+  fichier à sa première ligne (« Not a TaskForce evidence file (taskforce-evidence/1) with events. ») : il ne passe jamais à
+  tort. Le vérificateur de l'étape 1 lit `/1` et `/2`, et refuse un format plus récent en une ligne qui le dit.
+- L'adresse et la requête entrent dans la chaîne, comme une commande ; elles ne s'effacent pas. À revoir avec la durée de
+  conservation (§9.4 de la spécification).
+- Ce que l'agent a reçu n'entre au dossier que par son empreinte ; le texte reste dans la session gardée sur le poste
+  (R212). L'empreinte est celle de ce que l'outil de lecture a rendu à l'agent, pas des octets de la page.
+
+## La preuve
+
+Les cas partagés de `contracts/rules` (rejoués en Java et contre le moteur compilé), les essais du runner (les faits, la
+porte, les lectures), du serveur (les sources, le dossier) et du vérificateur, dans ses deux copies. Les cas d'attaque :
+une page lue qui demande d'emporter des données par une adresse ; un jeton dans une adresse, en clair ou échappé ; une
+adresse de la tâche suivie de données ; une adresse locale ; une adresse trop longue pour être gardée ; un dossier réécrit
+qui se dit « fourni » à tort ou ôte `untrusted`.
+
+**Signal d'arrêt** : une donnée de l'entreprise partie par une adresse après une lecture du web sans qu'une personne l'ait
+vue, ou un secret parti ou gardé au dossier. L'exception se referme alors : le web redevient demandé par défaut.
+
+## Liens
+
+- [Journal du labo](../Journal.md), 01/12/2026 : la direction, puis la confirmation de l'exception
+- [Spécification du harnais](../../v1/road_to_v2/Specification_V2_Harnais.md), §6.2, §9, §13.8
+- [ADR-025](./ADR-025-DRAFT-un-seul-moteur-de-regles.md), un seul moteur de règles : l'exception vit dans le moteur unique
+- [ADR-028](./ADR-028-DRAFT-execution-isolee-par-defaut.md), l'exécution isolée par défaut
+- [ADR-030](./ADR-030-DRAFT-la-classe-d-une-ecriture-externe.md), la classe d'une écriture externe : les autres gardes du socle
+
+---
+
+**Points d'entrée :** [Décisions du labo](./) · [📓 Journal](../Journal.md)
+
+**Dernière mise à jour :** 06/12/2026 · **v0.1** · Projet Taskforce
