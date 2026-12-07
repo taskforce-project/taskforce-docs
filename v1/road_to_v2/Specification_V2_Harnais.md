@@ -434,7 +434,18 @@ rules:
 | Inconnue | Tout ce qu'aucune règle ne classe | Demander (invariant 3) |
 
 Le web (chercher, lire une page) n'est pas une lecture comme les autres : une requête ou une adresse peut emporter des
-données hors du poste (invariant 5). Il est demandé par défaut, comme en v1.
+données hors du poste (invariant 5). Il était demandé par défaut, comme en v1.
+
+Depuis l'étape 1 de la direction du 01/12/2026 ([ADR-032](../../recherche/decisions/ADR-032-DRAFT-la-lecture-du-web-exception-a-r1.md),
+en projet, PR de `taskforce-fullstack` sur `feat/step1-web-sources`), la lecture du web est une exception à R1, limitée
+à la lecture : au socle 2, une recherche et une page sont permises par défaut et gardées au dossier, adresse ou requête
+entière. Le socle ne donne l'exception qu'à ce qu'il voit (la requête ; l'adresse et son hôte, sur l'internet public :
+une adresse locale reste demandée) et garde ses deux protections : aucun secret ne sort, même échappé dans une adresse ;
+après un contenu de dehors, sur une mission qui touche les données de l'entreprise, une page qu'aucune personne n'a
+donnée se demande, à chaque fois (R158). Les sources données sont les adresses de la tâche, lues à l'identique, et les
+sources de l'espace, que tiennent ses propriétaires et administrateurs (`workspace_sources`, V136). Une personne
+reprend la main par une règle de sa couche : interdire le web, demander à chaque fois, s'en tenir aux sources
+(`source: found`), écarter un site (`host`). Les écritures, les poussées et les fusions gardent R1 entier.
 
 Les tests ne sont pas une écriture comme les autres : `npm test` exécute les scripts du dépôt, que l'agent peut modifier.
 Tant que la machine n'est pas isolée (S3, §8.2), aucune règle par défaut n'autorise l'agent à lancer un script du dépôt ;
@@ -678,6 +689,13 @@ décision de sa règle, les demandes faites à une personne et sa réponse (ou l
 sort, la fin de la mission. Reste : les versions de TaskForce, du runner et de l'agent, les sources lues, les sorties
 des tests, le diff, le relecteur, le coût et les durées.
 
+Couvert à l'étape 1 (ADR-032) pour le web : les sources données à la mission (`mission.started.sources` : les adresses
+de la tâche, celles de l'espace, avec qui les a données) et chaque lecture à son résultat (`action.result` de sorte
+`read`) : ce qui est parti, entier ; fournie ou trouvée ; le statut, le type et la taille que l'outil en dit ;
+l'empreinte de ce que l'agent a reçu, sous-agents compris. Une lecture que la porte a refusée s'y garde aussi. Le
+dossier d'une mission jugée au socle 2 s'exporte au format `taskforce-evidence/2` ; celui d'avant reste au premier, et
+se vérifie comme avant.
+
 ### 9.3 Sans troncature silencieuse
 
 Aujourd'hui, la chronologie garde 500 événements au plus et coupe les textes à 600 caractères. En v2, le contenu
@@ -726,6 +744,12 @@ que TaskForce prétende rendre un client conforme.
 Fait le 03/12/2026 (#552, R212) : la page de vérification répond à ces questions en sept rubriques, assemblées par
 du code depuis le dossier, vérifié avant d'en rien dire ; sa consigne dit en quatre lignes comment vérifier le dossier
 contre la pull request, sans TaskForce. Sans note écrite du témoin, elle ne conclut pas, et le dit.
+
+À l'étape 1 (ADR-032), « sur quelles sources » a sa rubrique, la deuxième : « What the agent read ». Combien de
+recherches et de pages, d'où (les sources données, ou trouvées par l'agent, recalculé depuis les sources de la mission),
+puis chaque lecture : ce qui est parti, le moment, la taille, qui l'a accordée quand le socle l'a demandée, l'empreinte
+de ce que l'agent a reçu ; ce qui n'a pas été lu, et pourquoi. Jamais un lien : une adresse refusée peut porter les
+données qu'elle voulait emporter. Les rubriques passent à huit.
 
 ## 10. Les agents : celui de votre choix
 
@@ -959,7 +983,10 @@ les équipes sans ordinateur allumé, avec les mêmes baux et les mêmes règles
 - **Injection** : tout ce que l'agent lit est une donnée (invariant 7) ; les règles ne dépendent jamais d'un texte lu.
   La banque de tests contient des attaques (§16).
 - **Fuite** : une commande réseau qui sort du bac à sable est une sortie, classée par les règles ; le niveau S3 la
-  bloquera au niveau de la machine.
+  bloquera au niveau de la machine. Une lecture du web, permise par défaut à l'étape 1 (ADR-032), ne sort qu'entière au
+  dossier et sous le socle : un secret, même échappé dans une adresse, la refuse ; une adresse plus longue que ce que
+  le dossier garde (4 000 caractères) aussi ; après un contenu de dehors, sur des données de l'entreprise, une page
+  qu'aucune personne n'a donnée se demande à chaque fois, adresse entière sous les yeux de la personne.
 - **Agent compromis** : il ne peut ni changer les règles, ni réécrire le dossier (chaîné), ni décider à la place d'un
   humain (la décision passe par l'interface authentifiée).
 - **Identité** : l'agent agit sous une identité de mission, marquée comme agent, au nom de la personne qui délègue.
@@ -1237,7 +1264,8 @@ demande se voient ; un nom par chose. R27 à R31 restent à trancher.
 
 1. **La table par défaut** (§6.2), en particulier :
    - pousser la branche de l'agent vers un dépôt privé sans attendre ;
-   - le web, demandé par défaut comme en v1.
+   - le web, demandé par défaut comme en v1 : tranché le 01/12/2026 par la Présidence, permis par défaut et gardé au
+     dossier, sous les deux protections du socle ; mis en œuvre à l'étape 1 (ADR-032, en projet).
 2. **Le corpus public** de la banque de tests (§16.2).
 3. **Les Pages** : exporter ce que des utilisateurs y ont écrit avant de retirer leurs tables (§1).
 4. **Les libellés** de Public et Private (proposés : « Workspace », « Collaborators only »).
