@@ -4,7 +4,7 @@ title: Dictionnaire de données
 doc_type: reference
 statut: active
 version: 2.0
-date: "03/12/2026"
+date: "07/12/2026"
 auteur: Pierre MICHEL
 tags: [architecture, donnees, dictionnaire, postgresql, e8]
 ---
@@ -14,8 +14,8 @@ tags: [architecture, donnees, dictionnaire, postgresql, e8]
 > **Document GÉNÉRÉ**, il ne se modifie pas à la main. Régénération :
 > `node scripts/generate-schema-docs.mjs`.
 >
-> Périmètre : **94 tables** métier, **1014 colonnes**, **179 clés étrangères**,
-> **130 migrations Flyway** appliquées. Introspection d'`information_schema` sur la base réelle.
+> Périmètre : **95 tables** métier, **1020 colonnes**, **181 clés étrangères**,
+> **135 migrations Flyway** appliquées. Introspection d'`information_schema` sur la base réelle.
 
 La colonne **ON DELETE** n'est renseignée que lorsqu'elle diffère du comportement par défaut.
 C'est une information de conception, pas un détail : elle dit si la suppression d'un parent
@@ -1591,7 +1591,7 @@ Les tickets confiés à un agent de code (Claude Code par le runner local, ou Gi
 
 ## 4.9 Règles du harnais, dossiers de Cortex et évaluations
 
-Ce qui encadre les agents au-delà d'une mission. Les processus de l'espace, chaque version immuable avec son auteur et son empreinte. Les règles de l'espace, versionnées, jugent à la fois les actions des agents de code et les outils que Cortex veut lancer ; sans version enregistrée, la table par défaut s'applique. Chaque réponse de Cortex qui appelle un outil garde un dossier chaîné, au format de celui d'une mission, et la banque d'évaluations fige des cas tirés de ces dossiers pour les rejouer avec un modèle nommé, sans jamais toucher l'espace.
+Ce qui encadre les agents au-delà d'une mission. Les processus de l'espace, chaque version immuable avec son auteur et son empreinte. Les règles de l'espace, versionnées, jugent à la fois les actions des agents de code et les outils que Cortex veut lancer ; sans version enregistrée, la table par défaut s'applique. Les sources de l'espace sont les adresses du web que ses propriétaires et administrateurs donnent aux agents, qui les lisent sans demander (ADR-032, V136). Chaque réponse de Cortex qui appelle un outil garde un dossier chaîné, au format de celui d'une mission, et la banque d'évaluations fige des cas tirés de ces dossiers pour les rejouer avec un modèle nommé, sans jamais toucher l'espace.
 
 ### `harness_rule_sets`
 
@@ -1611,6 +1611,19 @@ Ce qui encadre les agents au-delà d'une mission. Les processus de l'espace, cha
 | `role` | varchar(16) | oui |  |  |  |
 | `user_id` | int8 | oui | FK → `users.id` |  | CASCADE |
 | `digest` | varchar(71) | oui |  |  |  |
+
+### `workspace_sources`
+
+6 colonnes · 2 clé(s) étrangère(s).
+
+| Colonne | Type | Nullable | Clés | Défaut | ON DELETE |
+|---|---|:--:|---|---|---|
+| `id` | int8 | non | PK | `nextval('workspace_sources_id_seq'::regc` |  |
+| `workspace_id` | int8 | non | FK → `workspaces.id`, UK |  | CASCADE |
+| `url` | varchar(2048) | non | UK |  |  |
+| `note` | varchar(300) | oui |  |  |  |
+| `added_by` | int8 | oui | FK → `users.id` |  | SET NULL |
+| `added_at` | timestamp | non |  |  |  |
 
 ### `process_definitions`
 

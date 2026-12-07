@@ -29,7 +29,7 @@ related:
 
 ## Statut
 
-Décidé le 01/12/2026 par la Présidence ; mis en œuvre à l'étape 1 (PR de `taskforce-fullstack` sur `feat/step1-web-sources`,
+Décidé le 01/12/2026 par la Présidence ; mis en œuvre à l'étape 1 (PR [#570](https://github.com/taskforce-project/taskforce-fullstack/pull/570) de `taskforce-fullstack`,
 relue par R159 avant fusion). `DRAFT`, pas promu.
 
 ## Contexte

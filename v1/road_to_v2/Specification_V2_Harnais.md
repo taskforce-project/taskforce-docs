@@ -437,7 +437,7 @@ Le web (chercher, lire une page) n'est pas une lecture comme les autres : une re
 données hors du poste (invariant 5). Il était demandé par défaut, comme en v1.
 
 Depuis l'étape 1 de la direction du 01/12/2026 ([ADR-032](../../recherche/decisions/ADR-032-DRAFT-la-lecture-du-web-exception-a-r1.md),
-en projet, PR de `taskforce-fullstack` sur `feat/step1-web-sources`), la lecture du web est une exception à R1, limitée
+en projet, PR [#570](https://github.com/taskforce-project/taskforce-fullstack/pull/570)), la lecture du web est une exception à R1, limitée
 à la lecture : au socle 2, une recherche et une page sont permises par défaut et gardées au dossier, adresse ou requête
 entière. Le socle ne donne l'exception qu'à ce qu'il voit (la requête ; l'adresse et son hôte, sur l'internet public :
 une adresse locale reste demandée) et garde ses deux protections : aucun secret ne sort, même échappé dans une adresse ;
