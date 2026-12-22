@@ -22,7 +22,7 @@ tags: [architecture, donnees, mcd, mld, merise, erd, postgresql, flyway, e8]
 
 ## 1. Périmètre et méthode
 
-- **96 tables** métier (hors `flyway_schema_history`), **1033 colonnes**, **182 clés étrangères**.
+- **96 tables** métier (hors `flyway_schema_history`), **1032 colonnes**, **181 clés étrangères**.
 - **133 migrations Flyway** appliquées avec succès.
 - **MERISE** : le MCD (§3) décrit les domaines et leur poids ; le MLD (§4) est le schéma relationnel
   réel, table par table. Le MPD (physique) est PostgreSQL 18 avec l'extension pgvector.
@@ -558,7 +558,7 @@ erDiagram
 
 ### 4.5 Facturation et licences
 
-Les organisations du service en ligne : une équipe, son offre (un essai, une offre donnée à la main, une offre payée), ses sièges, la fin de la période couverte, et ses membres avec leur rôle. Une personne est dans une organisation au plus. Le service signe la licence de l'app desktop d'après elles, à chaque demande, sans la garder. Une organisation s'efface avec ses membres 90 jours après la fin de son offre ; à l'effacement d'un compte, la personne quitte la sienne, et celle qu'elle possède passe à son membre le plus ancien. Les abonnements d'avant le retrait de Stripe (16/10/2026) restent en base sans que rien ne les lise. Aucune donnée de carte n'est stockée : le paiement est délégué au prestataire.
+Les organisations du service en ligne : une équipe, son offre (un essai, une offre donnée à la main, une offre payée), ses sièges, la fin de la période couverte, et ses membres avec leur rôle. Une personne est dans une organisation au plus. Le service signe la licence de l'app desktop d'après elles, à chaque demande, sans la garder. Une organisation s'efface avec ses membres 90 jours après la fin de son offre ; à l'effacement d'un compte, la personne quitte la sienne ; celle qu'elle possède passe à son membre le plus ancien, un admin d'abord, et une organisation sans personne d'autre part avec le compte. Le propriétaire est le membre `OWNER`, un seul par organisation, écrit là seulement. Les abonnements d'avant le retrait de Stripe (16/10/2026) restent en base sans que rien ne les lise. Aucune donnée de carte n'est stockée : le paiement est délégué au prestataire.
 
 **4 tables** : `organizations`, `organization_members`, `subscriptions`, `subscription_history`.
 
@@ -567,7 +567,6 @@ erDiagram
   organizations {
     int8 id PK
     uuid uuid UK
-    int8 owner_id FK
   }
   organization_members {
     int8 id PK
@@ -583,7 +582,6 @@ erDiagram
     uuid id PK
     int8 user_id FK
   }
-  users ||--|{ organizations : "owner_id / ON DELETE CASCADE"
   organizations ||--|{ organization_members : "organization_id / ON DELETE CASCADE"
   users ||--|{ organization_members : "user_id / ON DELETE CASCADE"
   users ||--|{ subscriptions : "user_id / ON DELETE CASCADE"

@@ -14,7 +14,7 @@ tags: [architecture, donnees, dictionnaire, postgresql, e8]
 > **Document GÉNÉRÉ**, il ne se modifie pas à la main. Régénération :
 > `node scripts/generate-schema-docs.mjs`.
 >
-> Périmètre : **96 tables** métier, **1033 colonnes**, **182 clés étrangères**,
+> Périmètre : **96 tables** métier, **1032 colonnes**, **181 clés étrangères**,
 > **133 migrations Flyway** appliquées. Introspection d'`information_schema` sur la base réelle.
 
 La colonne **ON DELETE** n'est renseignée que lorsqu'elle diffère du comportement par défaut.
@@ -974,18 +974,17 @@ Les comptes et les mots de passe sont délégués à Keycloak. L'application gar
 
 ## 4.5 Facturation et licences
 
-Les organisations du service en ligne : une équipe, son offre (un essai, une offre donnée à la main, une offre payée), ses sièges, la fin de la période couverte, et ses membres avec leur rôle. Une personne est dans une organisation au plus. Le service signe la licence de l'app desktop d'après elles, à chaque demande, sans la garder. Une organisation s'efface avec ses membres 90 jours après la fin de son offre ; à l'effacement d'un compte, la personne quitte la sienne, et celle qu'elle possède passe à son membre le plus ancien. Les abonnements d'avant le retrait de Stripe (16/10/2026) restent en base sans que rien ne les lise. Aucune donnée de carte n'est stockée : le paiement est délégué au prestataire.
+Les organisations du service en ligne : une équipe, son offre (un essai, une offre donnée à la main, une offre payée), ses sièges, la fin de la période couverte, et ses membres avec leur rôle. Une personne est dans une organisation au plus. Le service signe la licence de l'app desktop d'après elles, à chaque demande, sans la garder. Une organisation s'efface avec ses membres 90 jours après la fin de son offre ; à l'effacement d'un compte, la personne quitte la sienne ; celle qu'elle possède passe à son membre le plus ancien, un admin d'abord, et une organisation sans personne d'autre part avec le compte. Le propriétaire est le membre `OWNER`, un seul par organisation, écrit là seulement. Les abonnements d'avant le retrait de Stripe (16/10/2026) restent en base sans que rien ne les lise. Aucune donnée de carte n'est stockée : le paiement est délégué au prestataire.
 
 ### `organizations`
 
-11 colonnes · 1 clé(s) étrangère(s).
+10 colonnes · 0 clé(s) étrangère(s).
 
 | Colonne | Type | Nullable | Clés | Défaut | ON DELETE |
 |---|---|:--:|---|---|---|
 | `id` | int8 | non | PK | `nextval('organizations_id_seq'::regclass` |  |
 | `uuid` | uuid | non | UK |  |  |
 | `name` | varchar(120) | non |  |  |  |
-| `owner_id` | int8 | non | FK → `users.id` |  | CASCADE |
 | `plan` | varchar(16) | non |  |  |  |
 | `seats` | int4 | non |  |  |  |
 | `paid_until` | timestamp | non |  |  |  |
