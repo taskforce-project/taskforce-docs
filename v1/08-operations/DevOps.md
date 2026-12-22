@@ -94,8 +94,9 @@ Pas à pas à l'étape 10 du guide `ops/cloud/README.md` (dépôt de code) :
   dans `PRODUCTION_LICENSE_KEYS` (`desktop/src/license.ts`), puis une version de l'app est publiée. Le backend la lit
   au démarrage (`docker compose ... up -d backend`). Le guide dit aussi comment changer de clé sans casser les postes.
 - **Une offre à la main** : `bash ops/cloud/grant-license.sh grant <adresse> <équipe> <TRIAL|GRANTED> <sièges> <jours>`,
-  puis `add`, `remove` et `show`. La personne doit avoir un compte ; jamais moins de sièges que de membres. Les apps
-  reçoivent le changement à leur prochain lancement en ligne.
+  puis `add`, `remove` et `show`. La personne doit avoir un compte ; 2 sièges au moins, essai compris (la règle du
+  CEO : une équipe, c'est 2 personnes au moins ; une équipe de 2 places peut n'avoir que son propriétaire un temps), et
+  jamais moins de sièges que de membres. Les apps reçoivent le changement à leur prochain lancement en ligne.
 - **Ce qui est vérifié** : `ops/cloud/check-service.sh` (« Cloud - Service check ») tire une clé jetable, donne une
   offre, ouvre la licence avec OpenSSL et la clé publique affichée, puis vérifie le 401 après un nouveau mot de passe,
   l'équipe effacée avec le compte et l'effacement 90 jours après la fin d'une offre.
