@@ -138,6 +138,14 @@ Logo projet        : assets/images/logo_taskforce.png
 >   mois, à une session du labo, et écrit leur état au Journal. A, un équivalent arrive ; B, le dossier devient un doublon ;
 >   C, le client test ne s'en sert pas.
 >
+> **▶ 22/12/2026 :** la 1.19.0 est sur `main` avec la desktop 1.16.0 (release [#586](https://github.com/taskforce-project/taskforce-fullstack/pull/586)), après la 1.18.0 du 06/12
+> ([#558](https://github.com/taskforce-project/taskforce-fullstack/pull/558)). Dedans : TaskForce s'ouvre sans compte ([#568](https://github.com/taskforce-project/taskforce-fullstack/pull/568), [#572](https://github.com/taskforce-project/taskforce-fullstack/pull/572)) ; une mission ne part qu'avec ce que TaskForce
+> lui donne ([#571](https://github.com/taskforce-project/taskforce-fullstack/pull/571), [#574](https://github.com/taskforce-project/taskforce-fullstack/pull/574), [#575](https://github.com/taskforce-project/taskforce-fullstack/pull/575), [#579](https://github.com/taskforce-project/taskforce-fullstack/pull/579)), et la porte lit une commande et un chemin comme les outils
+> ([#577](https://github.com/taskforce-project/taskforce-fullstack/pull/577)) ; l'inscription crée le compte au code ([#580](https://github.com/taskforce-project/taskforce-fullstack/pull/580), [#581](https://github.com/taskforce-project/taskforce-fullstack/pull/581), V137) ; le service en ligne est prêt à
+> déployer sur l'offre gratuite d'Oracle ([#569](https://github.com/taskforce-project/taskforce-fullstack/pull/569)). Chaque lot a eu sa relecture indépendante (R159). La partie web
+> n'est pas déployée : l'ancienne production reste arrêtée, et le service en ligne ouvrira plus tard. La desktop 1.16.0
+> est publiée et sa liste de contrôle du lancement est verte. Suivent la PR 3 (la licence), puis [#570](https://github.com/taskforce-project/taskforce-fullstack/pull/570).
+>
 > **▶ 22/11/2026 :** la 1.17.1 est sur `main` avec la desktop 1.14.1 (release [#549](https://github.com/taskforce-project/taskforce-fullstack/pull/549)), mais pas encore déployée : les
 > deux VM de l'école sont hors ligne depuis le 17/11/2026 environ (`api` et `app` répondent 530, Cloudflare 1033). Dedans : le
 > banc des modèles qui note un modèle servi même quand les réglages en nomment un disparu ([#547](https://github.com/taskforce-project/taskforce-fullstack/pull/547)) ; les six correctifs de
