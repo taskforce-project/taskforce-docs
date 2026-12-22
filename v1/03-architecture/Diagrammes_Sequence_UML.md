@@ -3,8 +3,8 @@ id: diagrammes-sequence-uml
 title: Diagrammes de séquence (UML) — parcours clés
 doc_type: conception
 statut: valide
-version: 1.0
-date: "05/07/2026"
+version: 1.1
+date: "22/12/2026"
 auteur: Pierre MICHEL
 tags: [uml, sequence, parcours, auth, otp, stripe, redistribution, rgpd, conception, memoire, rncp]
 ---
@@ -20,12 +20,13 @@ tags: [uml, sequence, parcours, auth, otp, stripe, redistribution, rgpd, concept
 
 ---
 
-## 1. Inscription + OTP + paiement (onboarding)
+## 1. Inscription + code (onboarding)
 
-> ⚠️ **Fait vérifié** : l'**OTP est utilisé à l'INSCRIPTION** (pas au login). L'utilisateur est créé
-> dans **Keycloak** dès `register`, l'e-mail est vérifié par OTP, puis (plan payant) via **Stripe
-> Checkout**. Preuve : `AuthService.register` / `verifyOtpAndCompleteRegistration` /
-> `completeRegistrationAfterPayment`.
+> **Fait vérifié (22/12/2026)** : le **code reçu par e-mail sert à l'INSCRIPTION** (pas au login). Aucun
+> compte n'existe avant le code : `register` n'envoie que le code, et `verify-otp` crée le compte, dans Keycloak
+> puis dans TaskForce, avec le mot de passe et le nom que la personne donne avec le code. Pas de forfait à choisir
+> (ADR-016). Preuve : `AuthService.register` / `verifyOtpAndCompleteRegistration`, `OtpService`. Détail et
+> limites des codes : [[Auth_Autorisation]] §6.
 
 ```mermaid
 sequenceDiagram
@@ -33,29 +34,31 @@ sequenceDiagram
     actor U as Utilisateur
     participant AC as AuthController
     participant AS as AuthService
-    participant KC as Keycloak
     participant OTP as OtpService
+    participant KC as Keycloak
     participant MAIL as EmailService
     participant WS as WorkspaceService
 
-    U->>AC: POST /auth/register (email, pwd, plan)
+    U->>AC: POST /auth/register (email, pwd, nom, défi anti-robot)
     AC->>AS: register(request)
-    AS->>KC: createUser(email, pwd)
-    AS->>OTP: generateOtp(email)
-    AS->>MAIL: envoi code OTP
-    AS-->>U: 200 (OTP envoyé)
+    AS->>OTP: lockAddress(email), une demande à la fois
+    AS->>KC: adresse libre ? (requireFreeAddress)
+    AS->>OTP: generateAndSendOtp(email), 5 codes par heure au plus
+    OTP->>MAIL: envoi du code (valable 15 min)
+    AS-->>U: 200 (otpSent=true, aucun compte créé)
 
-    U->>AC: POST /auth/verify-otp (email, code)
+    U->>AC: POST /auth/verify-otp (email, code, pwd, nom)
     AC->>AS: verifyOtpAndCompleteRegistration
-    AS->>OTP: verifyOtpAndGetDetails(email, code)
-    OTP-->>AS: OtpVerification (ou null → 400)
-    AS->>KC: verifyEmail(keycloakId)
+    AS->>OTP: verifyOtp(email, code), 5 essais
+    OTP-->>AS: code refusé → InvalidCode (400), l'essai reste compté
+    AS->>KC: deleteUser(compte remplaçable), s'il y en a un
+    AS->>KC: createUser(email, pwd, prénom, nom)
     AS->>AS: userRepository.save(user)
     AS->>WS: createWorkspace(user)
     AS->>MAIL: sendWelcomeEmail
     AS-->>U: 200 (verified=true, PAS de tokens)
 
-    note over U,AS: Auth émise par Keycloak (mot de passe requis, absent ici) →<br/>le front redirige vers /auth/login (ADR-011).<br/>Plan PAYANT → Stripe Checkout puis /stripe/verify-session
+    note over U,AS: Auth émise par Keycloak, au login →<br/>le front redirige vers /auth/login (ADR-011).
 ```
 
 ---
@@ -84,10 +87,11 @@ sequenceDiagram
     else succès (mot de passe OK)
         KC-->>AS: access_token (RS256) + refresh_token
         AS->>KC: getUserByEmail → emailVerified ?
-        AS->>AS: findByKeycloakId (crée si absent)
+        AS->>AS: findOrReserve (compte trouvé, sinon créé sous le verrou de l'adresse)
         alt 2FA (TOTP) activée et code TOTP absent
             AS-->>U: 200 (twoFactorRequired=true, AUCUN token émis)
         else pas de 2FA (ou code TOTP valide)
+            AS->>AS: ensureWorkspace (crée l'espace de travail s'il manque)
             AS->>INV: acceptPendingInvitations(user)
             AS->>AUD: record(USER_LOGIN)
             AS-->>AC: AuthResponse (accessToken + refresh_token + profil)

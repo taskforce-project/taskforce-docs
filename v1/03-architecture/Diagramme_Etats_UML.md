@@ -3,8 +3,8 @@ id: diagramme-etats-uml
 title: Diagrammes d'états / d'activité (UML) — cycles de vie
 doc_type: conception
 statut: valide
-version: 2.0
-date: "24/07/2026"
+version: 2.1
+date: "22/12/2026"
 auteur: Pierre MICHEL
 tags: [uml, etats, state-machine, activite, cycle-de-vie, issue, projet, invitation, abonnement, otp, agent, conception, memoire, rncp]
 ---
@@ -218,7 +218,9 @@ stateDiagram-v2
 ## 7. Cycle de vie d'un **code OTP**
 
 Cette machine à états est la **preuve technique du double opt-in** invoqué au titre du RGPD (C11) :
-tant que le code n'est pas passé en `VERIFIED`, la connexion est refusée.
+tant que le code n'est pas passé en `VERIFIED`, la connexion est refusée. À l'inscription, le compte n'existe pas
+avant (22/12/2026, `V137`) : `verify-otp` le crée au passage en `VERIFIED`, et la ligne du code ne porte jusque-là
+que l'adresse.
 
 ```mermaid
 stateDiagram-v2
@@ -227,6 +229,7 @@ stateDiagram-v2
     PENDING --> VERIFIED : code correct
     PENDING --> EXPIRED : délai dépassé
     PENDING --> EXPIRED : trop de tentatives
+    PENDING --> EXPIRED : nouveau code demandé pour l'adresse
     VERIFIED --> USED : code consommé
     USED --> [*]
     EXPIRED --> [*]

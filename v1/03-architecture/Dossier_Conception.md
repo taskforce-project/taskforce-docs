@@ -4,7 +4,7 @@ title: Dossier de conception — TaskForce V1
 doc_type: dossier-conception
 statut: valide
 version: 1.0
-date: "05/07/2026"
+date: "22/12/2026"
 auteur: Pierre MICHEL
 tags: [conception, architecture, uml, mcd, e8, dossier, memoire, rncp, soutenance]
 ---
@@ -293,9 +293,11 @@ Browser ──SockJS/STOMP──▶ Backend :8080/ws-sockjs
 
 ```
 Inscription (3 étapes) :
-  1. POST /api/auth/register (données + plan)
-  2. POST /api/auth/verify-otp (code 6 chiffres, TTL 15 min)
-  3. POST /api/auth/complete-registration → création compte Keycloak + JWT
+  1. POST /api/auth/register (adresse, mot de passe, nom, défi anti-robot)
+     → un code part vers l'adresse, aucun compte n'est créé
+  2. POST /api/auth/verify-otp (code à 6 chiffres, 15 min, 5 essais, avec le mot de passe et le nom)
+     → création du compte Keycloak puis TaskForce, et de son premier espace de travail
+  3. POST /api/auth/login → la personne se connecte (l'étape 2 n'émet aucun jeton)
 
 Login :
   → Keycloak OIDC (Resource Owner Password Grant)

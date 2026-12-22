@@ -4,7 +4,7 @@ title: Wireframes annotés — TaskForce V1
 doc_type: wireframes
 statut: valide
 version: 1.0
-date: "05/07/2026"
+date: "22/12/2026"
 auteur: Pierre MICHEL
 tags: [wireframes, ui, ux, routes, design, conception, memoire, rncp, soutenance]
 ---
@@ -95,8 +95,8 @@ tags: [wireframes, ui, ux, routes, design, conception, memoire, rncp, soutenance
 └─────────────────────────────────────────────────────────┘
 ```
 
-**Endpoint** : `POST /api/auth/verify-otp` → si valide : `POST /api/auth/complete-registration`
-→ création du compte Keycloak + JWT + redirection `/[workspace]/dashboard`.
+**Endpoint** : `POST /api/auth/verify-otp`, avec le code, le mot de passe et le nom gardés dans l'onglet
+→ création du compte Keycloak puis TaskForce, sans jeton : la personne se connecte ensuite (`/auth/login`).
 
 ### 1.4 Login
 

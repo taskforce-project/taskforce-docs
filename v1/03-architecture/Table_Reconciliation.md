@@ -4,7 +4,7 @@ title: Table de réconciliation — UC ↔ entité ↔ migration ↔ test
 doc_type: reference
 statut: valide
 version: 1.0
-date: "05/07/2026"
+date: "22/12/2026"
 auteur: Pierre MICHEL
 tags: [tracabilite, matrice, reconciliation, uc, entite, migration, test, memoire, rncp]
 ---
@@ -25,7 +25,7 @@ tags: [tracabilite, matrice, reconciliation, uc, entite, migration, test, memoir
 
 | Cas d'usage | Entité(s) principale(s) | Migration(s) Flyway | Test(s) représentatif(s) |
 |---|---|---|---|
-| **Inscription + OTP** | `User`, `OtpVerification` | `V1`, `V2`, `V3`, `V4` | `AuthServiceTest`, `OtpServiceTest`, `AuthControllerWebMvcTest` |
+| **Inscription + OTP** | `User`, `OtpVerification` | `V1`, `V2`, `V3`, `V4`, `V137` | `AuthServiceTest`, `OtpServiceTest`, `AuthControllerWebMvcTest`, `EmailCodeLimitsIntegrationTest` |
 | **Connexion (Keycloak OIDC RS256)** | `User` | `V1`, `V2`, `V3` | `AuthServiceTest`, `KeycloakAuthServiceTest`, `JwtIdentityResolverTest` |
 | ~~**Nettoyage tokens**~~ | — | — | *Retiré (ADR-011) : tokens gérés par Keycloak ; `TokenCleanupScheduler` + table `refresh_tokens` custom abandonnés.* |
 | **Gérer workspace & membres** | `Workspace`, `WorkspaceMember` | `V13`, `V14` | `WorkspaceServiceIntegrationTest` |

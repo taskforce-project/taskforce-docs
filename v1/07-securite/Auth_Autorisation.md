@@ -3,8 +3,8 @@ id: auth-autorisation
 title: Authentification & autorisation — TaskForce V1
 doc_type: securite
 statut: valide
-version: 1.2
-date: "28/08/2026"
+version: 1.3
+date: "22/12/2026"
 auteur: Pierre MICHEL
 tags: [auth, oidc, keycloak, rs256, jwt, rbac, securite, spring-security, memoire, rncp, soutenance]
 ---
@@ -21,11 +21,17 @@ tags: [auth, oidc, keycloak, rs256, jwt, rbac, securite, spring-security, memoir
 > `localStorage`), **login social OAuth** GitHub/Google (§2.5, `email_verified` exigé), et **autorisation
 > des abonnements STOMP par canal** (§7). Le 2FA est traité au §6.
 >
+> **▶ v1.3 (22/12/2026)** : l'inscription crée le compte quand le code est tapé, avec le mot de passe et le nom
+> donnés à ce moment-là (§1, §6.1, migration `V137`) ; les codes reçus par e-mail ont les mêmes limites à
+> l'inscription et au mot de passe oublié (§6.2) ; une première entrée par GitHub ou Google ouvre un compte sans
+> mot de passe (§2.5) ; une instance sans serveur de courrier renvoie vers un administrateur (§6.3).
+>
 > **Fichiers de référence** :
 > - `shared/security/SecurityConfig.java` (décodeur RS256 + chaînes de filtres)
 > - `core/service/KeycloakAuthService.java` (flux OIDC : login ROPC / refresh / logout)
 > - `core/service/KeycloakService.java` (Admin REST API : création, vérif email, suppression)
 > - `core/service/AuthService.java` (orchestration)
+> - `core/service/OtpService.java` (codes reçus par e-mail : envoi, vérification, limites, verrou de l'adresse)
 > - `shared/security/JwtIdentityResolver.java` (résolution de l'utilisateur depuis le token)
 > - `core/service/AuthorizationService.java` (RBAC)
 > - `shared/security/RefreshTokenCookie.java` (cookie HttpOnly du refresh token)
@@ -43,11 +49,12 @@ tags: [auth, oidc, keycloak, rs256, jwt, rbac, securite, spring-security, memoir
 │                                                                  │
 │  Inscription (3 étapes)                                          │
 │  ─────────────────────                                           │
-│  1. POST /api/auth/register  ──▶ KeycloakService.createUser()    │
-│                              ──▶ OtpVerification (DB) + email OTP │
-│  2. POST /api/auth/verify-otp ──▶ OTP valide ? ──▶ user activé   │
-│  3. Compte prêt ──▶ PAS d'auto-login (Keycloak exige le mot de   │
-│                     passe) ──▶ le front redirige vers /auth/login │
+│  1. POST /api/auth/register ──▶ OtpVerification (adresse seule)  │
+│                             ──▶ e-mail du code, aucun compte     │
+│  2. POST /api/auth/verify-otp { code, mot de passe, nom }        │
+│     ──▶ code valide ? ──▶ KeycloakService.createUser() + User    │
+│  3. Compte prêt ──▶ PAS d'auto-login ──▶ le front redirige vers  │
+│                     /auth/login                                  │
 │                                                                  │
 │  Login                                                           │
 │  ──────                                                          │
@@ -138,6 +145,10 @@ return firstNonBlank(jwt.getClaimAsString("preferred_username"),
 > **Conséquence clé de la migration** : comme la résolution passe par `email` (présent dans le
 > token Keycloak), **aucun contrôleur n'a eu besoin d'être modifié**.
 
+> **Adresse en minuscules (22/12/2026).** Keycloak écrit l'adresse en minuscules dans ses jetons. Un compte
+> créé par TaskForce garde cette écriture ; un compte gardé avec des majuscules la prend à sa prochaine connexion,
+> par mot de passe ou par un fournisseur (`AuthService.findAccount`).
+
 ### 2.4 Refresh & logout — natifs OIDC
 
 | Opération | Mécanisme |
@@ -170,10 +181,17 @@ externe. Deux endpoints publics (`OAuthLoginController`, préfixe `/api/auth/oau
   refusée — sinon un compte IdP portant l'e-mail d'une victime pourrait se greffer sur son compte local
   (prise de contrôle par identité e-mail, fix M7). Résolution du compte **par e-mail** : qui s'est inscrit
   par mot de passe puis revient par GitHub retrouve son compte (jamais un second).
-- **Refresh en cookie `HttpOnly`**, exactement comme le login classique (§2.4). La session sociale **ne passe
-  pas** par le 2FA (le 2FA garde le login par mot de passe).
+- **Première entrée** : une personne que TaskForce ne connaît pas encore a son compte créé au retour du
+  fournisseur, sous le verrou de l'adresse que prend aussi l'inscription (`OtpService.lockAddress`), et son espace
+  de travail à l'ouverture de la session. Ce compte part **sans mot de passe** : un mot de passe posé dans Keycloak
+  avant cette première entrée est retiré (`KeycloakService.removePassword`), et la personne en choisit un par
+  « mot de passe oublié ».
+- **Refresh en cookie `HttpOnly`**, exactement comme le login classique (§2.4). Si la personne a activé le 2FA,
+  la session sociale n'est délivrée qu'après le code TOTP (`POST /api/auth/oauth/2fa`,
+  `AuthService.completeOAuthTwoFactor`) : les jetons attendent dans un défi scellé.
 
-**Preuve** : `OAuthLoginController`, `AuthService.completeOAuthLogin()` (contrôle `email_verified`),
+**Preuve** : `OAuthLoginController`, `AuthService.completeOAuthLogin()` (contrôle `email_verified`, création au
+premier passage),
 `shared/security/OAuthLoginService.java` (état signé, échange, `userinfo`).
 
 ---
@@ -406,8 +424,8 @@ trois, dont un inutilisé :
 
 | `OtpType` | Utilisé ? | Où |
 |---|:--:|---|
-| `EMAIL_VERIFICATION` | ✅ | Inscription et renvoi de code (`AuthService:135`, `:384`) |
-| `PASSWORD_RESET` | ✅ | Mot de passe oublié (`AuthService:419`, vérifié en `:438`) |
+| `EMAIL_VERIFICATION` | ✅ | Inscription et renvoi de code (`AuthService.register`, `resendOtp`) |
+| `PASSWORD_RESET` | ✅ | Mot de passe oublié (`AuthService.forgotPassword`, vérifié dans `resetPassword`) |
 | `TWO_FACTOR_AUTH` | ❌ | **Valeur d'enum inutilisée** — la 2FA passe par un TOTP applicatif (RFC 6238), pas par l'OTP e-mail (voir ci-dessous) |
 
 > **▶ Corrigé le 24/07/2026.** Ce paragraphe affirmait « uniquement à l'inscription ». La
@@ -422,23 +440,86 @@ trois, dont un inutilisé :
 > fourni), activable par utilisateur (`GET/POST /api/users/me/2fa[/setup|/confirm]`, dialog QR côté front),
 > avec verrouillage anti-brute-force. Elle ne gate PAS le login social (chemin OAuth). Le cycle de vie du
 > code OTP e-mail (distinct) est décrit dans [[Diagramme_Etats_UML]] §7.
+>
+> **▶ Corrigé le 22/12/2026** : le login social passe aussi par le 2FA, qui demande le code TOTP au retour du
+> fournisseur (§2.5).
+
+### 6.1 Inscription : le compte naît au code (22/12/2026)
 
 ```
-1. POST /api/auth/register
-   └─▶ KeycloakService.createUser() → keycloakId
-   └─▶ OtpVerification { code, expiresAt: now+15min } + email OTP
+1. POST /api/auth/register { email, password, firstName, lastName, challengeToken }
+   └─▶ défi anti-robot, puis verrou de l'adresse (OtpService.lockAddress)
+   └─▶ adresse libre ? (requireFreeAddress) ; sinon : adresse déjà utilisée, se connecter
+   └─▶ OtpVerification { email, code, expiresAt: now+15min }, sans user_id ni keycloak_id (V137)
+   └─▶ e-mail du code ; aucun compte n'est créé, ni dans Keycloak ni dans TaskForce
 
-2. POST /api/auth/verify-otp { email, code }
-   └─▶ Vérifie code + TTL (15 min, 5 essais) ; sinon exception
-   └─▶ KeycloakService.verifyEmail() + User.save() (DB) + workspace initial
+2. POST /api/auth/verify-otp { email, otpCode, password, firstName, lastName }
+   └─▶ OtpService.verifyOtp : code + TTL (15 min, 5 essais) ; sinon InvalidCode
+   └─▶ un compte Keycloak remplaçable (voir plus bas) est supprimé
+   └─▶ KeycloakService.createUser(email, password, firstName, lastName)
+   └─▶ User.save() (adresse en minuscules) + workspace initial + e-mail de bienvenue
+   └─▶ si la création échoue : le compte Keycloak est supprimé, la transaction revient
+       en arrière et le code reste valable
 
-3. Compte prêt — PAS de tokens émis ici
-   └─▶ Keycloak ne peut signer un token sans mot de passe (absent à ce stade)
+3. Compte prêt, PAS de tokens émis ici
    └─▶ le front redirige vers /auth/login (cf. [ADR-011])
 ```
 
-**Preuve** : `AuthService.verifyOtpAndCompleteRegistration()` (retourne `authData = null`) ·
-migration `V6__otp_verifications.sql`.
+Le mot de passe de l'étape 1 ne sert qu'à une instance sans vérification d'e-mail (§6.3), et le prénom salue la
+personne dans l'e-mail du code : le front garde le mot de passe et le nom, et les envoie avec le code.
+
+- **Recommencer** : tant que le code n'est pas tapé, l'inscription peut repartir de l'étape 1, avec un autre mot de
+  passe ou un autre nom. Chaque demande envoie un nouveau code, et les codes en attente pour l'adresse passent
+  `EXPIRED`. `POST /api/auth/resend-otp` renvoie un code à une adresse qui en a déjà reçu un.
+- **Côté front**, l'inscription en attente est gardée dans l'onglet avec son mot de passe (`sessionStorage`,
+  `lib/auth/register-storage.ts`) : elle s'efface à toute connexion réussie et une heure après sa dernière
+  écriture. Rouverte, la page du code n'en demande pas d'autre si un code est parti il y a moins de 15 minutes ;
+  « Resend code » en envoie un. Une connexion essayée pendant qu'une inscription attend dans l'onglet ramène à la
+  page du code.
+- **Comptes déjà dans Keycloak** : un compte qu'une inscription peut remplacer (`AuthService.replaceable` : adresse
+  non confirmée, compte actif, sans lien d'annuaire `federationLink`, jamais utilisé dans TaskForce) laisse sa
+  place à la personne qui tape le bon code, à ce moment-là seulement ; aucun travail de nuit ne l'efface. Un compte
+  désactivé ou relié à un annuaire reste en place, et l'inscription répond que l'adresse est déjà utilisée.
+
+**Preuve** : `AuthService.register()`, `verifyOtpAndCompleteRegistration()` (retourne `authData = null`),
+`replaceable()` · migrations `V6__otp_verifications.sql` et `V137__sign_up_code_before_the_account.sql`, qui lève
+la contrainte `check_otp_has_identifier` posée en `V3` : une ligne d'`otp_verification` peut ne porter que
+l'adresse, sans `user_id` ni `keycloak_id`.
+
+### 6.2 Limites des codes
+
+Les mêmes pour l'inscription et le mot de passe oublié : un seul endroit les vérifie (`OtpService`).
+
+| Règle | Valeur |
+|---|---|
+| Code | 6 chiffres, valable 15 minutes |
+| Essais par code | 5 ; après cinq codes faux, il passe `EXPIRED` et il faut en demander un autre |
+| Codes envoyés | 5 par heure et par adresse ; au-delà, le refus dit combien de minutes attendre |
+| Adresse | lue sans majuscules, comme Keycloak l'écrit : une boîte, une limite |
+| Demandes simultanées | une à la fois par adresse (`tryLockAddress`, un verrou PostgreSQL pris sans attendre) : une autre est refusée et invitée à réessayer. Le même verrou couvre la création du compte, à l'inscription comme à la première connexion (§2.5) |
+| Code refusé | toujours la même phrase : le code est faux ou ne vaut plus rien, en demander un autre. L'essai reste compté : `OtpService.InvalidCode` n'annule pas la transaction (`noRollbackFor`) |
+| Code de l'application d'authentification (TOTP) | 5 codes faux par quart d'heure et par compte, puis le refus dit d'attendre 15 minutes, à la connexion par mot de passe comme au retour de GitHub ou Google (`TwoFactorService`) |
+| Par adresse IP | `register`, `verify-otp`, `resend-otp`, `forgot-password`, `reset-password`, `login` et `oauth/2fa` : 10 requêtes par minute (`RateLimitFilter`) |
+
+### 6.3 Sans serveur de courrier, et le compte qui n'est pas prêt
+
+- **Une instance sans SMTP** coupe la vérification d'adresse (`taskforce.signup.email-verification`, variable
+  `SIGNUP_EMAIL_VERIFICATION=false`) : l'étape 1 crée le compte tout de suite, sans code, avec le mot de passe et le
+  nom saisis. « Mot de passe oublié » répond que la réinitialisation par e-mail n'est pas disponible sur l'instance,
+  et renvoie à un administrateur.
+- **Un compte qui n'est pas prêt** (Keycloak refuse d'ouvrir la session parce qu'une étape du compte reste à faire,
+  ou l'adresse n'est pas confirmée) le dit au bon mot de passe seulement (`AuthService.whatIsMissing`) :
+
+| Cas | Ce que dit la connexion |
+|---|---|
+| Compte qu'une inscription peut remplacer | confirmer l'adresse en s'inscrivant avec elle |
+| Avec un serveur de courrier | réinitialiser le mot de passe : « mot de passe oublié » complète un prénom ou un nom manquant (le prénom par le début de l'adresse, le nom par « - »), change le mot de passe, confirme l'adresse et ferme les sessions ouvertes |
+| Sans courrier, avec prénom, nom et adresse confirmée | demander à un administrateur de réinitialiser le mot de passe |
+| Sans courrier, dans les autres cas | demander à un administrateur de finir de préparer le compte |
+
+`SELF_HOSTING.md` liste ce qu'un compte préparé dans la console Keycloak doit avoir : un prénom, un nom, **Email
+verified** allumé, et un mot de passe posé avec **Temporary** éteint. Une première entrée par GitHub ou Google retire
+le mot de passe posé dans la console (§2.5).
 
 ---
 
@@ -506,4 +587,4 @@ Un abonnement non autorisé est refusé (frame `ERROR`), sans révéler l'existe
 > 🔗 Voir aussi : [[Sécurité]] — [[Spec_API_OpenAPI]] §1.2 — [[Journal_Decisions_ADR]] (ADR-003, **ADR-011**)
 > — [[Diagrammes_Sequence_UML]] §1 (inscription OTP) §2 (login) — [[Threat_Model_STRIDE]] — [[PSSI]]
 
-**Dernière mise à jour :** 28/08/2026 · **Version :** 1.2 (refresh cookie HttpOnly, login social OAuth, SUBSCRIBE par canal) · **Projet :** Taskforce
+**Dernière mise à jour :** 22/12/2026 · **Version :** 1.3 (inscription : le compte naît au code, limites des codes, première entrée par GitHub ou Google sans mot de passe, chemin sans courrier) · **Projet :** Taskforce

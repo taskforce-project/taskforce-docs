@@ -4,7 +4,7 @@ title: Spécification API REST — TaskForce V1
 doc_type: api-spec
 statut: valide
 version: 1.0
-date: "28/08/2026"
+date: "22/12/2026"
 auteur: Pierre MICHEL
 tags: [api, rest, openapi, swagger, endpoints, backend, memoire, rncp, soutenance]
 ---
@@ -85,10 +85,9 @@ se fait dans les services via `AuthorizationService` :
 | Méthode | Chemin | Description | Auth |
 |---|---|---|:---:|
 | `GET` | `/api/auth/challenge` | Défi anti-robot au chargement de l'inscription (token + clé de site Turnstile) | Public |
-| `POST` | `/api/auth/register` | Étape 1 inscription : données utilisateur + plan sélectionné (vérif. Turnstile) | Public |
-| `POST` | `/api/auth/select-plan` | Met à jour le plan sélectionné avant OTP | Public |
-| `POST` | `/api/auth/verify-otp` | Vérifie le code OTP (6 chiffres, TTL 15 min) | Public |
-| `POST` | `/api/auth/resend-otp` | Renvoi du code OTP | Public |
+| `POST` | `/api/auth/register` | Étape 1 de l'inscription : envoie un code à l'adresse (vérif. Turnstile), sans créer de compte ; une instance sans vérification d'e-mail crée le compte tout de suite | Public |
+| `POST` | `/api/auth/verify-otp` | Étape 2 : le code (6 chiffres, 15 min, 5 essais) avec le mot de passe, le prénom et le nom ; crée le compte, sans émettre de jeton | Public |
+| `POST` | `/api/auth/resend-otp` | Renvoie un code à une adresse qui en a déjà reçu un (5 codes par heure et par adresse) | Public |
 | `POST` | `/api/auth/login` | Login (email + password) → `accessToken` en corps ; refresh token en cookie | Public |
 | `POST` | `/api/auth/forgot-password` | Envoi email reset password | Public |
 | `POST` | `/api/auth/reset-password` | Reset password avec token email | Public |
