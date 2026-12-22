@@ -138,10 +138,13 @@ Logo projet        : assets/images/logo_taskforce.png
 >   mois, à une session du labo, et écrit leur état au Journal. A, un équivalent arrive ; B, le dossier devient un doublon ;
 >   C, le client test ne s'en sert pas.
 >
-> **▶ 22/12/2026, la PR 3 en revue :** la licence d'équipe ([#592](https://github.com/taskforce-project/taskforce-fullstack/pull/592), V138) : le service en ligne signe pour
+> **▶ 22/12/2026, la PR 3 après ses relectures :** la licence d'équipe ([#592](https://github.com/taskforce-project/taskforce-fullstack/pull/592), V138) : le service en ligne signe pour
 > l'ordinateur la licence de l'équipe d'un compte, l'app l'ouvre sans réseau (un avis avant la fin d'une offre, 14 jours
-> de grâce), et une offre d'équipe se donne à la main en attendant le paiement. Elle attend sa relecture (R159) et la
-> revue de ses écrans (R161). Suivent [#570](https://github.com/taskforce-project/taskforce-fullstack/pull/570) en V139, puis le lot Stripe.
+> de grâce), et une offre d'équipe se donne à la main en attendant le paiement. Après sa relecture (R159) et la revue de
+> ses écrans (R161) : la licence se renouvelle chaque jour tant que l'app tourne, l'offre n'est dite finie qu'à sa date
+> de fin, une offre que le service ne rend plus se dit, et l'avis informe une fois sans relancer ; le second tour des
+> deux relectures porte sur ce delta. Suivent [#570](https://github.com/taskforce-project/taskforce-fullstack/pull/570) en V139, puis le lot Stripe, où un abonnement qui se
+> renouvelle dira « Renews on ».
 >
 > **▶ 22/12/2026 :** la 1.19.0 est sur `main` avec la desktop 1.16.0 (release [#586](https://github.com/taskforce-project/taskforce-fullstack/pull/586)), après la 1.18.0 du 06/12
 > ([#558](https://github.com/taskforce-project/taskforce-fullstack/pull/558)). Dedans : TaskForce s'ouvre sans compte ([#568](https://github.com/taskforce-project/taskforce-fullstack/pull/568), [#572](https://github.com/taskforce-project/taskforce-fullstack/pull/572)) ; une mission ne part qu'avec ce que TaskForce
