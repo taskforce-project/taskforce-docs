@@ -4,7 +4,7 @@ title: Dictionnaire de données
 doc_type: reference
 statut: active
 version: 2.0
-date: "07/12/2026"
+date: "22/12/2026"
 auteur: Pierre MICHEL
 tags: [architecture, donnees, dictionnaire, postgresql, e8]
 ---
@@ -14,8 +14,8 @@ tags: [architecture, donnees, dictionnaire, postgresql, e8]
 > **Document GÉNÉRÉ**, il ne se modifie pas à la main. Régénération :
 > `node scripts/generate-schema-docs.mjs`.
 >
-> Périmètre : **95 tables** métier, **1020 colonnes**, **181 clés étrangères**,
-> **135 migrations Flyway** appliquées. Introspection d'`information_schema` sur la base réelle.
+> Périmètre : **96 tables** métier, **1033 colonnes**, **182 clés étrangères**,
+> **133 migrations Flyway** appliquées. Introspection d'`information_schema` sur la base réelle.
 
 La colonne **ON DELETE** n'est renseignée que lorsqu'elle diffère du comportement par défaut.
 C'est une information de conception, pas un détail : elle dit si la suppression d'un parent
@@ -972,9 +972,42 @@ Les comptes et les mots de passe sont délégués à Keycloak. L'application gar
 | `created_by` | varchar(255) | oui |  |  |  |
 | `updated_by` | varchar(255) | oui |  |  |  |
 
-## 4.5 Facturation
+## 4.5 Facturation et licences
 
-Abonnements et historique. Aucune donnée de carte n'est stockée : la facturation est déléguée au prestataire de paiement.
+Les organisations du service en ligne : une équipe, son offre (un essai, une offre donnée à la main, une offre payée), ses sièges, la fin de la période couverte, et ses membres avec leur rôle. Une personne est dans une organisation au plus. Le service signe la licence de l'app desktop d'après elles, à chaque demande, sans la garder. Une organisation s'efface avec ses membres 90 jours après la fin de son offre ; à l'effacement d'un compte, la personne quitte la sienne, et celle qu'elle possède passe à son membre le plus ancien. Les abonnements d'avant le retrait de Stripe (16/10/2026) restent en base sans que rien ne les lise. Aucune donnée de carte n'est stockée : le paiement est délégué au prestataire.
+
+### `organizations`
+
+11 colonnes · 1 clé(s) étrangère(s).
+
+| Colonne | Type | Nullable | Clés | Défaut | ON DELETE |
+|---|---|:--:|---|---|---|
+| `id` | int8 | non | PK | `nextval('organizations_id_seq'::regclass` |  |
+| `uuid` | uuid | non | UK |  |  |
+| `name` | varchar(120) | non |  |  |  |
+| `owner_id` | int8 | non | FK → `users.id` |  | CASCADE |
+| `plan` | varchar(16) | non |  |  |  |
+| `seats` | int4 | non |  |  |  |
+| `paid_until` | timestamp | non |  |  |  |
+| `created_at` | timestamp | non |  |  |  |
+| `updated_at` | timestamp | non |  |  |  |
+| `created_by` | varchar(255) | oui |  |  |  |
+| `updated_by` | varchar(255) | oui |  |  |  |
+
+### `organization_members`
+
+8 colonnes · 2 clé(s) étrangère(s).
+
+| Colonne | Type | Nullable | Clés | Défaut | ON DELETE |
+|---|---|:--:|---|---|---|
+| `id` | int8 | non | PK | `nextval('organization_members_id_seq'::r` |  |
+| `organization_id` | int8 | non | FK → `organizations.id` |  | CASCADE |
+| `user_id` | int8 | non | FK → `users.id`, UK |  | CASCADE |
+| `role` | varchar(16) | non |  |  |  |
+| `created_at` | timestamp | non |  |  |  |
+| `updated_at` | timestamp | non |  |  |  |
+| `created_by` | varchar(255) | oui |  |  |  |
+| `updated_by` | varchar(255) | oui |  |  |  |
 
 ### `subscriptions`
 
@@ -1443,7 +1476,7 @@ Les tickets confiés à un agent de code (Claude Code par le runner local, ou Gi
 | `id` | int8 | non | PK | `nextval('delivery_run_approvals_id_seq':` |  |
 | `run_id` | int8 | non | FK → `delivery_runs.id` |  | CASCADE |
 | `tool` | varchar(120) | non |  |  |  |
-| `summary` | varchar(2000) | non |  |  |  |
+| `summary` | varchar(4000) | non |  |  |  |
 | `status` | varchar(16) | non |  | `'PENDING'::character varying` |  |
 | `expires_at` | timestamp | non |  |  |  |
 | `decided_by` | int8 | oui | FK → `users.id` |  | SET NULL |
@@ -1591,7 +1624,7 @@ Les tickets confiés à un agent de code (Claude Code par le runner local, ou Gi
 
 ## 4.9 Règles du harnais, dossiers de Cortex et évaluations
 
-Ce qui encadre les agents au-delà d'une mission. Les processus de l'espace, chaque version immuable avec son auteur et son empreinte. Les règles de l'espace, versionnées, jugent à la fois les actions des agents de code et les outils que Cortex veut lancer ; sans version enregistrée, la table par défaut s'applique. Les sources de l'espace sont les adresses du web que ses propriétaires et administrateurs donnent aux agents, qui les lisent sans demander (ADR-032, V136). Chaque réponse de Cortex qui appelle un outil garde un dossier chaîné, au format de celui d'une mission, et la banque d'évaluations fige des cas tirés de ces dossiers pour les rejouer avec un modèle nommé, sans jamais toucher l'espace.
+Ce qui encadre les agents au-delà d'une mission. Les processus de l'espace, chaque version immuable avec son auteur et son empreinte. Les règles de l'espace, versionnées, jugent à la fois les actions des agents de code et les outils que Cortex veut lancer ; sans version enregistrée, la table par défaut s'applique. Chaque réponse de Cortex qui appelle un outil garde un dossier chaîné, au format de celui d'une mission, et la banque d'évaluations fige des cas tirés de ces dossiers pour les rejouer avec un modèle nommé, sans jamais toucher l'espace.
 
 ### `harness_rule_sets`
 
@@ -1611,19 +1644,6 @@ Ce qui encadre les agents au-delà d'une mission. Les processus de l'espace, cha
 | `role` | varchar(16) | oui |  |  |  |
 | `user_id` | int8 | oui | FK → `users.id` |  | CASCADE |
 | `digest` | varchar(71) | oui |  |  |  |
-
-### `workspace_sources`
-
-6 colonnes · 2 clé(s) étrangère(s).
-
-| Colonne | Type | Nullable | Clés | Défaut | ON DELETE |
-|---|---|:--:|---|---|---|
-| `id` | int8 | non | PK | `nextval('workspace_sources_id_seq'::regc` |  |
-| `workspace_id` | int8 | non | FK → `workspaces.id`, UK |  | CASCADE |
-| `url` | varchar(2048) | non | UK |  |  |
-| `note` | varchar(300) | oui |  |  |  |
-| `added_by` | int8 | oui | FK → `users.id` |  | SET NULL |
-| `added_at` | timestamp | non |  |  |  |
 
 ### `process_definitions`
 

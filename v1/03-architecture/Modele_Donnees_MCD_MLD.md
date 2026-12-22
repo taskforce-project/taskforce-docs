@@ -4,7 +4,7 @@ title: "Modèle de données : MCD / MLD (MERISE)"
 doc_type: reference
 statut: active
 version: 2.0
-date: "07/12/2026"
+date: "22/12/2026"
 auteur: Pierre MICHEL
 tags: [architecture, donnees, mcd, mld, merise, erd, postgresql, flyway, e8]
 ---
@@ -22,8 +22,8 @@ tags: [architecture, donnees, mcd, mld, merise, erd, postgresql, flyway, e8]
 
 ## 1. Périmètre et méthode
 
-- **95 tables** métier (hors `flyway_schema_history`), **1020 colonnes**, **181 clés étrangères**.
-- **135 migrations Flyway** appliquées avec succès.
+- **96 tables** métier (hors `flyway_schema_history`), **1033 colonnes**, **182 clés étrangères**.
+- **133 migrations Flyway** appliquées avec succès.
 - **MERISE** : le MCD (§3) décrit les domaines et leur poids ; le MLD (§4) est le schéma relationnel
   réel, table par table. Le MPD (physique) est PostgreSQL 18 avec l'extension pgvector.
 - Diagrammes en **Mermaid**, rendus nativement par GitHub et Obsidian.
@@ -97,7 +97,7 @@ produire le document.
 
 Le passage au logique fait apparaître des tables de liaison, d'historisation et de configuration
 qui n'ont pas d'existence conceptuelle. D'où l'écart entre 12 entités et
-95 tables. Leur poids relatif dit où se concentre la complexité, et il correspond à
+96 tables. Leur poids relatif dit où se concentre la complexité, et il correspond à
 ce qu'on attend : le coeur métier des projets et des tâches est de loin le plus lourd.
 
 | Domaine | Tables |
@@ -106,12 +106,12 @@ ce qu'on attend : le coeur métier des projets et des tâches est de loin le plu
 | 4.2 Projets et Issues (coeur métier) | 22 |
 | 4.3 IA, affectation intelligente et graphe de connaissances | 19 |
 | 4.4 Authentification et sécurité | 7 |
-| 4.5 Facturation | 2 |
+| 4.5 Facturation et licences | 4 |
 | 4.6 Intégrations et communications | 13 |
 | 4.7 Documentation, tableaux de bord, prospects et retours | 4 |
 | 4.8 Délégation aux agents de code | 11 |
-| 4.9 Règles du harnais, dossiers de Cortex et évaluations | 10 |
-| **Total métier** | **95** |
+| 4.9 Règles du harnais, dossiers de Cortex et évaluations | 9 |
+| **Total métier** | **96** |
 
 ## 4. MLD : schéma relationnel réel, par domaine
 
@@ -556,14 +556,24 @@ erDiagram
   users ||--|{ desktop_sessions : "user_id / ON DELETE CASCADE"
 ```
 
-### 4.5 Facturation
+### 4.5 Facturation et licences
 
-Abonnements et historique. Aucune donnée de carte n'est stockée : la facturation est déléguée au prestataire de paiement.
+Les organisations du service en ligne : une équipe, son offre (un essai, une offre donnée à la main, une offre payée), ses sièges, la fin de la période couverte, et ses membres avec leur rôle. Une personne est dans une organisation au plus. Le service signe la licence de l'app desktop d'après elles, à chaque demande, sans la garder. Une organisation s'efface avec ses membres 90 jours après la fin de son offre ; à l'effacement d'un compte, la personne quitte la sienne, et celle qu'elle possède passe à son membre le plus ancien. Les abonnements d'avant le retrait de Stripe (16/10/2026) restent en base sans que rien ne les lise. Aucune donnée de carte n'est stockée : le paiement est délégué au prestataire.
 
-**2 tables** : `subscriptions`, `subscription_history`.
+**4 tables** : `organizations`, `organization_members`, `subscriptions`, `subscription_history`.
 
 ```mermaid
 erDiagram
+  organizations {
+    int8 id PK
+    uuid uuid UK
+    int8 owner_id FK
+  }
+  organization_members {
+    int8 id PK
+    int8 organization_id FK
+    int8 user_id FK
+  }
   subscriptions {
     int8 id PK
     int8 user_id FK
@@ -573,6 +583,9 @@ erDiagram
     uuid id PK
     int8 user_id FK
   }
+  users ||--|{ organizations : "owner_id / ON DELETE CASCADE"
+  organizations ||--|{ organization_members : "organization_id / ON DELETE CASCADE"
+  users ||--|{ organization_members : "user_id / ON DELETE CASCADE"
   users ||--|{ subscriptions : "user_id / ON DELETE CASCADE"
   users ||--|{ subscription_history : "user_id / ON DELETE CASCADE"
 ```
@@ -804,9 +817,9 @@ erDiagram
 
 ### 4.9 Règles du harnais, dossiers de Cortex et évaluations
 
-Ce qui encadre les agents au-delà d'une mission. Les processus de l'espace, chaque version immuable avec son auteur et son empreinte. Les règles de l'espace, versionnées, jugent à la fois les actions des agents de code et les outils que Cortex veut lancer ; sans version enregistrée, la table par défaut s'applique. Les sources de l'espace sont les adresses du web que ses propriétaires et administrateurs donnent aux agents, qui les lisent sans demander (ADR-032, V136). Chaque réponse de Cortex qui appelle un outil garde un dossier chaîné, au format de celui d'une mission, et la banque d'évaluations fige des cas tirés de ces dossiers pour les rejouer avec un modèle nommé, sans jamais toucher l'espace.
+Ce qui encadre les agents au-delà d'une mission. Les processus de l'espace, chaque version immuable avec son auteur et son empreinte. Les règles de l'espace, versionnées, jugent à la fois les actions des agents de code et les outils que Cortex veut lancer ; sans version enregistrée, la table par défaut s'applique. Chaque réponse de Cortex qui appelle un outil garde un dossier chaîné, au format de celui d'une mission, et la banque d'évaluations fige des cas tirés de ces dossiers pour les rejouer avec un modèle nommé, sans jamais toucher l'espace.
 
-**10 tables** : `harness_rule_sets`, `workspace_sources`, `process_definitions`, `process_versions`, `cortex_records`, `cortex_record_events`, `eval_cases`, `eval_runs`, `eval_results`, `eval_bank_settings`.
+**9 tables** : `harness_rule_sets`, `process_definitions`, `process_versions`, `cortex_records`, `cortex_record_events`, `eval_cases`, `eval_runs`, `eval_results`, `eval_bank_settings`.
 
 ```mermaid
 erDiagram
@@ -817,12 +830,6 @@ erDiagram
     int8 created_by FK
     int8 project_id FK
     int8 user_id FK
-  }
-  workspace_sources {
-    int8 id PK
-    int8 workspace_id FK
-    varchar url UK
-    int8 added_by FK
   }
   process_definitions {
     int8 id PK
@@ -871,8 +878,6 @@ erDiagram
   users ||--o{ harness_rule_sets : "created_by / ON DELETE SET NULL"
   projects ||--o{ harness_rule_sets : "project_id / ON DELETE CASCADE"
   users ||--o{ harness_rule_sets : "user_id / ON DELETE CASCADE"
-  workspaces ||--|{ workspace_sources : "workspace_id / ON DELETE CASCADE"
-  users ||--o{ workspace_sources : "added_by / ON DELETE SET NULL"
   workspaces ||--|{ process_definitions : "workspace_id / ON DELETE CASCADE"
   projects ||--|{ process_definitions : "project_id / ON DELETE CASCADE"
   users ||--o{ process_definitions : "created_by / ON DELETE SET NULL"
