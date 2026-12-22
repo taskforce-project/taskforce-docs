@@ -233,12 +233,12 @@ tags: [rgpd, registre, traitements, donnees-personnelles, art30, conformite, mem
 | **Finalité** | Donner à une équipe son offre (un essai, une offre donnée à la main pour le pilote, plus tard une offre payée) et signer pour l'app desktop de chaque membre la licence qui la dit |
 | **Base légale** | Exécution du contrat (Art. 6.1.b) |
 | **Catégories de personnes** | Les membres d'une équipe qui a une offre ; une personne seule n'en a pas besoin |
-| **Données collectées** | L'équipe : `name`, `plan`, `seats`, `paid_until` (fin de l'offre), son propriétaire (`owner_id`) ; chaque membre : son compte (`user_id`) et son `role`. La licence, signée à chaque demande, n'est pas gardée sur le serveur |
+| **Données collectées** | L'équipe : `name`, `plan`, `seats`, `paid_until` (fin de l'offre) ; chaque membre : son compte (`user_id`) et son `role`, le propriétaire étant le membre `OWNER`. La licence, signée à chaque demande, n'est pas gardée sur le serveur ; elle porte l'identifiant du compte, l'équipe, le rôle, l'offre et ses dates, et l'empreinte de la session du poste, jamais l'adresse e-mail |
 | **Source** | `ops/cloud/grant-license.sh` sur le serveur (offre donnée à la main), en attendant le paiement en ligne |
 | **Durée de conservation** | Jusqu'à 90 jours après la fin de l'offre, effacée la nuit suivante (`TeamRetention`). À l'effacement d'un compte, la personne quitte son équipe ; une équipe qu'elle possède passe à son membre le plus ancien, un admin d'abord, et une équipe sans personne d'autre est effacée |
-| **Destinataires** | Le service en ligne ; la licence va à l'app desktop du membre, sur son poste |
+| **Destinataires** | Le service en ligne ; la licence va à l'app desktop du membre, sur son poste (`license.json`, et `license-ended.json` quand le service ne la rend plus, pour dire que l'offre a pris fin ; les deux s'effacent quand le compte se détache du poste) |
 | **Transferts hors UE** | Gardées en France, sur le serveur du service en ligne (Oracle, Paris ou Marseille) ; les requêtes passent par Cloudflare, comme toutes celles du service (`ops/cloud/README.md`, politique de confidentialité) |
-| **Mesures de sécurité** | Licence liée à la session du poste (empreinte SHA-256) ; clé privée tirée sur le serveur et lue dans une variable d'environnement ; la copie des données ne donne pas les autres membres |
+| **Mesures de sécurité** | Licence liée à la session du poste (empreinte SHA-256), sans adresse e-mail ; ses fichiers sur le poste ne sont lisibles que par leur propriétaire hors de Windows ; clé privée tirée sur le serveur et lue dans une variable d'environnement ; la copie des données ne donne pas les autres membres |
 | **Preuve** | `V138__organizations_and_licenses.sql` · `LicenseIssuer` · `TeamRetention` · `GdprService` (export `team`, effacement) · `ops/cloud/check-service.sh` |
 
 ---
