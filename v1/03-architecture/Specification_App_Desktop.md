@@ -576,6 +576,35 @@ Les suites actuelles restent la base (le profil `desktop` ne change que les adap
 adaptateurs locaux (stockage fichier, courtier en mémoire, filtre d'API locale), un test de démarrage de la coque par OS
 dans la CI (paquet construit, app lancée, `/readyz` répond), et un test de migration d'une base de version précédente.
 
+### 5.11 La licence d'équipe (22/12/2026)
+
+Le travail d'une personne seule reste gratuit, avec ou sans compte. Une équipe qui a une offre (un essai, une offre
+donnée à la main pour le pilote, plus tard une offre payée) reçoit une licence, que l'app vérifie sans réseau.
+
+- **Sa forme** : une enveloppe DSSE signée en Ed25519 (`application/vnd.taskforce.license+json`), comme les sceaux des
+  dossiers. Elle dit le compte, l'équipe et le rôle, l'offre et les sièges, sa date, sa validité (30 jours au plus,
+  jamais au-delà de la fin de l'offre), la fin de l'offre, et l'empreinte SHA-256 de la session du poste : copiée sur
+  un autre poste, elle ne vaut rien.
+- **Son trajet** : à chaque lancement en ligne, la coque relit le compte, demande la licence
+  (`POST /api/auth/desktop/license`, avec le jeton de sa session) et la range dans le dossier du profil
+  (`license.json`) ; une réponse `null` efface celle qui était rangée. Hors ligne, la licence gardée reste. Elle
+  s'efface aussi quand le compte se détache du profil : déconnexion, session fermée en ligne, compte d'un autre
+  service de comptes.
+- **Sa vérification** : le backend local (`DesktopLicenseService`) relit le fichier à chaque demande et l'ouvre avec
+  les clés publiques de l'app (`PRODUCTION_LICENSE_KEYS` dans `desktop/src/license.ts`, la courante et la suivante,
+  pour changer de clé sans casser les postes ; `TF_DESKTOP_LICENSE_KEYS` les remplace pour essayer avec une clé
+  jetable). `GET /api/desktop/license` donne à l'interface son état : `FREE` sans licence, `ACTIVE`, `ENDING` dans
+  les 14 jours avant la fin d'une offre, `GRACE` pendant les 14 jours qui suivent une licence non renouvelée,
+  `EXPIRED`, et `CLOCK` quand l'horloge du poste recule de plus d'un jour sous la dernière heure vue (jamais avant
+  la date de la licence) : l'app demande de remettre l'horloge à l'heure.
+- **L'interface** : la carte « Plan » des réglages de l'app, et un avis en haut de la fenêtre (fin proche, grâce,
+  fin, horloge). Aucun prix n'est affiché : il vient avec le lot Stripe.
+- **La clé** : tirée sur le serveur du service en ligne (`ops/cloud/license-key.sh`), elle n'en sort pas. Tant
+  qu'aucune version de l'app ne porte sa clé publique (`PRODUCTION_LICENSE_KEYS` vide), aucune licence ne s'ouvre et
+  chaque poste reste sur l'usage gratuit.
+- **Ce qu'elle ouvre** : pour l'instant, l'affichage de l'offre et ses avis ; les fonctions d'équipe (validations
+  par une autre personne, règles partagées) arrivent avec les lots suivants.
+
 ## 6. Smart Assign sur le desktop
 
 Smart Assign recommande la bonne personne pour une issue : un pré-score heuristique (compétences 40 %, charge 25 %,

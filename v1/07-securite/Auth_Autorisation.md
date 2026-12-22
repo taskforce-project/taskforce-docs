@@ -236,6 +236,17 @@ dernier profil de compétences, préférences de notification), que l'app repren
 encore rien, sans écraser ce qui a été réglé dans l'app. Rien d'autre ne sort du compte en ligne (ni espace, ni projet, ni conversation) ; une erreur de lecture
 rend la session sans eux, sans bloquer la connexion.
 
+### 2.8 La licence d'équipe de l'app desktop (22/12/2026)
+
+Sur le service en ligne, `POST /api/auth/desktop/license` prend le jeton `tfa_` de la session dans le corps, comme
+`/session` : la route est publique, limitée comme le renouvellement (20 par minute et par adresse), et figure dans
+la liste exacte des routes du service (`CloudRoutes`). Une session fermée répond 401 ; sinon la réponse porte la
+licence de l'équipe du compte, signée pour ce poste (l'empreinte SHA-256 de la session), ou `null` sans équipe
+active. La licence est une enveloppe DSSE en Ed25519, signée à chaque demande et jamais gardée ; la clé privée vient
+de `TF_LICENSE_SIGNING_KEY` (PKCS#8 en base64) ou `TF_LICENSE_SIGNING_KEY_FILE`, et sans elle le service ne donne
+aucune licence. L'app l'ouvre hors ligne avec les clés publiques qu'elle porte ([[Specification_App_Desktop]] §5.11).
+Une licence n'ouvre pas de session et ne remplace pas le jeton : elle dit seulement l'offre de l'équipe.
+
 ## 3. Rôle de Keycloak
 
 Keycloak est à la fois **référentiel d'identité** (Admin REST API) **et émetteur des tokens** (OIDC) :
@@ -571,6 +582,7 @@ Un abonnement non autorisé est refusé (frame `ERROR`), sans révéler l'existe
 | Stripe secret key | Variable d'env | `STRIPE_SECRET_KEY` |
 | Stripe webhook secret | Variable d'env | `STRIPE_WEBHOOK_SECRET` |
 | DB password | Variable d'env | `POSTGRES_PASSWORD` |
+| Clé de signature des licences (service en ligne) | `.env.cloud` du serveur, tirée sur place par `ops/cloud/license-key.sh`, copie dans le gestionnaire de mots de passe | `TF_LICENSE_SIGNING_KEY` (ou `TF_LICENSE_SIGNING_KEY_FILE`) |
 
 > **▶ Depuis [ADR-011]** : plus de `JWT_SECRET` (le backend ne signe plus rien ; la validation
 > repose sur la clé **publique** JWK de Keycloak). Aucun secret en dur dans le code

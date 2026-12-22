@@ -83,3 +83,19 @@ Réglages de la zone pour le service en ligne, pas à pas à l'étape 4 du guide
   (`KC_PROXY_HEADERS: xforwarded`). Une Request Header Transform Rule sur les trois noms du service retire
   `X-Forwarded-Host` et `X-Forwarded-For` : Cloudflare remet `X-Forwarded-For` avec la seule adresse du visiteur,
   et Keycloak prend le nom dans la requête. C'est une des 10 règles du plan gratuit.
+
+## Service en ligne : les licences d'équipe (22/12/2026)
+
+Pas à pas à l'étape 10 du guide `ops/cloud/README.md` (dépôt de code) :
+
+- **La clé** : `bash ops/cloud/license-key.sh`, une fois, sur le serveur. Il écrit la clé privée dans `.env.cloud`
+  (`TF_LICENSE_SIGNING_KEY`) sans l'afficher ni la passer en argument, refuse d'en remplacer une, et affiche la clé
+  publique et son identifiant. La clé privée se copie aussi dans le gestionnaire de mots de passe ; la clé publique va
+  dans `PRODUCTION_LICENSE_KEYS` (`desktop/src/license.ts`), puis une version de l'app est publiée. Le backend la lit
+  au démarrage (`docker compose ... up -d backend`). Le guide dit aussi comment changer de clé sans casser les postes.
+- **Une offre à la main** : `bash ops/cloud/grant-license.sh grant <adresse> <équipe> <TRIAL|GRANTED> <sièges> <jours>`,
+  puis `add`, `remove` et `show`. La personne doit avoir un compte ; jamais moins de sièges que de membres. Les apps
+  reçoivent le changement à leur prochain lancement en ligne.
+- **Ce qui est vérifié** : `ops/cloud/check-service.sh` (« Cloud - Service check ») tire une clé jetable, donne une
+  offre, ouvre la licence avec OpenSSL et la clé publique affichée, puis vérifie le 401 après un nouveau mot de passe,
+  l'équipe effacée avec le compte et l'effacement 90 jours après la fin d'une offre.

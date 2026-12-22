@@ -133,7 +133,8 @@ com.taskforce.tf_api
 │   ├── dto/         request/ + response/
 │   └── enums/       (19 enums)
 ├── modules/       # features bornées (api/domain/service/repository/dto propres)
-│   └── ged/         gestion documentaire (pièces jointes + MinIO + service avatars)
+│   ├── ged/         gestion documentaire (pièces jointes + MinIO + service avatars)
+│   └── licensing/   licences d'équipe : les équipes (V138), la licence signée en ligne, ouverte sans réseau dans l'app
 └── shared/        # transverse (AUCUNE logique métier)
     ├── config/      Cache, Cors, Jpa, Keycloak, Mail, Minio, OAuth2, OpenApi, Otp,
     │                RateLimit, RedisRateLimit, WebSocket, StompAuthInterceptor
@@ -154,6 +155,12 @@ Cycle d'une requête : `SecurityConfig` (deux chaînes : publique + JWT) → con
 `WorkspaceRole`/`ProjectRole`) → repository → PostgreSQL. Les erreurs sont normalisées par
 `GlobalExceptionHandler`. **Enveloppe de réponse** : `ApiResponse<T>` = `{ success, data, message,
 statusCode }` ; le frontend lit systématiquement `response.data.data`.
+
+**Licences d'équipe** (22/12/2026, `modules/licensing`) : sur le service en ligne, `LicenseIssuer` signe à chaque
+demande la licence de l'équipe d'un compte pour le poste de sa session (enveloppe DSSE en Ed25519, comme les sceaux
+des dossiers ; clé `TF_LICENSE_SIGNING_KEY`, jamais dans le code). Dans l'app desktop, `DesktopLicenseService` l'ouvre
+sans réseau avec les clés publiques que l'app porte. Le serveur ne garde que l'équipe (`organizations`,
+`organization_members`), pas la licence. Détail : [[Specification_App_Desktop]] §5.11 et [[Auth_Autorisation]] §2.8.
 
 ## 5. Infrastructure & déploiement
 
