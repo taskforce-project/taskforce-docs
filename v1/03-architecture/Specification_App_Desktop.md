@@ -582,28 +582,44 @@ Le travail d'une personne seule reste gratuit, avec ou sans compte. Une équipe 
 donnée à la main pour le pilote, plus tard une offre payée) reçoit une licence, que l'app vérifie sans réseau.
 
 - **Sa forme** : une enveloppe DSSE signée en Ed25519 (`application/vnd.taskforce.license+json`), comme les sceaux des
-  dossiers. Elle dit le compte, l'équipe et le rôle, l'offre et les sièges, sa date, sa validité (30 jours au plus,
+  dossiers ; une signature ne compte que sous l'identifiant de sa propre clé. Elle dit le compte (son identifiant,
+  jamais son adresse e-mail), l'équipe et le rôle, l'offre et les sièges, sa date, sa validité (30 jours au plus,
   jamais au-delà de la fin de l'offre), la fin de l'offre, et l'empreinte SHA-256 de la session du poste : copiée sur
-  un autre poste, elle ne vaut rien.
-- **Son trajet** : à chaque lancement en ligne, la coque relit le compte, demande la licence
-  (`POST /api/auth/desktop/license`, avec le jeton de sa session) et la range dans le dossier du profil
-  (`license.json`) ; une réponse `null` efface celle qui était rangée. Hors ligne, la licence gardée reste. Elle
-  s'efface aussi quand le compte se détache du profil : déconnexion, session fermée en ligne, compte d'un autre
-  service de comptes.
+  un autre poste, elle ne vaut rien. Le backend local n'en lit que ce dont il a besoin, et ne lit pas un fichier de
+  plus de 64 Kio.
+- **Son trajet** : au lancement, puis une fois par jour tant que l'app tourne, au retour du réseau et au réveil du
+  poste (`desktop/src/renewal.ts`), la coque relit le compte, demande la licence (`POST /api/auth/desktop/license`,
+  avec le jeton de sa session) et la range dans le dossier du profil (`license.json`, lisible par son seul
+  propriétaire hors de Windows) ; après un échec, elle réessaie dès que le réseau revient, ou toutes les 15 minutes
+  en ligne. L'interface relit l'état quand la coque a renouvelé la licence et quand la fenêtre revient au premier
+  plan. Hors ligne, ou quand le service n'a pas sa clé (il répond 503), la licence gardée reste. Une réponse `null`
+  la met de côté (`license-ended.json`), pour que l'app dise que l'offre a pris fin, ou que la personne n'est plus
+  dans une offre d'équipe sur ce poste ; une nouvelle licence efface cette trace. Licence et trace s'effacent quand
+  le compte se détache du profil : déconnexion, session fermée en ligne, compte d'un autre service de comptes.
 - **Sa vérification** : le backend local (`DesktopLicenseService`) relit le fichier à chaque demande et l'ouvre avec
   les clés publiques de l'app (`PRODUCTION_LICENSE_KEYS` dans `desktop/src/license.ts`, la courante et la suivante,
-  pour changer de clé sans casser les postes ; `TF_DESKTOP_LICENSE_KEYS` les remplace pour essayer avec une clé
-  jetable). `GET /api/desktop/license` donne à l'interface son état : `FREE` sans licence, `ACTIVE`, `ENDING` dans
-  les 14 jours avant la fin d'une offre, `GRACE` pendant les 14 jours qui suivent une licence non renouvelée,
-  `EXPIRED`, et `CLOCK` quand l'horloge du poste recule de plus d'un jour sous la dernière heure vue (jamais avant
-  la date de la licence) : l'app demande de remettre l'horloge à l'heure.
-- **L'interface** : la carte « Plan » des réglages de l'app, et un avis en haut de la fenêtre (fin proche, grâce,
-  fin, horloge). Aucun prix n'est affiché : il vient avec le lot Stripe.
+  pour changer de clé sans casser les postes ; dans une version de développement seulement,
+  `TF_DESKTOP_LICENSE_KEYS` les remplace pour essayer avec une clé jetable). `GET /api/desktop/license` donne à
+  l'interface son état : `FREE` sans licence, `ACTIVE`, `ENDING` dans les 14 jours avant la fin d'une offre,
+  `GRACE` pendant les 14 jours qui suivent une licence non renouvelée (jamais au-delà de la fin de l'offre), `LAPSED`
+  quand la grâce est passée alors que l'offre court encore (se connecter la fait revenir), `EXPIRED` une fois la fin
+  de l'offre passée, `LEFT` quand le service ne rend plus la licence qu'il rendait avant cette fin, et `CLOCK` quand
+  l'horloge du poste recule de plus d'un jour sous la dernière heure vue (jamais avant la date de la licence) :
+  l'app dit de remettre l'horloge à l'heure ou, si elle est juste, de se connecter et de rouvrir l'app.
+- **L'interface** : la carte « Plan » des réglages de l'app et un avis en haut de la fenêtre. La carte dit « Team
+  (complimentary) » pour une offre donnée et « up to 8 people » plutôt que des sièges ; une fois l'offre finie, elle
+  dit « Free » et l'équipe au passé, avec sa date ; des lignes fantômes pendant la lecture, une ligne discrète si elle
+  échoue. L'avis est une information pour la fin prévue et l'offre finie, un avertissement pour la grâce, l'offre
+  perdue hors ligne et l'horloge. L'un et l'autre disent ce qui reste : tout ce que la personne a fait, lisible et
+  exportable, et l'usage seul, gratuit ; rien de ce qui s'arrête, tant qu'aucune fonction ne lit la licence. L'avis
+  mène à la carte (« See your plan ») ; fermé, il est retenu par état et par date, et l'avis d'une échéance ne
+  revient qu'une fois, trois jours avant. Aucun prix n'est affiché : il vient avec le lot Stripe.
 - **La clé** : tirée sur le serveur du service en ligne (`ops/cloud/license-key.sh`), elle n'en sort pas. Tant
   qu'aucune version de l'app ne porte sa clé publique (`PRODUCTION_LICENSE_KEYS` vide), aucune licence ne s'ouvre et
   chaque poste reste sur l'usage gratuit.
 - **Ce qu'elle ouvre** : pour l'instant, l'affichage de l'offre et ses avis ; les fonctions d'équipe (validations
-  par une autre personne, règles partagées) arrivent avec les lots suivants.
+  par une autre personne, règles partagées) arrivent avec les lots suivants. Avec Stripe, un abonnement qui se
+  renouvelle dira « Renews on », et l'avis de fin ne viendra que s'il est résilié.
 
 ## 6. Smart Assign sur le desktop
 
