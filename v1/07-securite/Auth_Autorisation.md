@@ -24,7 +24,8 @@ tags: [auth, oidc, keycloak, rs256, jwt, rbac, securite, spring-security, memoir
 > **▶ v1.3 (22/12/2026)** : l'inscription crée le compte quand le code est tapé, avec le mot de passe et le nom
 > donnés à ce moment-là (§1, §6.1, migration `V137`) ; les codes reçus par e-mail ont les mêmes limites à
 > l'inscription et au mot de passe oublié (§6.2) ; une première entrée par GitHub ou Google ouvre un compte sans
-> mot de passe (§2.5) ; une instance sans serveur de courrier renvoie vers un administrateur (§6.3).
+> mot de passe (§2.5) ; une instance sans serveur de courrier renvoie vers un administrateur (§6.3) ; en ligne, la
+> réinitialisation du service est la seule (§6.4).
 >
 > **Fichiers de référence** :
 > - `shared/security/SecurityConfig.java` (décodeur RS256 + chaînes de filtres)
@@ -521,6 +522,13 @@ Les mêmes pour l'inscription et le mot de passe oublié : un seul endroit les v
 verified** allumé, et un mot de passe posé avec **Temporary** éteint. Une première entrée par GitHub ou Google retire
 le mot de passe posé dans la console (§2.5).
 
+### 6.4 En ligne : la réinitialisation du service est la seule
+
+Le royaume `taskforce-prod` (`keycloak/realms/prod/taskforce-prod-realm.json`), celui du service en ligne, coupe la
+réinitialisation propre à Keycloak (`resetPasswordAllowed: false`) : un mot de passe oublié passe par le code envoyé
+par e-mail (`forgot-password` puis `reset-password`, §6.2). `Cloud - Service check` vérifie que la page de Keycloak
+répond 400.
+
 ---
 
 ## 7. StompAuthInterceptor — WebSocket
@@ -587,4 +595,4 @@ Un abonnement non autorisé est refusé (frame `ERROR`), sans révéler l'existe
 > 🔗 Voir aussi : [[Sécurité]] — [[Spec_API_OpenAPI]] §1.2 — [[Journal_Decisions_ADR]] (ADR-003, **ADR-011**)
 > — [[Diagrammes_Sequence_UML]] §1 (inscription OTP) §2 (login) — [[Threat_Model_STRIDE]] — [[PSSI]]
 
-**Dernière mise à jour :** 22/12/2026 · **Version :** 1.3 (inscription : le compte naît au code, limites des codes, première entrée par GitHub ou Google sans mot de passe, chemin sans courrier) · **Projet :** Taskforce
+**Dernière mise à jour :** 22/12/2026 · **Version :** 1.3 (inscription : le compte naît au code, limites des codes, première entrée par GitHub ou Google sans mot de passe, chemin sans courrier, réinitialisation du service seule en ligne) · **Projet :** Taskforce

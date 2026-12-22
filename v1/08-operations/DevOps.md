@@ -10,6 +10,10 @@
 - **VM2** (frontend) — Tailscale `100.120.222.10` : frontend, cloudflared.
 - Public via **Cloudflare Tunnel** : `app.` / `api.` / `auth.` / `www.` `taskforce-project.fr`.
 
+> **▶ MAJ 22/12/2026** : cette production reste arrêtée et n'est plus reconstruite. La 1.19.0 web ne se déploie
+> que sur le service en ligne d'Oracle (guide `ops/cloud/README.md` du dépôt de code), dont les réglages Cloudflare
+> sont en fin de note.
+
 ## 1. Supervision (Prometheus + Grafana) — sur VM2  [statut:: done]
 
 Placée sur la **VM2** (RAM libre) car la **VM1 est saturée** (~175 Mio libres).
@@ -65,4 +69,17 @@ appliquée live et **rejouable** par **`ops/kc-setup.sh`** (idempotent, secrets 
 
 ## Déploiement continu (rappel)
 Push sur `main` → `tf-autodeploy.timer` (poll 3 min) sur chaque VM : `git pull --ff-only` + rebuild du service
-concerné (frontend / backend). Détail : [[Plan_Deploiement_2VM]].
+concerné (frontend / backend). Détail : [[Plan_Deploiement_2VM]]. Cette production reste arrêtée et n'est plus
+reconstruite (en tête de note).
+
+## Service en ligne (Oracle) : HTTPS et en-têtes chez Cloudflare
+
+Réglages de la zone pour le service en ligne, pas à pas à l'étape 4 du guide `ops/cloud/README.md` (dépôt de code) :
+
+- **HTTPS seul** (SSL/TLS, Edge Certificates) : Always Use HTTPS, et HSTS à 12 mois, sans sous-domaines ni
+  préchargement. Les deux valent pour chaque nom du domaine qui passe par Cloudflare : à allumer quand chacun répond
+  en HTTPS.
+- **En-têtes transmis** : Keycloak lit l'adresse du visiteur et le nom demandé dans les en-têtes `X-Forwarded-*`
+  (`KC_PROXY_HEADERS: xforwarded`). Une Request Header Transform Rule sur les trois noms du service retire
+  `X-Forwarded-Host` et `X-Forwarded-For` : Cloudflare remet `X-Forwarded-For` avec la seule adresse du visiteur,
+  et Keycloak prend le nom dans la requête. C'est une des 10 règles du plan gratuit.
