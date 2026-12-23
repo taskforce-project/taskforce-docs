@@ -141,18 +141,23 @@ connaissent déjà) : une adresse de cette taille sert à emporter des données,
 garde et compare toujours la forme ASCII d'un nom de site. L'écran des sources montre le nom lisible, puis cette forme en
 gris quand elles diffèrent, ses lettres trompeuses marquées comme sur la carte d'une demande ; la page de vérification
 les marque de même dans ce que l'agent a lu, avec la même fonction (R161, F2 de #595), et montre aussi la forme ASCII
-d'une adresse de la tâche dont le nom n'est pas en ASCII. Un nom qui mêle des alphabets, ou qui tient une lettre qui passe
-pour une latine ou un caractère qui ne se voit pas, même écrit dans un seul alphabet, reçoit un avertissement à l'ajout,
-sans refus (F4). Un refus dit sa vraie raison et une action qui marche à coup sûr, sans compter sur la barre d'adresse
+d'une adresse de la tâche dont le nom n'est pas en ASCII. Un nom qui mêle des alphabets, ou qui tient un caractère qui
+ne se voit pas, reçoit un avertissement à l'ajout, sans refus (F4). Un nom écrit dans un seul alphabet n'est signalé que
+si toutes les lettres d'un de ses mots passent pour latines (« apple » écrit en cyrillique) : un vrai nom russe, bulgare ou grec n'est ni
+signalé ni marqué, dans la liste, sur la page de vérification, dans son export et sur la carte d'une demande (R161, M1
+du second tour de #595). Une commande garde toutes ses marques. Un refus dit sa vraie raison et une action qui marche à coup sûr, sans compter sur la barre d'adresse
 du navigateur (M2) : il nomme la lettre que deux lectures des noms de domaine ne lisent pas pareil, ou dit qu'un
 caractère invisible s'y trouve et après quoi, puis dit d'écrire « ss » (ou « σ ») si c'est ce site-là, d'ôter le
 caractère invisible, ou d'écrire le nom en ASCII, la forme `xn--` que lisent les navigateurs ; l'app donne alors cette
-forme sous le champ, prête à copier (le serveur marque ce refus du code `SITE_NAME_READ_OTHERWISE`). Un refus du serveur
+forme sous le champ, avec un bouton « Use this address » qui la met dans le champ, à la souris comme au clavier (le
+serveur marque ce refus du code `SITE_NAME_READ_OTHERWISE` ; F2 du second tour). Un refus du serveur
 reste sous le champ, comme ceux que l'app voit elle-même, et le refus comme l'avertissement restent en vue quand on
 arrive au champ (F3). Un nom que le serveur ne sait pas lire tel qu'il est écrit, un caractère qu'une adresse du web ne
 tient pas tel quel (une espace, `|`, `{`, `}`, `"`), nommé, un port au-dessus de 65535, et une étiquette `xn--`
 qui ne se décode pas en un nom que le web lit (le décodage doit revenir à l'identique, R159 de #595) ont chacun leur
-raison, au serveur comme dans l'app. Un caractère qu'une lecture des noms ôte au milieu d'un nom et que le navigateur
+raison, au serveur comme dans l'app. L'app juge une étiquette `xn--` comme le serveur, sans s'appuyer sur ce que lit le
+navigateur, qui en accepte que le serveur refuse : un tel nom reçoit un seul message, le refus, avant tout envoi (F1 du
+second tour). Un caractère qu'une lecture des noms ôte au milieu d'un nom et que le navigateur
 garde compte parmi les invisibles : comparés sur tout Unicode, chaque caractère seul, en tête, au milieu et en fin
 d'étiquette, le serveur et l'URL standard ne lisent plus aucun nom en deux sites (R159 de #595).
 
@@ -165,11 +170,17 @@ le vérificateur cherche `untrusted`. Un commentaire qu'un agent écrit garde la
 (`issue_comments.written_by_agent`), même quand son auteur le change ensuite : la mission lit le fil de sa tâche avec
 elle (son brief lui fait lire la tâche par `get_issue`, qui rend les commentaires), donc une tâche qui en tient un la fait
 commencer `untrusted` aussi (`commentByAgent`, à la réclamation et avec la demande). L'agent à l'essai, qui rend sa
-réponse en commentaire, marque le sien. Cortex compte l'un et l'autre comme une issue importée : une issue dont un agent
+réponse en commentaire, marque le sien ; sur une tâche importée, écrite ou commentée par un agent, il juge ce commentaire
+avec ce contenu du dehors et les données de l'entreprise qu'il lit : le socle demande, et comme l'essai ne sait pas
+encore attendre une réponse, il s'arrête sans rien poster et dit pourquoi, dans les mots de la demande d'une mission. Sa
+décision garde ses faits au dossier, `untrusted` compris, et se rejuge à l'identique. Cortex compte l'un et l'autre comme une issue importée : une issue dont un agent
 a écrit le texte, sous ses yeux (à l'écran, jointe, lue pour une réponse, sur le tableau d'un projet en vue) ou rendue par
 `list_issues` ; une issue lue pour une réponse, dont il lit le fil, qui tient le commentaire d'un agent. Son dossier nomme
 la vraie origine (`writtenByAgent`, `commentByAgent`, à côté d'`imported`) ; seul le serveur lit ces clés, au début de
-la réponse, et un dossier d'avant qui dit `imported` se lit comme avant. Un dossier de Cortex ne s'exporte pas et n'a pas
+la réponse, et un dossier d'avant qui dit `imported` se lit comme avant. Ce que `get_mission` redit de ce que l'agent
+d'une mission a écrit (ce qu'il demande, le message de son échec) est aussi un contenu du dehors pour Cortex, comme le
+titre d'une issue importée ou écrite par un agent que la phrase d'un geste redit (`update_issue`, `add_comment`,
+`delegate_issue`, `delete_issue`, `get_mission`) ; un échec la nomme par sa clé seule. Un dossier de Cortex ne s'exporte pas et n'a pas
 de page de vérification. Cortex dans la conversation, la spécification ou l'analyse qu'une personne demande puis
 accepte, et un texte qu'une personne recopie écrivent pour elle. Les outils du serveur MCP :
 
@@ -187,8 +198,11 @@ Aucun outil du serveur MCP n'écrit de note du Brain OS.
 La demande du socle qu'un contenu du dehors déclenche dès le début d'une mission (jamais les trois à la fois) dit d'où il
 vient : la tâche importée de tel outil, son texte ou l'un de ses commentaires écrit par un agent par TaskForce (R161, F1
 de #595). La page de vérification d'une tâche qu'un agent a écrite le dit en une ligne, qui a écrit quoi (M1), et l'écran
-des sources dit qu'une tâche importée ou écrite par un agent n'en donne pas (F6). La carte d'une action de Cortex ne
-montre pas la raison d'une règle, et la réponse de Cortex ne la répète pas : rien n'y change.
+des sources dit qu'une tâche importée ou écrite par un agent n'en donne pas (F6). La carte d'une action que Cortex
+propose dit pourquoi elle attend, sous ce qu'elle fera : la raison de la règle, et pour la demande du socle, d'où vient
+le contenu du dehors (une issue importée, écrite ou commentée par un agent, ce que l'agent d'une mission a écrit, ce
+qu'un outil connecté a rendu). Le texte que lit son modèle la porte aussi, pour que sa réponse puisse la redire (R161,
+M2 du second tour de #595).
 
 - `[LIMITE]` Un jeton personnel sur l'API REST écrit comme la personne : seuls le serveur MCP de TaskForce et la session
   déléguée d'une mission marquent ce qu'un agent écrit.

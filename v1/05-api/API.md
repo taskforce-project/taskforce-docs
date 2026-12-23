@@ -304,6 +304,11 @@ valeur d'un choix ou une réponse tapée ; 200 avec l'appel tel que le geste con
 question, `pending` pour sa carte, `success` avec `ref` et `target`, `refused`, `error`) ; 404 si le dossier n'est pas
 celui de la personne, 400 si la question est déjà répondue ou la réponse vide.
 
+**MAJ 23/12/2026 : pourquoi une action attend** (R161, second tour de #595 ; PR vers `dev`). Un `AssistantToolCall` au
+statut `pending` porte `why` : pourquoi une règle demande l'accord de la personne, la raison de la règle, et pour la
+demande du socle d'où vient le contenu du dehors ; absent quand la règle n'en donne pas. La carte le montre sous ce que
+l'action fera, et le texte rendu au modèle le porte aussi.
+
 **MAJ 19/11/2026 : où Cortex écrit** (R204 de la séance n°28 ; PR #548, pas encore en prod). Chaque `AssistantToolCall`
 d'une écriture porte `where` (`AssistantWhere` : `{system, workspace, asked}`) : le lieu où l'action écrit (« TaskForce » ou
 le connecteur), l'espace quand c'est TaskForce, et l'outil que la demande nommait quand il diffère ; la carte le montre
