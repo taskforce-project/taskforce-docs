@@ -138,6 +138,16 @@ Logo projet        : assets/images/logo_taskforce.png
 >   mois, à une session du labo, et écrit leur état au Journal. A, un équivalent arrive ; B, le dossier devient un doublon ;
 >   C, le client test ne s'en sert pas.
 >
+> **▶ 23/12/2026, l'étape 1 après sa relecture :** [#570](https://github.com/taskforce-project/taskforce-fullstack/pull/570) (le web et les sources,
+> [ADR-032](../../recherche/decisions/ADR-032-DRAFT-la-lecture-du-web-exception-a-r1.md) en projet) porte les correctifs de
+> sa relecture (R159), un commit et un essai par constat : une adresse se juge telle qu'elle part ; une tâche importée
+> d'un outil de l'entreprise est un contenu de dehors dès le départ ; une source couvre les pages sous elle seulement
+> quand son adresse finit par `/`, et l'écran le dit comme le vérificateur en juge ; la demande d'une lecture du web
+> montre l'adresse entière ; plus de noms et d'adresses d'un réseau local ; un hôte comparé sans casse ni points finaux ;
+> une adresse prise une seule fois. Elle reprend `dev` par une fusion (la porte de #571, les chemins de #577, la licence
+> de #592), et sa migration devient V139. Un secret encodé autrement peut passer : une limite, dite dans la PR. Suivent
+> une vérification courte de R159 et la relecture R161 de trois écrans, puis la fusion.
+>
 > **▶ 23/12/2026, la PR 3 fusionnée :** la licence d'équipe ([#592](https://github.com/taskforce-project/taskforce-fullstack/pull/592), V138), fusionnée dans `dev` le 23/12/2026 : le service en
 > ligne signe pour l'ordinateur la licence de l'équipe d'un compte, l'app l'ouvre sans réseau (un avis avant la fin d'une
 > offre, 14 jours de grâce), et une offre d'équipe se donne à la main en attendant le paiement. Après sa relecture (R159)
