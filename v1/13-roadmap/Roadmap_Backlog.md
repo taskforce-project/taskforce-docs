@@ -138,15 +138,18 @@ Logo projet        : assets/images/logo_taskforce.png
 >   mois, à une session du labo, et écrit leur état au Journal. A, un équivalent arrive ; B, le dossier devient un doublon ;
 >   C, le client test ne s'en sert pas.
 >
-> **▶ 22/12/2026, la PR 3 après ses relectures :** la licence d'équipe ([#592](https://github.com/taskforce-project/taskforce-fullstack/pull/592), V138) : le service en ligne signe pour
-> l'ordinateur la licence de l'équipe d'un compte, l'app l'ouvre sans réseau (un avis avant la fin d'une offre, 14 jours
-> de grâce), et une offre d'équipe se donne à la main en attendant le paiement. Après sa relecture (R159) et la revue de
-> ses écrans (R161) : la licence se renouvelle chaque jour tant que l'app tourne, l'offre n'est dite finie qu'à sa date
-> de fin, une offre que le service ne rend plus se dit, et l'avis informe une fois sans relancer. Le second tour des
-> deux relectures la dit fusionnable et demande une petite suite, qui entre dans la PR avant la fusion : une réponse
-> illisible du service garde la licence, la déconnexion arrête le renouvellement avant d'effacer la licence, un nom
-> d'équipe fait de blancs est refusé, et les écrans disent plus juste (l'horloge, l'offre quittée, la grâce qui finit
-> avec l'offre, « Try again », la carte dans la vue) ; un troisième tour, court, porte sur ce delta. Suivent [#570](https://github.com/taskforce-project/taskforce-fullstack/pull/570) en V139, puis le lot Stripe, où un abonnement qui se
+> **▶ 23/12/2026, la PR 3 fusionnée :** la licence d'équipe ([#592](https://github.com/taskforce-project/taskforce-fullstack/pull/592), V138), fusionnée dans `dev` le 23/12/2026 : le service en
+> ligne signe pour l'ordinateur la licence de l'équipe d'un compte, l'app l'ouvre sans réseau (un avis avant la fin d'une
+> offre, 14 jours de grâce), et une offre d'équipe se donne à la main en attendant le paiement. Après sa relecture (R159)
+> et la revue de ses écrans (R161) : la licence se renouvelle chaque jour tant que l'app tourne, l'offre n'est dite finie
+> qu'à sa date de fin, une offre que le service ne rend plus se dit, et l'avis informe une fois sans relancer. Le second
+> tour des deux relectures la dit fusionnable et demande une petite suite, entrée dans la PR avant la fusion : une
+> réponse illisible du service garde la licence, la déconnexion arrête le renouvellement avant d'effacer la licence, un
+> nom d'équipe fait de blancs est refusé, et les écrans disent plus juste (l'horloge, l'offre quittée, la grâce qui finit
+> avec l'offre, « Try again », la carte dans la vue). Le troisième tour, court, demande une suite ([#593](https://github.com/taskforce-project/taskforce-fullstack/pull/593)),
+> qui attend à son tour une relecture courte : la déconnexion attend aussi la relecture du lancement, qui ne réécrit plus
+> la licence ni le compte ; « Try again » dit sa lecture puis un nouvel échec ; la grâce qui finit avec l'offre est une
+> information ; l'anneau du focus n'entoure que le titre « Plan ». Suivent [#570](https://github.com/taskforce-project/taskforce-fullstack/pull/570) en V139, puis le lot Stripe, où un abonnement qui se
 > renouvelle dira « Renews on ».
 >
 > **▶ 22/12/2026 :** la 1.19.0 est sur `main` avec la desktop 1.16.0 (release [#586](https://github.com/taskforce-project/taskforce-fullstack/pull/586)), après la 1.18.0 du 06/12
