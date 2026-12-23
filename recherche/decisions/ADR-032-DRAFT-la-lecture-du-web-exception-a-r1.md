@@ -30,8 +30,9 @@ related:
 ## Statut
 
 Décidé le 01/12/2026 par la Présidence ; mis en œuvre à l'étape 1 (PR [#570](https://github.com/taskforce-project/taskforce-fullstack/pull/570) de `taskforce-fullstack`).
-Relue par R159, ses correctifs faits ; le 23/12/2026, `dev` repris et la migration en V139. Avant la fusion, une
-vérification courte de R159 et la relecture R161 de ses écrans. `DRAFT`, pas promu.
+Relue par R159, ses correctifs faits ; le 23/12/2026, `dev` repris et la migration en V139 ; puis le second tour de R159
+(B3, F9, F10) et la relecture R161 des écrans, leurs correctifs faits. Avant la fusion, une vérification courte
+de R159 et un tour court de R161 sur les écrans. `DRAFT`, pas promu.
 
 ## Contexte
 
@@ -98,6 +99,9 @@ vérification courte de R159 et la relecture R161 de ses écrans. `DRAFT`, pas p
   porter un texte piégé : les commentaires d'une issue publique). Cela ne s'efface pas. Une tâche importée d'un outil de
   l'entreprise en est un dès le départ : la mission commence `untrusted`, et les adresses de son titre et de sa
   description ne sont pas des sources ; les commentaires d'une reprise, écrits dans TaskForce, en donnent (R159, B2).
+  « Cela ne s'efface pas » vaut aussi d'une mission à sa reprise : une reprise qui continue la conversation de la mission
+  d'avant, ou dont la chaîne a lu le web, commence `untrusted` ; le serveur le dit au début de son dossier
+  (`mission.started.outside`), et le vérificateur y cherche `untrusted` dès ce début (R159, second tour, B3).
 - Les données de l'entreprise : un dépôt privé ou de visibilité inconnue, ou une tâche sans dépôt ; en pratique toute
   mission (R33).
 - La sortie, pour une lecture du web : une page dont l'adresse n'est pas une source fournie, puisque l'agent en compose
@@ -105,8 +109,10 @@ vérification courte de R159 et la relecture R161 de ses écrans. `DRAFT`, pas p
   l'identique, même finie par `/`, ne porte que ce qu'une personne a écrit (R159, F3) ; une source de l'espace, donnée par
   qui peut changer les règles, couvre les pages sous elle, de même origine, seulement quand son adresse, telle que donnée
   et avant sa requête, finit par `/` ; toute autre adresse n'est que cette page (R159, M1). Le serveur la garde sous sa
-  forme usuelle (le schéma et l'hôte en minuscules, sans port par défaut ni fragment, son chemin tel que donné) et ne
-  prend une adresse qu'une fois, avec ou sans son `/` final (R159, F7). Une recherche ne l'est pas non plus : sa requête
+  forme usuelle (le schéma et l'hôte en minuscules, l'hôte sous sa forme ASCII, celle du standard des URL, sans port
+  par défaut ni fragment, son chemin tel que donné) et ne prend une adresse qu'une fois, avec ou sans son `/` final
+  (R159, F7) ; un nom de site qu'un navigateur et une autre lecture des noms de domaine enverraient vers deux sites se
+  refuse (R161, F3). Une recherche ne l'est pas non plus : sa requête
   ne va qu'au
   service de recherche de l'éditeur de l'agent, que l'auteur d'une page piégée ne lit pas (essai du 06/12/2026). Un outil
   qui enverrait une requête à une adresse choisie par l'agent serait un `web.fetch`.
@@ -148,13 +154,19 @@ connaissent déjà) : une adresse de cette taille sert à emporter des données,
 - `[LIMITE]` Le runner tourne sur le poste de l'agent (`runnerFacts`) : le vérificateur contrôle que ce qu'il rapporte
   se tient (la provenance d'une page recalculée depuis les sources de la mission, que le serveur écrit ; l'hôte tiré de
   l'adresse ; `untrusted` sur chaque action d'après la première lecture permise, ou de toute la mission pour une tâche
-  importée : R159, M4), pas qu'il a tout rapporté.
+  importée ou une reprise qui continue un contenu du dehors : R159, M4 et B3), pas qu'il a tout rapporté. La première
+  lecture est la première permise par les règles, ou le résultat d'une lecture qu'une personne a accordée, qu'il dise la
+  réussite ou l'échec (F9). Une lecture permise d'avance sur le poste (`agent.extraAllowedTools`), quand rien ne la lie,
+  ne laisse au dossier que sa demande : le vérificateur ne la compte alors que par un résultat qui a rendu quelque chose.
 - Les deux exemples de `contracts/evidence` le montrent : `example-mission.json`, du premier format, que les vérificateurs
   lisent toujours ; `example-mission-2.json`, du second, ses sources, une recherche permise, une page trouvée demandée et
   accordée.
 
 - Une mission qui ne lit qu'une fois le web ne demande rien de plus pour lui ; ensuite, chaque page trouvée se demande,
   adresse en clair. Une mission qui a lu le web demande sa poussée et sa pull request (R158).
+- Sur un dépôt privé, ou sans dépôt, une issue importée attend donc une personne pour chaque page trouvée, chaque
+  commentaire dans TaskForce, le push et la pull request, dès le départ ; une reprise qui continue un contenu du dehors
+  aussi. Le reste ne change pas : les commandes, la recherche et les fichiers.
 - Le dossier d'une mission jugée au socle 2 s'exporte en `taskforce-evidence/2`. Un vérificateur de la 1.18 refuse ce
   fichier à sa première ligne (« Not a TaskForce evidence file (taskforce-evidence/1) with events. ») : il ne passe jamais à
   tort. Le vérificateur de l'étape 1 lit `/1` et `/2`, et refuse un format plus récent en une ligne qui le dit.

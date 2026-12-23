@@ -145,8 +145,10 @@ Logo projet        : assets/images/logo_taskforce.png
 > quand son adresse finit par `/`, et l'écran le dit comme le vérificateur en juge ; la demande d'une lecture du web
 > montre l'adresse entière ; plus de noms et d'adresses d'un réseau local ; un hôte comparé sans casse ni points finaux ;
 > une adresse prise une seule fois. Elle reprend `dev` par une fusion (la porte de #571, les chemins de #577, la licence
-> de #592), et sa migration devient V139. Un secret encodé autrement peut passer : une limite, dite dans la PR. Suivent
-> une vérification courte de R159 et la relecture R161 de trois écrans, puis la fusion.
+> de #592), et sa migration devient V139. Un secret encodé autrement peut passer : une limite, dite dans la PR. Elle
+> reprend aussi #593, puis porte les correctifs du second tour de R159 (une reprise qui continue un contenu du dehors
+> commence `untrusted`, comme une tâche importée ; une lecture du web entre toujours au dossier) et ceux de la relecture
+> R161 de ses écrans. Suivent une vérification courte de R159 et un tour court de R161, puis la fusion.
 >
 > **▶ 23/12/2026, la PR 3 fusionnée :** la licence d'équipe ([#592](https://github.com/taskforce-project/taskforce-fullstack/pull/592), V138), fusionnée dans `dev` le 23/12/2026 : le service en
 > ligne signe pour l'ordinateur la licence de l'équipe d'un compte, l'app l'ouvre sans réseau (un avis avant la fin d'une
