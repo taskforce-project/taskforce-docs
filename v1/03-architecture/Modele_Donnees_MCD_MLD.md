@@ -22,8 +22,8 @@ tags: [architecture, donnees, mcd, mld, merise, erd, postgresql, flyway, e8]
 
 ## 1. Périmètre et méthode
 
-- **96 tables** métier (hors `flyway_schema_history`), **1032 colonnes**, **181 clés étrangères**.
-- **133 migrations Flyway** appliquées avec succès.
+- **97 tables** métier (hors `flyway_schema_history`), **1038 colonnes**, **183 clés étrangères**.
+- **134 migrations Flyway** appliquées avec succès.
 - **MERISE** : le MCD (§3) décrit les domaines et leur poids ; le MLD (§4) est le schéma relationnel
   réel, table par table. Le MPD (physique) est PostgreSQL 18 avec l'extension pgvector.
 - Diagrammes en **Mermaid**, rendus nativement par GitHub et Obsidian.
@@ -97,7 +97,7 @@ produire le document.
 
 Le passage au logique fait apparaître des tables de liaison, d'historisation et de configuration
 qui n'ont pas d'existence conceptuelle. D'où l'écart entre 12 entités et
-96 tables. Leur poids relatif dit où se concentre la complexité, et il correspond à
+97 tables. Leur poids relatif dit où se concentre la complexité, et il correspond à
 ce qu'on attend : le coeur métier des projets et des tâches est de loin le plus lourd.
 
 | Domaine | Tables |
@@ -110,8 +110,8 @@ ce qu'on attend : le coeur métier des projets et des tâches est de loin le plu
 | 4.6 Intégrations et communications | 13 |
 | 4.7 Documentation, tableaux de bord, prospects et retours | 4 |
 | 4.8 Délégation aux agents de code | 11 |
-| 4.9 Règles du harnais, dossiers de Cortex et évaluations | 9 |
-| **Total métier** | **96** |
+| 4.9 Règles du harnais, dossiers de Cortex et évaluations | 10 |
+| **Total métier** | **97** |
 
 ## 4. MLD : schéma relationnel réel, par domaine
 
@@ -815,9 +815,9 @@ erDiagram
 
 ### 4.9 Règles du harnais, dossiers de Cortex et évaluations
 
-Ce qui encadre les agents au-delà d'une mission. Les processus de l'espace, chaque version immuable avec son auteur et son empreinte. Les règles de l'espace, versionnées, jugent à la fois les actions des agents de code et les outils que Cortex veut lancer ; sans version enregistrée, la table par défaut s'applique. Chaque réponse de Cortex qui appelle un outil garde un dossier chaîné, au format de celui d'une mission, et la banque d'évaluations fige des cas tirés de ces dossiers pour les rejouer avec un modèle nommé, sans jamais toucher l'espace.
+Ce qui encadre les agents au-delà d'une mission. Les processus de l'espace, chaque version immuable avec son auteur et son empreinte. Les règles de l'espace, versionnées, jugent à la fois les actions des agents de code et les outils que Cortex veut lancer ; sans version enregistrée, la table par défaut s'applique. Les sources de l'espace sont les adresses du web que ses propriétaires et administrateurs donnent aux agents, qui les lisent sans demander (ADR-032, V139). Chaque réponse de Cortex qui appelle un outil garde un dossier chaîné, au format de celui d'une mission, et la banque d'évaluations fige des cas tirés de ces dossiers pour les rejouer avec un modèle nommé, sans jamais toucher l'espace.
 
-**9 tables** : `harness_rule_sets`, `process_definitions`, `process_versions`, `cortex_records`, `cortex_record_events`, `eval_cases`, `eval_runs`, `eval_results`, `eval_bank_settings`.
+**10 tables** : `harness_rule_sets`, `workspace_sources`, `process_definitions`, `process_versions`, `cortex_records`, `cortex_record_events`, `eval_cases`, `eval_runs`, `eval_results`, `eval_bank_settings`.
 
 ```mermaid
 erDiagram
@@ -828,6 +828,12 @@ erDiagram
     int8 created_by FK
     int8 project_id FK
     int8 user_id FK
+  }
+  workspace_sources {
+    int8 id PK
+    int8 workspace_id FK
+    varchar url UK
+    int8 added_by FK
   }
   process_definitions {
     int8 id PK
@@ -876,6 +882,8 @@ erDiagram
   users ||--o{ harness_rule_sets : "created_by / ON DELETE SET NULL"
   projects ||--o{ harness_rule_sets : "project_id / ON DELETE CASCADE"
   users ||--o{ harness_rule_sets : "user_id / ON DELETE CASCADE"
+  workspaces ||--|{ workspace_sources : "workspace_id / ON DELETE CASCADE"
+  users ||--o{ workspace_sources : "added_by / ON DELETE SET NULL"
   workspaces ||--|{ process_definitions : "workspace_id / ON DELETE CASCADE"
   projects ||--|{ process_definitions : "project_id / ON DELETE CASCADE"
   users ||--o{ process_definitions : "created_by / ON DELETE SET NULL"
