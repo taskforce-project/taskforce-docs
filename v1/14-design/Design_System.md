@@ -50,7 +50,7 @@ Tailwind par `@theme inline` (`bg-background`, `text-ink-green`, `bg-shape-blue`
 | `--muted-foreground` | `#57534d` | `#a3a8b8` | texte secondaire |
 | `--subtle` | `#736e67` | `#8a8fa0` | texte tertiaire |
 | `--primary` | `#2f6bf6` | `#2f6bf6` | action principale, focus, case cochée |
-| `--primary-hover` | `#1f57e0` | `#4a80ff` | survol du bouton principal |
+| `--primary-hover` | `#1f57e0` | `#1f57e0` | survol du bouton principal : il fonce, dans les deux thèmes |
 | `--muted`, `--secondary` | `#f4f3f1` | `#171b2d`, `#1a1f33` | fonds discrets |
 | `--accent` / `--accent-foreground` | `#eef3ff` / `#1e4fc4` | `#121d3d` / `#a9c1ff` | survol, sélection |
 | `--destructive` / `--destructive-foreground` | `#b8321a` / `#ffffff` | `#ff7a5c` / `#0b0e19` | danger |
@@ -184,13 +184,16 @@ Contrastes calculés le 18/10/2026 (WCAG 2.1, seuil AA : 4,5:1 pour le texte, 3:
 | texte secondaire (`muted-foreground`) sur fond | 7,6 | 8,1 |
 | texte tertiaire (`subtle`) sur fond | 5,1 | 6,0 |
 | blanc sur `primary` | 4,6 | 4,6 |
+| blanc sur `primary-hover` (bouton principal survolé) | 6,0 | 6,0 |
 | `destructive` sur fond | 6,0 | 7,5 |
 | encres sur leurs teintes | 5,4 à 6,4 | 7,7 à 9,7 |
 | bleu nuit sur formes jaune et rose | 10,4 et 9,9 | idem |
 | blanc sur formes verte et rouge | 4,1 et 4,2 | idem |
 
 Le blanc sur les formes verte et rouge ne passe que pour les icônes : les initiales des avatars de workspace y sont
-donc écrites en bleu nuit. Radix fournit les rôles ARIA, la navigation clavier et la gestion du focus ; l'audit axe-core
+donc écrites en bleu nuit. Le survol du bouton principal fonce aussi en sombre (23/12/2026, #594) : plus clair
+(`#4a80ff`), il laissait au texte blanc 3,6:1 ; un essai (`components/ui/button.test.tsx`) mesure les deux états dans
+les deux thèmes. Radix fournit les rôles ARIA, la navigation clavier et la gestion du focus ; l'audit axe-core
 tourne dans les tests Playwright (`a11y.spec.ts`).
 
 > Voir aussi : [[Accessibilite]], [[Direction_Artistique_2026]], `frontend/app/globals.css`, `frontend/lib/palette.ts`.

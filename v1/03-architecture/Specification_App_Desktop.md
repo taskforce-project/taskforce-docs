@@ -603,7 +603,9 @@ donnée à la main pour le pilote, plus tard une offre payée) reçoit une licen
   avant l'effacement, celle du lancement comprise, qui est le premier renouvellement : elle ne peut plus les réécrire,
   ni ranger le compte relu dans le travail ouvert ensuite. L'attente dure 40 secondes au plus : la session, puis la
   licence. À la déconnexion, l'écran « Signing out » prend la place de la fenêtre dès l'appui, avant ces attentes, et un
-  second appui rejoint la déconnexion en cours au lieu d'en lancer une autre (`desktop/src/sign-out.ts`).
+  second appui rejoint la déconnexion en cours au lieu d'en lancer une autre (`desktop/src/sign-out.ts`). La fenêtre
+  étant fermée, une étape qui échoue ensuite (l'effacement, le redémarrage) se dit dans l'écran : « TaskForce could not
+  sign out », avec Quit, Open logs et Try again, qui reprend la déconnexion, et l'erreur à un clic.
 - **Sa vérification** : le backend local (`DesktopLicenseService`) relit le fichier à chaque demande et l'ouvre avec
   les clés publiques de l'app (`PRODUCTION_LICENSE_KEYS` dans `desktop/src/license.ts`, la courante et la suivante,
   pour changer de clé sans casser les postes ; dans une version de développement seulement, `TF_DESKTOP_LICENSE_KEYS`

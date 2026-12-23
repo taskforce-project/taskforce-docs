@@ -51,7 +51,7 @@ commercial et embarquées dans une app desktop.
 | `--muted-foreground` | `#57534d` | `#a3a8b8` | texte secondaire |
 | `--subtle` | `#736e67` | `#8a8fa0` | texte tertiaire |
 | `--primary` | `#2f6bf6` | `#2f6bf6` | action, accent |
-| `--primary-hover` | `#1f57e0` | `#4a80ff` | survol |
+| `--primary-hover` | `#1f57e0` | `#1f57e0` | survol (fonce, dans les deux thèmes) |
 | `--accent` / `--accent-foreground` | `#eef3ff` / `#1e4fc4` | `#121d3d` / `#a9c1ff` | fond teinté bleu |
 | `--muted`, `--secondary` | `#f4f3f1` | `#171b2d`, `#1a1f33` | fonds discrets (gris chaud) |
 | `--border` / `--input` / `--rule` | `#e6e4e0` / `#dcdad5` / `#d9d6d0` | `#242a40` / `#2c3350` / `#2a3149` | traits |
