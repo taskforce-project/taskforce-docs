@@ -165,8 +165,9 @@ Logo projet        : assets/images/logo_taskforce.png
 > [#594](https://github.com/taskforce-project/taskforce-fullstack/pull/594), porte les retouches de focus et de retour trouvées par les revues des écrans (« Trying again… » reste
 > au moins 600 ms, l'offre ne prend le focus que si « Try again » l'avait encore, l'écran « Signing out » vient dès
 > l'appui et un second appui ne relance rien, un échec ensuite se dit dans l'écran avec Try again, le focus revient à ce
-> qui a ouvert les réglages) et l'accessibilité des pages de connexion et de la fenêtre (axe-core), dont le survol du
-> bouton principal qui fonce aussi en sombre ; elle attend les deux relectures. Suivent [#570](https://github.com/taskforce-project/taskforce-fullstack/pull/570) en V139, puis le lot
+> qui a ouvert les réglages, ou au compositeur s'il a quitté la page) et l'accessibilité des pages de connexion et de la
+> fenêtre (axe-core), dont le survol du bouton principal qui fonce aussi en sombre, les pages du volet titrées sous lui
+> et la liste du compositeur qui suit le clavier ; elle attend les deux relectures. Suivent [#570](https://github.com/taskforce-project/taskforce-fullstack/pull/570) en V139, puis le lot
 > Stripe, où un abonnement qui se renouvelle dira « Renews on ».
 >
 > **▶ 22/12/2026 :** la 1.19.0 est sur `main` avec la desktop 1.16.0 (release [#586](https://github.com/taskforce-project/taskforce-fullstack/pull/586)), après la 1.18.0 du 06/12

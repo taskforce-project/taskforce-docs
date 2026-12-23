@@ -56,3 +56,19 @@ Membres (×26), Issues, Cycles, Membres projet + **X de fermeture** de l'issue-s
    mêmes `aria-label`. `messages`/`discussions` = **coming-soon** (différés).
 3. **Revue manuelle** : parcours complet au clavier + lecteur d'écran (NVDA/VoiceOver) sur 1 parcours clé.
 4. **Écoconception** (C16) : à traiter avec la perf/SEO (landing, C20).
+
+## 5. Titres, focus et listes de la fenêtre (#594, 23/12/2026)
+
+- **Titres** : la fenêtre a un seul `h1`, le titre de la conversation ; le volet titre en `h2` ; une page dans le
+  volet (tableau de bord, note, membre, cycle) titre en `h3`, avec l'interlettrage serré des titres. Les sections de
+  ces pages sont encore en `h2` (« Analytics », « Recent issues », « Cycle issues », les cartes « Skills » et
+  « Availability », partagées avec les réglages) : à reprendre.
+- **Focus** : les réglages, que le store ouvre, rendent le focus à ce qui les a ouverts, ou au bouton du menu dont
+  venait l'élément choisi. Si cela a quitté la page en les ouvrant (la palette de recherche, le menu de l'anneau
+  d'utilisation, l'action d'un toast), ou si rien n'avait le focus, il va au compositeur.
+- **Liste du compositeur** : le champ garde le focus et nomme l'option active (`aria-activedescendant`) ; la liste
+  défile jusqu'à elle, et elle seule : `scrollIntoView` ferait aussi défiler les conteneurs de l'app qui masquent
+  leur débordement. Une option que la souris rend active ne la fait pas bouger. Quand la liste déborde, axe relève
+  `scrollable-region-focusable` : la règle n'exempte que les listes d'un champ `combobox`, rôle qu'une zone de
+  texte ne peut pas prendre. Le clavier atteint chaque option ; pas de `tabindex` sur la liste, qui ferait un arrêt
+  de tabulation inutile avant le champ.

@@ -105,7 +105,7 @@ sur `:root`) ne les voyait pas et retombait sur la police de repli.
 | ------- | ------ |
 | `font-medium` | 450 (boutons, libellés) |
 | `font-semibold` | 550 (titres) |
-| `h1`, `h2` | interlettrage -0,025 em |
+| `h1`, `h2`, titres des pages du volet (`h3`, `tracking-tight`) | interlettrage -0,025 em |
 
 Échelle Tailwind :
 
