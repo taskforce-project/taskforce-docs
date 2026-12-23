@@ -173,7 +173,10 @@ commencer `untrusted` aussi (`commentByAgent`, à la réclamation et avec la dem
 réponse en commentaire, marque le sien ; sur une tâche importée, écrite ou commentée par un agent, il juge ce commentaire
 avec ce contenu du dehors et les données de l'entreprise qu'il lit : le socle demande, et comme l'essai ne sait pas
 encore attendre une réponse, il s'arrête sans rien poster et dit pourquoi, dans les mots de la demande d'une mission. Sa
-décision garde ses faits au dossier, `untrusted` compris, et se rejuge à l'identique. Cortex compte l'un et l'autre comme une issue importée : une issue dont un agent
+décision garde ses faits au dossier, `untrusted` compris, et se rejuge à l'identique. Il ne lit pas le titre d'une
+autre issue du projet importée ou écrite par un agent : son commentaire n'en a pas besoin, et une seule issue venue du
+dehors l'empêcherait sinon de répondre dans tout le projet ; les issues ordinaires prennent sa place, et son brief dit
+seulement que la liste n'est pas complète. Cortex compte l'un et l'autre comme une issue importée : une issue dont un agent
 a écrit le texte, sous ses yeux (à l'écran, jointe, lue pour une réponse, sur le tableau d'un projet en vue) ou rendue par
 `list_issues` ; une issue lue pour une réponse, dont il lit le fil, qui tient le commentaire d'un agent. Son dossier nomme
 la vraie origine (`writtenByAgent`, `commentByAgent`, à côté d'`imported`) ; seul le serveur lit ces clés, au début de
