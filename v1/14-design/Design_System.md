@@ -81,6 +81,7 @@ Tailwind par `@theme inline` (`bg-background`, `text-ink-green`, `bg-shape-blue`
 | Besoin | Règle |
 | ------ | ----- |
 | Texte ou icône d'état | encre de la famille (`text-ink-green`, `text-ink-yellow`…) ; rouge = `text-destructive` |
+| Lien, titre cité, étiquette dans un texte | encre bleue `text-ink-blue`, pas `text-primary` (le bleu des boutons, de 3,7 à 4,2:1 en sombre) ; le survol ne fait pas pâlir le texte. Encore en `text-primary` : la variante `link` de `Button` et quelques liens écrits à la main (à reprendre) |
 | Fond teinté, bordure d'état | `bg-tint-*`, ou la forme avec opacité (`bg-shape-green/10`, `border-shape-yellow/30`) ; bleu = `primary`, rouge = `destructive` |
 | Pastille, barre, point | forme pleine (`bg-shape-*`) ; jauge = aplat `bg-primary`, sans dégradé |
 | Priorité d'une issue | `PRIORITY_DOT` (`lib/palette.ts`) : urgente rouge, haute jaune, moyenne bleu, basse gris |
@@ -105,7 +106,7 @@ sur `:root`) ne les voyait pas et retombait sur la police de repli.
 | ------- | ------ |
 | `font-medium` | 450 (boutons, libellés) |
 | `font-semibold` | 550 (titres) |
-| `h1`, `h2`, titres des pages du volet (`h3`, `tracking-tight`) | interlettrage -0,025 em |
+| `h1`, `h2`, titres des pages du volet et de leurs sections (`h3`, `h4`, `tracking-tight`) | interlettrage -0,025 em |
 
 Échelle Tailwind :
 
@@ -186,6 +187,7 @@ Contrastes calculés le 18/10/2026 (WCAG 2.1, seuil AA : 4,5:1 pour le texte, 3:
 | blanc sur `primary` | 4,6 | 4,6 |
 | blanc sur `primary-hover` (bouton principal survolé) | 6,0 | 6,0 |
 | `destructive` sur fond | 6,0 | 7,5 |
+| `ink-blue` (liens d'un texte) sur fond, carte, `muted` et popover | 6,4 à 7,1 | 8,7 à 9,8 |
 | encres sur leurs teintes | 5,4 à 6,4 | 7,7 à 9,7 |
 | bleu nuit sur formes jaune et rose | 10,4 et 9,9 | idem |
 | blanc sur formes verte et rouge | 4,1 et 4,2 | idem |

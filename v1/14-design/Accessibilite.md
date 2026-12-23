@@ -60,15 +60,32 @@ Membres (×26), Issues, Cycles, Membres projet + **X de fermeture** de l'issue-s
 ## 5. Titres, focus et listes de la fenêtre (#594, 23/12/2026)
 
 - **Titres** : la fenêtre a un seul `h1`, le titre de la conversation ; le volet titre en `h2` ; une page dans le
-  volet (tableau de bord, note, membre, cycle) titre en `h3`, avec l'interlettrage serré des titres. Les sections de
-  ces pages sont encore en `h2` (« Analytics », « Recent issues », « Cycle issues », les cartes « Skills » et
-  « Availability », partagées avec les réglages) : à reprendre.
+  volet (tableau de bord, note, membre, cycle) titre en `h3`, avec l'interlettrage serré des titres. Ses sections
+  suivent le plan : une section sœur du titre de la page, sous le `h2` du volet, est un `h3` (« Analytics », à côté
+  du héros du tableau de bord) ; une section sous le titre de la page est un `h4` (« Recent issues », « Skills » et
+  « Availability » sous le nom d'un membre, « Cycle issues » sous celui d'un cycle). Les deux cartes, partagées avec
+  les réglages, prennent leur niveau en prop (`headingLevel`), `h2` par défaut : dans les réglages, elles restent
+  au niveau du titre de leur section.
 - **Focus** : les réglages, que le store ouvre, rendent le focus à ce qui les a ouverts, ou au bouton du menu dont
   venait l'élément choisi. Si cela a quitté la page en les ouvrant (la palette de recherche, le menu de l'anneau
   d'utilisation, l'action d'un toast), ou si rien n'avait le focus, il va au compositeur.
+- **Dialogues sans déclencheur** : Radix rend le focus au déclencheur du dialogue ; sans lui, le focus tombait sur la
+  page. La palette (Ctrl+K), la création d'un projet, la légende du workflow (« ? ») et le tiroir de la zone de droite
+  (sous `lg`) passent à leur contenu le `onCloseAutoFocus` de `useFocusReturn(open)`. Le hook note ce qui avait le
+  focus quand `open` passe à vrai, avant que le contenu n'entre dans la page (un champ `autoFocus` le prend avant
+  `onOpenAutoFocus`), le lui rend à la fermeture, ou au compositeur si cela a quitté la page, et laisse le focus
+  qu'une action a déjà mis ailleurs. Les dialogues qu'un état local ouvre sans déclencheur ont le même défaut : la
+  liste est dans #594, ils ne sont pas repris.
+- **Texte bleu** : les liens d'un texte rendu (`Markdown`), les titres des notes qu'il cite et ses étiquettes prennent
+  l'encre bleue (`text-ink-blue`), pas le bleu des boutons (`primary`, de 2,98:1 à 4,61:1 sur les fonds de la page) :
+  au moins 4,94:1 sur le fond, les cartes, `muted` et les popovers, dans les deux thèmes, au repos et sous le
+  pointeur. Un lien ne pâlit plus au survol (`hover:opacity-80` descendait à 4,23:1 en clair sur `muted`) : son
+  soulignement s'épaissit. Restent en `text-primary`, à reprendre : la variante `link` de `Button` et quelques liens
+  écrits à la main, dont « Add » dans les cartes vides des compétences et des disponibilités (3,89:1 en sombre).
 - **Liste du compositeur** : le champ garde le focus et nomme l'option active (`aria-activedescendant`) ; la liste
   défile jusqu'à elle, et elle seule : `scrollIntoView` ferait aussi défiler les conteneurs de l'app qui masquent
-  leur débordement. Une option que la souris rend active ne la fait pas bouger. Quand la liste déborde, axe relève
+  leur débordement. Une option que la souris rend active ne la fait pas bouger. Revenue à la première option d'un
+  groupe, par les flèches ou en bouclant, la liste montre aussi le titre du groupe. Quand la liste déborde, axe relève
   `scrollable-region-focusable` : la règle n'exempte que les listes d'un champ `combobox`, rôle qu'une zone de
   texte ne peut pas prendre. Le clavier atteint chaque option ; pas de `tabindex` sur la liste, qui ferait un arrêt
   de tabulation inutile avant le champ.

@@ -167,8 +167,11 @@ Logo projet        : assets/images/logo_taskforce.png
 > l'appui et un second appui ne relance rien, un échec ensuite se dit dans l'écran avec Try again, le focus revient à ce
 > qui a ouvert les réglages, ou au compositeur s'il a quitté la page) et l'accessibilité des pages de connexion et de la
 > fenêtre (axe-core), dont le survol du bouton principal qui fonce aussi en sombre, les pages du volet titrées sous lui
-> et la liste du compositeur qui suit le clavier ; elle attend les deux relectures. Suivent [#570](https://github.com/taskforce-project/taskforce-fullstack/pull/570) en V139, puis le lot
-> Stripe, où un abonnement qui se renouvelle dira « Renews on ».
+> et la liste du compositeur qui suit le clavier ; puis, avant les relectures, les sections de ces pages titrées selon
+> leur plan, le focus que rendent la palette et les autres dialogues sans déclencheur, le bleu des textes pour les liens
+> d'une note et le titre d'un groupe de la liste qui revient dans la vue. [#570](https://github.com/taskforce-project/taskforce-fullstack/pull/570) est fusionnée dans `dev` le
+> 23/12/2026 (V139) ; #594 la reprend par une fusion et attend les deux relectures. Suit le lot Stripe, où un
+> abonnement qui se renouvelle dira « Renews on ».
 >
 > **▶ 22/12/2026 :** la 1.19.0 est sur `main` avec la desktop 1.16.0 (release [#586](https://github.com/taskforce-project/taskforce-fullstack/pull/586)), après la 1.18.0 du 06/12
 > ([#558](https://github.com/taskforce-project/taskforce-fullstack/pull/558)). Dedans : TaskForce s'ouvre sans compte ([#568](https://github.com/taskforce-project/taskforce-fullstack/pull/568), [#572](https://github.com/taskforce-project/taskforce-fullstack/pull/572)) ; une mission ne part qu'avec ce que TaskForce
