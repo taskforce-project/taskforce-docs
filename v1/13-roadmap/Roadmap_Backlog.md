@@ -148,7 +148,11 @@ Logo projet        : assets/images/logo_taskforce.png
 > de #592), et sa migration devient V139. Un secret encodé autrement peut passer : une limite, dite dans la PR. Elle
 > reprend aussi #593, puis porte les correctifs du second tour de R159 (une reprise qui continue un contenu du dehors
 > commence `untrusted`, comme une tâche importée ; une lecture du web entre toujours au dossier) et ceux de la relecture
-> R161 de ses écrans. Suivent une vérification courte de R159 et un tour court de R161, puis la fusion.
+> R161 de ses écrans. Les deux relectures la disent fusionnable : elle est fusionnée dans `dev` le 23/12/2026. Sa suite,
+> [#595](https://github.com/taskforce-project/taskforce-fullstack/pull/595), porte ce qu'elles ont laissé pour après : un nom de site montré lisible et refusé en mots qu'on
+> peut suivre, les phrases des règles sans référence interne, le focus après l'ajout qui remplit la liste, un port
+> au-dessus de 65535 refusé ; puis, en commits à part, une tâche qu'un agent a écrite par TaskForce tenue pour un contenu
+> du dehors (V140). Elle attend un tour court des deux relectures.
 >
 > **▶ 23/12/2026, la PR 3 fusionnée :** la licence d'équipe ([#592](https://github.com/taskforce-project/taskforce-fullstack/pull/592), V138), fusionnée dans `dev` le 23/12/2026 : le service en
 > ligne signe pour l'ordinateur la licence de l'équipe d'un compte, l'app l'ouvre sans réseau (un avis avant la fin d'une

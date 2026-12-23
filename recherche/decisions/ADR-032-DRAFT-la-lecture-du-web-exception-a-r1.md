@@ -31,8 +31,10 @@ related:
 
 Décidé le 01/12/2026 par la Présidence ; mis en œuvre à l'étape 1 (PR [#570](https://github.com/taskforce-project/taskforce-fullstack/pull/570) de `taskforce-fullstack`).
 Relue par R159, ses correctifs faits ; le 23/12/2026, `dev` repris et la migration en V139 ; puis le second tour de R159
-(B3, F9, F10) et la relecture R161 des écrans, leurs correctifs faits. Avant la fusion, une vérification courte
-de R159 et un tour court de R161 sur les écrans. `DRAFT`, pas promu.
+(B3, F9, F10) et la relecture R161 des écrans, leurs correctifs faits ; fusionnée dans `dev` le 23/12/2026. La PR de
+suite [#595](https://github.com/taskforce-project/taskforce-fullstack/pull/595) porte les derniers constats des deux relectures : un nom de site montré lisible et refusé en mots qu'on
+peut suivre, les phrases des règles sans référence interne, une tâche qu'un agent a écrite par TaskForce tenue pour un
+contenu du dehors (V140). `DRAFT`, pas promu.
 
 ## Contexte
 
@@ -99,9 +101,11 @@ de R159 et un tour court de R161 sur les écrans. `DRAFT`, pas promu.
   porter un texte piégé : les commentaires d'une issue publique). Cela ne s'efface pas. Une tâche importée d'un outil de
   l'entreprise en est un dès le départ : la mission commence `untrusted`, et les adresses de son titre et de sa
   description ne sont pas des sources ; les commentaires d'une reprise, écrits dans TaskForce, en donnent (R159, B2).
+  Une tâche dont un agent a écrit le texte par TaskForce aussi, et pour de bon (voir plus bas).
   « Cela ne s'efface pas » vaut aussi d'une mission à sa reprise : une reprise qui continue la conversation de la mission
   d'avant, ou dont la chaîne a lu le web, commence `untrusted` ; le serveur le dit au début de son dossier
-  (`mission.started.outside`), et le vérificateur y cherche `untrusted` dès ce début (R159, second tour, B3).
+  (`mission.started.outside`), et le vérificateur y cherche `untrusted` dès ce début (R159, second tour, B3) ; une raison
+  qu'il ne connaît pas y compte aussi, et se montre telle qu'elle est écrite.
 - Les données de l'entreprise : un dépôt privé ou de visibilité inconnue, ou une tâche sans dépôt ; en pratique toute
   mission (R33).
 - La sortie, pour une lecture du web : une page dont l'adresse n'est pas une source fournie, puisque l'agent en compose
@@ -132,6 +136,35 @@ de R159 et un tour court de R161 sur les écrans. `DRAFT`, pas promu.
 (4 000 caractères) est refusée par le runner sans rien demander (`cap:fact-length`, une décision que les vérificateurs
 connaissent déjà) : une adresse de cette taille sert à emporter des données, pas à lire une page.
 
+**Un nom de site se montre lisible, et se refuse en mots qu'on peut suivre** (R161, après la fusion de #570). Le serveur
+garde et compare toujours la forme ASCII d'un nom de site. L'écran des sources montre le nom lisible, puis cette forme en
+gris quand elles diffèrent, ses lettres trompeuses marquées comme sur la carte d'une demande ; un nom qui mêle des
+alphabets reçoit un avertissement à l'ajout, sans refus ; la page de vérification montre aussi la forme ASCII d'une
+adresse de la tâche dont le nom n'est pas en ASCII. Un refus dit sa vraie raison et ce qu'il faut faire, copier l'adresse
+depuis la barre du navigateur, sans jamais demander la forme `xn--` : il nomme la lettre que deux lectures des noms de
+domaine ne lisent pas pareil, ou dit qu'un caractère invisible s'y trouve et après quoi. Un nom que le serveur ne sait
+pas lire tel qu'il est écrit, un caractère qu'une adresse du web ne tient pas tel quel (une espace, `|`, `{`, `}`,
+`"`), nommé, et un port au-dessus de 65535 ont chacun leur raison, au serveur comme dans l'app.
+
+**Une tâche qu'un agent a écrite par TaskForce est un contenu du dehors** (V140). Un agent écrit le texte d'une tâche,
+son titre ou sa description, par le serveur MCP de TaskForce ou par la session déléguée d'une mission. La tâche le garde
+(`issues.written_by_agent`), même quand un membre la change ensuite : comme une tâche importée, sa mission commence
+`untrusted`, et les adresses de son titre et de sa description ne sont pas des sources. Le serveur le dit à la
+réclamation (`writtenByAgent`) et avec la demande, au début du dossier (`mission.started.request.writtenByAgent`), d'où
+le vérificateur cherche `untrusted`. Cortex dans la conversation, la spécification ou l'analyse qu'une personne demande
+puis accepte, et un texte qu'une personne recopie écrivent pour elle. Les outils du serveur MCP :
+
+| Outils | Ce qu'ils écrivent | Leur traitement |
+| --- | --- | --- |
+| `create_issue` ; `update_issue` qui change le titre ou la description | le texte d'une tâche | la tâche est écrite par un agent, pour de bon |
+| `update_issue` pour un autre champ, `check_checklist_item`, `delegate_issue`, `delete_issue` | aucun texte de tâche | rien ne change |
+| `add_comment` | un commentaire | jamais une source : seuls les commentaires d'une reprise en donnent, ceux que la personne écrit en demandant des changements ; il ne change pas le début d'une mission : la mission le lit comme une donnée de la tâche, qui ne passe jamais avant ses consignes |
+| `create_project` | le nom et la description d'un projet | jamais une source |
+| `ask_cortex` | ce que Cortex fait pendant l'appel | écrit par un agent ; une action que Cortex propose et qu'une personne accorde ensuite est écrite par elle |
+| `list_projects`, `list_issues`, `get_issue`, `list_issue_statuses`, `list_my_issues`, `workspace_kpis`, `brain_search`, `get_mission`, `smart_assign` | rien | rien ne change |
+
+Aucun outil du serveur MCP n'écrit de note du Brain OS.
+
 ## Alternatives considérées
 
 | Option | Son prix |
@@ -150,11 +183,18 @@ connaissent déjà) : une adresse de cette taille sert à emporter des données,
 - Les versions se croisent sans danger. Un runner d'avant l'étape 1 qui reçoit un paquet du socle 2 n'en lit pas le
   numéro et juge avec le socle 1 : toute lecture du web y est encore demandée, et ses faits (sans adresse ni requête) se
   rejugent à l'identique au socle 2. Un serveur d'avant ne donne pas de sources : le runner ne lui envoie aucune lecture,
-  qu'il refuserait avec tout son lot.
+  qu'il refuserait avec tout son lot. Le serveur ne connaît pas la version d'un runner, qui ne la lui donne pas : un
+  runner d'avant cette version ne lit pas tout ce qui fait commencer une mission `untrusted`, et le vérificateur dit
+  quelles actions ne le portent pas. La note de version dit donc de mettre à jour chaque runner avec le serveur ;
+  l'application de bureau livre les deux ensemble.
+- Les phrases des règles de TaskForce ne portent plus de référence interne (une décision, un constat de relecture) :
+  l'empreinte de la table change, et un dossier d'avant se vérifie toujours, puisqu'il garde son paquet de règles et
+  que le vérificateur le rejuge avec lui.
 - `[LIMITE]` Le runner tourne sur le poste de l'agent (`runnerFacts`) : le vérificateur contrôle que ce qu'il rapporte
   se tient (la provenance d'une page recalculée depuis les sources de la mission, que le serveur écrit ; l'hôte tiré de
   l'adresse ; `untrusted` sur chaque action d'après la première lecture permise, ou de toute la mission pour une tâche
-  importée ou une reprise qui continue un contenu du dehors : R159, M4 et B3), pas qu'il a tout rapporté. La première
+  importée, une tâche qu'un agent a écrite ou une reprise qui continue un contenu du dehors : R159, M4 et B3), pas qu'il
+  a tout rapporté. La première
   lecture est la première permise par les règles, ou le résultat d'une lecture qu'une personne a accordée, qu'il dise la
   réussite ou l'échec (F9). Une lecture permise d'avance sur le poste (`agent.extraAllowedTools`), quand rien ne la lie,
   ne laisse au dossier que sa demande : le vérificateur ne la compte alors que par un résultat qui a rendu quelque chose.
@@ -165,8 +205,8 @@ connaissent déjà) : une adresse de cette taille sert à emporter des données,
 - Une mission qui ne lit qu'une fois le web ne demande rien de plus pour lui ; ensuite, chaque page trouvée se demande,
   adresse en clair. Une mission qui a lu le web demande sa poussée et sa pull request (R158).
 - Sur un dépôt privé, ou sans dépôt, une issue importée attend donc une personne pour chaque page trouvée, chaque
-  commentaire dans TaskForce, le push et la pull request, dès le départ ; une reprise qui continue un contenu du dehors
-  aussi. Le reste ne change pas : les commandes, la recherche et les fichiers.
+  commentaire dans TaskForce, le push et la pull request, dès le départ ; une tâche qu'un agent a écrite et une reprise
+  qui continue un contenu du dehors aussi. Le reste ne change pas : les commandes, la recherche et les fichiers.
 - Le dossier d'une mission jugée au socle 2 s'exporte en `taskforce-evidence/2`. Un vérificateur de la 1.18 refuse ce
   fichier à sa première ligne (« Not a TaskForce evidence file (taskforce-evidence/1) with events. ») : il ne passe jamais à
   tort. Le vérificateur de l'étape 1 lit `/1` et `/2`, et refuse un format plus récent en une ligne qui le dit.
