@@ -168,8 +168,11 @@ Logo projet        : assets/images/logo_taskforce.png
 > du dehors, comme un commentaire qu'un agent a écrit (V140), pour la mission comme pour Cortex. R159 et R161 la disent
 > fusionnable ; leurs derniers constats y sont : un refus du serveur reste sous le champ avec une action sûre, la demande
 > du socle dit d'où vient le contenu du dehors, un sosie est marqué sur la page de vérification et averti à l'ajout même
-> écrit dans un seul alphabet, une étiquette `xn--` qui ne se décode pas est refusée. Elle attend un tour court des deux
-> relectures sur ce delta.
+> écrit dans un seul alphabet, une étiquette `xn--` qui ne se décode pas est refusée. Elle est fusionnée dans `dev` le
+> 23/12/2026. Sa suite, [#598](https://github.com/taskforce-project/taskforce-fullstack/pull/598), porte ce que la relecture de sa logique et le second tour de R161 ont laissé pour
+> après : ce qu'un agent a écrit compte pour Cortex dans `get_mission` et dans la phrase d'un geste, la carte d'une action
+> que Cortex propose dit pourquoi elle attend, l'agent à l'essai s'arrête sans poster sur une tâche venue du dehors, et un
+> vrai nom russe, bulgare ou grec n'est plus pris pour un sosie. Elle attend un tour court des deux relectures.
 >
 > **▶ 23/12/2026, la PR 3 fusionnée :** la licence d'équipe ([#592](https://github.com/taskforce-project/taskforce-fullstack/pull/592), V138), fusionnée dans `dev` le 23/12/2026 : le service en
 > ligne signe pour l'ordinateur la licence de l'équipe d'un compte, l'app l'ouvre sans réseau (un avis avant la fin d'une
