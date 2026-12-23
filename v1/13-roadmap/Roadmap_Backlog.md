@@ -138,6 +138,19 @@ Logo projet        : assets/images/logo_taskforce.png
 >   mois, à une session du labo, et écrit leur état au Journal. A, un équivalent arrive ; B, le dossier devient un doublon ;
 >   C, le client test ne s'en sert pas.
 >
+> **▶ 23/12/2026, la PR 4 en revue :** le paiement de l'offre Équipe par Stripe, en mode test
+> ([#597](https://github.com/taskforce-project/taskforce-fullstack/pull/597), V141). Le propriétaire d'une équipe, ou
+> qui n'en a pas encore, paie depuis l'app desktop (Settings, Account, Upgrade to Team) : 12 € HT par personne et par
+> mois, ou 120 € par an, 2 sièges au moins ; l'essai de 30 jours reste une offre donnée sans carte. Stripe prévient le
+> service par ses webhooks, le service écrit l'offre de l'équipe, et la licence la porte à chaque membre. Un abonnement
+> qui se renouvelle dit « Renews on » : l'avis de fin ne vient que pour un abonnement résilié ou un paiement échoué. La
+> TVA automatique attend le statut du vendeur (un réglage éteint par défaut) ; une offre donnée à la main reste à 366
+> jours au plus et ne remplace pas un abonnement qui court ; l'effacement du propriétaire efface les identifiants
+> Stripe de l'équipe. Les clés et les prix viennent de l'environnement, posés par le CEO selon la procédure de
+> [Systeme_Paiement_Stripe](../04-engineering/Systeme_Paiement_Stripe.md) (A.6). V140 étant à #595, celle-ci se
+> fusionne d'abord. La PR attend la CI et les deux relectures ; pendant ce temps, une PR d'accessibilité reprend ce que
+> les revues de #594 ont laissé pour après.
+>
 > **▶ 23/12/2026, l'étape 1 après sa relecture :** [#570](https://github.com/taskforce-project/taskforce-fullstack/pull/570) (le web et les sources,
 > [ADR-032](../../recherche/decisions/ADR-032-DRAFT-la-lecture-du-web-exception-a-r1.md) en projet) porte les correctifs de
 > sa relecture (R159), un commit et un essai par constat : une adresse se juge telle qu'elle part ; une tâche importée
@@ -174,8 +187,8 @@ Logo projet        : assets/images/logo_taskforce.png
 > et la liste du compositeur qui suit le clavier ; puis, avant les relectures, les sections de ces pages titrées selon
 > leur plan, le focus que rendent la palette et les autres dialogues sans déclencheur, le bleu des textes pour les liens
 > d'une note et le titre d'un groupe de la liste qui revient dans la vue. [#570](https://github.com/taskforce-project/taskforce-fullstack/pull/570) est fusionnée dans `dev` le
-> 23/12/2026 (V139) ; #594 la reprend par une fusion et attend les deux relectures. Suit le lot Stripe, où un
-> abonnement qui se renouvelle dira « Renews on ».
+> 23/12/2026 (V139) ; #594 la reprend par une fusion, et les deux relectures la disent fusionnable : elle est fusionnée
+> dans `dev` le 23/12/2026. Suit le lot Stripe, la PR 4, plus haut.
 >
 > **▶ 22/12/2026 :** la 1.19.0 est sur `main` avec la desktop 1.16.0 (release [#586](https://github.com/taskforce-project/taskforce-fullstack/pull/586)), après la 1.18.0 du 06/12
 > ([#558](https://github.com/taskforce-project/taskforce-fullstack/pull/558)). Dedans : TaskForce s'ouvre sans compte ([#568](https://github.com/taskforce-project/taskforce-fullstack/pull/568), [#572](https://github.com/taskforce-project/taskforce-fullstack/pull/572)) ; une mission ne part qu'avec ce que TaskForce
