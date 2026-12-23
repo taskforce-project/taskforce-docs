@@ -29,8 +29,9 @@ related:
 
 ## Statut
 
-Décidé le 01/12/2026 par la Présidence ; mis en œuvre à l'étape 1 (PR [#570](https://github.com/taskforce-project/taskforce-fullstack/pull/570) de `taskforce-fullstack`,
-relue par R159 avant fusion). `DRAFT`, pas promu.
+Décidé le 01/12/2026 par la Présidence ; mis en œuvre à l'étape 1 (PR [#570](https://github.com/taskforce-project/taskforce-fullstack/pull/570) de `taskforce-fullstack`).
+Relue par R159, ses correctifs faits ; le 23/12/2026, `dev` repris et la migration en V139. Avant la fusion, une
+vérification courte de R159 et la relecture R161 de ses écrans. `DRAFT`, pas promu.
 
 ## Contexte
 
@@ -57,9 +58,12 @@ relue par R159 avant fusion). `DRAFT`, pas promu.
 2. **Le socle ne donne l'exception qu'à ce qu'il voit.** Une recherche porte sa requête (`query`) ; une page, son adresse
    (`url`) et son hôte (`host`). Sans ces faits, ou au socle 1, une lecture du web reste une sortie à sens unique.
 3. **Seulement l'internet public.** Une adresse locale n'est pas le web : `localhost`, une IPv4 ou une IPv6 de bouclage, de
-   réseau privé, de lien local (l'adresse des métadonnées d'un nuage comprise), le réseau partagé (Tailscale compris), un nom
-   sans point, `.local`, `.internal`, `.home.arpa`, `.lan`, `.intranet`, `.corp`. Elle reste demandée. Une commande (`curl`,
-   `wget`) n'est pas une lecture du web : elle reste une action inconnue, donc demandée.
+   réseau privé, de lien local (l'adresse des métadonnées d'un nuage comprise), le réseau partagé (Tailscale compris), une
+   IPv4 locale écrite en IPv6 (à la fin de l'adresse, par NAT64 ou par 6to4), un nom sans point, `.local`, `.internal`,
+   `.home.arpa`, `.lan`, `.intranet`, `.corp`, `.localdomain`, `.home`, les noms réservés aux essais et aux exemples
+   (`.test`, `.example`, `.invalid`), un service d'une grappe Kubernetes (`.svc`). Elle reste demandée. Un hôte se
+   compare sans casse ni points finaux, au socle comme dans une règle (`host`) : `LOCALHOST.` est `localhost` (R159 : F1,
+   M2, F4). Une commande (`curl`, `wget`) n'est pas une lecture du web : elle reste une action inconnue, donc demandée.
 4. **R1 reste entier pour tout le reste** : les écritures, les poussées, les pull requests vers un dépôt public, les fusions,
    les écritures dans un outil de l'entreprise (`mcp.write`).
 5. **Le socle porte un numéro.** Le paquet de règles dit le socle pour lequel il est émis (`floor: 2`) ; le moteur juge avec
@@ -77,7 +81,8 @@ relue par R159 avant fusion). `DRAFT`, pas promu.
 **Aucun secret ne sort (`floor-no-secret`).**
 
 - Ce qui est lu : tout ce que l'appel envoie (pour une page, l'adresse et la consigne de lecture ; pour une recherche, la
-  requête et les listes de domaines), tel quel, puis ses échappements `%XX` dépliés, deux fois pour un double encodage.
+  requête et les listes de domaines), tel quel, ses échappements `%XX` dépliés, et tel qu'il part : le standard des URL,
+  que suivent les clients HTTP, ôte d'une adresse ses tabulations et ses retours à la ligne avant de l'envoyer (R159, B1).
 - Les formats : ceux de `SecretScan`, les jetons de TaskForce, GitHub, GitLab, Slack, des fournisseurs de modèles, Stripe,
   AWS, Google, npm, Hugging Face, Linear et Notion, une clé privée, un JWT.
 - L'effet : un refus, avant que rien ne parte, quels que soient l'auteur et les règles.
@@ -90,17 +95,23 @@ relue par R159 avant fusion). `DRAFT`, pas promu.
 **Jamais les trois à la fois (`floor-three-at-once`, R158).**
 
 - Le contenu non fiable : toute recherche ou page déjà partie dans la mission, fournie ou trouvée (une source fournie peut
-  porter un texte piégé : les commentaires d'une issue publique). Cela ne s'efface pas.
+  porter un texte piégé : les commentaires d'une issue publique). Cela ne s'efface pas. Une tâche importée d'un outil de
+  l'entreprise en est un dès le départ : la mission commence `untrusted`, et les adresses de son titre et de sa
+  description ne sont pas des sources ; les commentaires d'une reprise, écrits dans TaskForce, en donnent (R159, B2).
 - Les données de l'entreprise : un dépôt privé ou de visibilité inconnue, ou une tâche sans dépôt ; en pratique toute
   mission (R33).
 - La sortie, pour une lecture du web : une page dont l'adresse n'est pas une source fournie, puisque l'agent en compose
   l'adresse et qu'elle part vers l'hôte qu'elle nomme. Une source fournie ne l'est pas : une adresse de la tâche lue à
-  l'identique ne porte que ce qu'une personne a écrit ; une source de l'espace, donnée par qui peut changer les règles,
-  couvre ce qui est sous elle quand son chemin finit par `/`. Une recherche ne l'est pas non plus : sa requête ne va qu'au
+  l'identique, même finie par `/`, ne porte que ce qu'une personne a écrit (R159, F3) ; une source de l'espace, donnée par
+  qui peut changer les règles, couvre les pages sous elle, de même origine, seulement quand son adresse, telle que donnée
+  et avant sa requête, finit par `/` ; toute autre adresse n'est que cette page (R159, M1). Le serveur la garde sous sa
+  forme usuelle (le schéma et l'hôte en minuscules, sans port par défaut ni fragment, son chemin tel que donné) et ne
+  prend une adresse qu'une fois, avec ou sans son `/` final (R159, F7). Une recherche ne l'est pas non plus : sa requête
+  ne va qu'au
   service de recherche de l'éditeur de l'agent, que l'auteur d'une page piégée ne lit pas (essai du 06/12/2026). Un outil
   qui enverrait une requête à une adresse choisie par l'agent serait un `web.fetch`.
 - L'effet : un « ask » du socle, qui lie : demandé à chaque fois, jamais « pour la mission ». La personne voit l'adresse
-  entière ; refusée, elle ne part pas, et le dossier la garde.
+  entière, jamais repliée, où que la demande se montre (R159, M3) ; refusée, elle ne part pas, et le dossier la garde.
 - Ce qui ne change pas : après une lecture du web, la poussée, la pull request et les changements dans TaskForce demandent
   comme avant (R158) ; la Présidence a gardé R158 tel quel le 06/12/2026, les demandes se comptent depuis les dossiers du
   pilote.
@@ -136,7 +147,8 @@ connaissent déjà) : une adresse de cette taille sert à emporter des données,
   qu'il refuserait avec tout son lot.
 - `[LIMITE]` Le runner tourne sur le poste de l'agent (`runnerFacts`) : le vérificateur contrôle que ce qu'il rapporte
   se tient (la provenance d'une page recalculée depuis les sources de la mission, que le serveur écrit ; l'hôte tiré de
-  l'adresse ; `untrusted` sur chaque action d'après la première lecture), pas qu'il a tout rapporté.
+  l'adresse ; `untrusted` sur chaque action d'après la première lecture permise, ou de toute la mission pour une tâche
+  importée : R159, M4), pas qu'il a tout rapporté.
 - Les deux exemples de `contracts/evidence` le montrent : `example-mission.json`, du premier format, que les vérificateurs
   lisent toujours ; `example-mission-2.json`, du second, ses sources, une recherche permise, une page trouvée demandée et
   accordée.
