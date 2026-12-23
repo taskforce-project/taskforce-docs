@@ -138,6 +138,18 @@ Logo projet        : assets/images/logo_taskforce.png
 >   mois, à une session du labo, et écrit leur état au Journal. A, un équivalent arrive ; B, le dossier devient un doublon ;
 >   C, le client test ne s'en sert pas.
 >
+> **▶ 23/12/2026, la PR 4 après ses deux relectures :** [#597](https://github.com/taskforce-project/taskforce-fullstack/pull/597)
+> porte les constats de R159 (la logique) et de R161 (les écrans), un commit et un essai par constat, et les retours de
+> l'essai du CEO en mode test (7 événements, tous à 200 ; l'offre mensuelle, puis l'annuelle, puis la résiliation). Les
+> prix sont ceux que Stripe facture, lus par le service, et la TVA ne se dit que quand Stripe l'applique ; une seule
+> page de paiement à la fois, et un abonnement qu'aucune équipe ne peut prendre est résilié tout de suite ; payer
+> pendant un essai ne fait pas payer ses jours ; un paiement échoué ne regagne plus de jours, et son avis dit qui doit
+> agir ; l'effacement du propriétaire fait effacer son client chez Stripe, retenté jusqu'à ce que ce soit fait ; la
+> licence dit la période de l'abonnement, et la fin d'une offre arrêtée net ; « Return to TaskForce » ramène de Stripe
+> à l'app. V141 a changé pendant la relecture : une base qui l'a prise est à recréer. Le guide du mode test se suit
+> sous Windows, avec les relances et la version du webhook. Pour plus tard : le montant sur la carte payée, le nom du
+> propriétaire pour un membre, et, avec la PR 5, la limite comptée par session.
+>
 > **▶ 23/12/2026, la PR 4 en revue :** le paiement de l'offre Équipe par Stripe, en mode test
 > ([#597](https://github.com/taskforce-project/taskforce-fullstack/pull/597), V141). Le propriétaire d'une équipe, ou
 > qui n'en a pas encore, paie depuis l'app desktop (Settings, Account, Upgrade to Team) : 12 € HT par personne et par
