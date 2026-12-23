@@ -22,8 +22,8 @@ tags: [architecture, donnees, mcd, mld, merise, erd, postgresql, flyway, e8]
 
 ## 1. Périmètre et méthode
 
-- **97 tables** métier (hors `flyway_schema_history`), **1038 colonnes**, **183 clés étrangères**.
-- **134 migrations Flyway** appliquées avec succès.
+- **97 tables** métier (hors `flyway_schema_history`), **1039 colonnes**, **183 clés étrangères**.
+- **135 migrations Flyway** appliquées avec succès.
 - **MERISE** : le MCD (§3) décrit les domaines et leur poids ; le MLD (§4) est le schéma relationnel
   réel, table par table. Le MPD (physique) est PostgreSQL 18 avec l'extension pgvector.
 - Diagrammes en **Mermaid**, rendus nativement par GitHub et Obsidian.

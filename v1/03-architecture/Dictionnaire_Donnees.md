@@ -14,8 +14,8 @@ tags: [architecture, donnees, dictionnaire, postgresql, e8]
 > **Document GÉNÉRÉ**, il ne se modifie pas à la main. Régénération :
 > `node scripts/generate-schema-docs.mjs`.
 >
-> Périmètre : **97 tables** métier, **1038 colonnes**, **183 clés étrangères**,
-> **134 migrations Flyway** appliquées. Introspection d'`information_schema` sur la base réelle.
+> Périmètre : **97 tables** métier, **1039 colonnes**, **183 clés étrangères**,
+> **135 migrations Flyway** appliquées. Introspection d'`information_schema` sur la base réelle.
 
 La colonne **ON DELETE** n'est renseignée que lorsqu'elle diffère du comportement par défaut.
 C'est une information de conception, pas un détail : elle dit si la suppression d'un parent
@@ -231,7 +231,7 @@ Le domaine que le cahier des charges décrit : les tâches, leur affectation, la
 
 ### `issues`
 
-23 colonnes · 7 clé(s) étrangère(s).
+24 colonnes · 7 clé(s) étrangère(s).
 
 | Colonne | Type | Nullable | Clés | Défaut | ON DELETE |
 |---|---|:--:|---|---|---|
@@ -258,6 +258,7 @@ Le domaine que le cahier des charges décrit : les tâches, leur affectation, la
 | `assignment_status` | varchar(20) | oui |  |  |  |
 | `assignment_assigned_by_id` | int8 | oui | FK → `users.id` |  | SET NULL |
 | `imported_from` | varchar(64) | oui |  |  |  |
+| `written_by_agent` | bool | non |  | `false` |  |
 
 ### `issue_statuses`
 
