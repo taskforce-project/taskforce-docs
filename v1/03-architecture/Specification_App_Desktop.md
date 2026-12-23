@@ -579,21 +579,26 @@ dans la CI (paquet construit, app lancée, `/readyz` répond), et un test de mig
 ### 5.11 La licence d'équipe (22/12/2026)
 
 Le travail d'une personne seule reste gratuit, avec ou sans compte. Une équipe qui a une offre (un essai, une offre
-donnée à la main pour le pilote, plus tard une offre payée) reçoit une licence, que l'app vérifie sans réseau.
+donnée à la main pour le pilote, ou une offre payée par Stripe depuis le 23/12/2026 : [[Systeme_Paiement_Stripe]],
+partie A) reçoit une licence, que l'app vérifie sans réseau.
 
 - **Sa forme** : une enveloppe DSSE signée en Ed25519 (`application/vnd.taskforce.license+json`), comme les sceaux des
   dossiers ; une signature ne compte que sous l'identifiant de sa propre clé. Elle dit le compte (son identifiant,
   jamais son adresse e-mail), l'équipe et le rôle, l'offre et les sièges, sa date, sa validité (30 jours au plus,
-  jamais au-delà de la fin de l'offre), la fin de l'offre, et l'empreinte SHA-256 de la session du poste : copiée sur
+  jamais au-delà de la fin de l'offre), la fin de l'offre ou, pour un abonnement qui se renouvelle, son prochain
+  renouvellement à la place (la licence n'a alors pas de fin), un paiement échoué, et l'empreinte SHA-256 de la session
+  du poste : copiée sur
   un autre poste, elle ne vaut rien. Le backend local n'en lit que ce dont il a besoin, et ne lit pas un fichier de
   plus de 64 Kio.
 - **Son trajet** : au lancement, puis une fois par jour tant que l'app tourne, au retour du réseau et au réveil du
   poste (`desktop/src/renewal.ts`), la coque relit le compte, demande la licence (`POST /api/auth/desktop/license`,
   avec le jeton de sa session) et la range dans le dossier du profil (`license.json`, lisible par son seul
   propriétaire hors de Windows) ; après un échec, elle réessaie dès que le réseau revient (elle le regarde toutes les
-  30 secondes), ou toutes les 15 minutes en ligne. L'interface relit l'état quand la coque a relu la licence, au
-  lancement comme ensuite, et quand la fenêtre revient au premier plan, une fois par minute au plus (à chaque retour
-  tant que l'horloge recule). Hors ligne, quand le service n'a pas sa clé (il répond 503) ou quand sa réponse ne se
+  30 secondes), ou toutes les 15 minutes en ligne. Pendant l'attente d'un paiement, l'interface fait relire la licence
+  par la coque toutes les 10 secondes, un quart d'heure au plus, et une fois au retour du portail de Stripe.
+  L'interface relit l'état quand la coque a relu la licence, au lancement comme ensuite, et quand la fenêtre revient
+  au premier plan, une fois par minute au plus (à chaque retour tant que l'horloge recule). Hors ligne, quand le
+  service n'a pas sa clé (il répond 503) ou quand sa réponse ne se
   lit pas (coupée, toujours pas finie au bout de 20 secondes, autre chose que sa réponse JSON, sans champ `license`),
   c'est un échec : la licence gardée reste. Seule la réponse du service `"license": null` la met de côté
   (`license-ended.json`), pour que l'app dise que l'offre a pris fin, ou que la personne n'est plus dans une offre
@@ -631,13 +636,16 @@ donnée à la main pour le pilote, plus tard une offre payée) reçoit une licen
   tout ce que la personne a fait, lisible et exportable, et l'usage seul, gratuit ; rien de ce qui s'arrête, tant
   qu'aucune fonction ne lit la licence. L'avis mène à la carte (« See your plan »), que les réglages font défiler dans
   la vue, le focus sur son titre ; fermé, il est retenu par état et par date, et l'avis d'une échéance ne revient
-  qu'une fois, trois jours avant. Aucun prix n'est affiché : il vient avec le lot Stripe.
+  qu'une fois, trois jours avant. Le propriétaire d'une équipe, ou une personne sans équipe, prend l'offre payée
+  depuis la carte (« Upgrade to Team » : la période, les sièges avec le total hors taxes, le nom d'une équipe à créer) ;
+  le propriétaire d'une équipe payée ouvre le portail de Stripe (« Manage subscription ») ; un admin ou un membre lit
+  que le propriétaire gère l'offre. Un abonnement qui se renouvelle dit « Renews on » et sa date, sans avis ; l'avis de
+  fin ne vient que d'un abonnement résilié, ou d'un paiement échoué, qui dit alors de mettre à jour la carte.
 - **La clé** : tirée sur le serveur du service en ligne (`ops/cloud/license-key.sh`), elle n'en sort pas. Tant
   qu'aucune version de l'app ne porte sa clé publique (`PRODUCTION_LICENSE_KEYS` vide), aucune licence ne s'ouvre et
   chaque poste reste sur l'usage gratuit.
 - **Ce qu'elle ouvre** : pour l'instant, l'affichage de l'offre et ses avis ; les fonctions d'équipe (validations
-  par une autre personne, règles partagées) arrivent avec les lots suivants. Avec Stripe, un abonnement qui se
-  renouvelle dira « Renews on », et l'avis de fin ne viendra que s'il est résilié.
+  par une autre personne, règles partagées) arrivent avec les lots suivants.
 
 ## 6. Smart Assign sur le desktop
 

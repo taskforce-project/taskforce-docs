@@ -102,7 +102,25 @@ Pas à pas à l'étape 10 du guide `ops/cloud/README.md` (dépôt de code) :
   jamais moins de sièges que de membres. L'équipe a un nom, qui ne soit pas fait que de blancs (la base le refuse
   aussi) ; les sièges restent sous 10 000, une offre dure 366 jours au plus (elle se prolonge en relançant `grant`),
   et une personne n'est que dans une équipe : le script refuse un membre d'une autre et la nomme. Les apps reçoivent le
-  changement dans la journée : la coque relit la licence chaque jour tant qu'elle tourne.
+  changement dans la journée : la coque relit la licence chaque jour tant qu'elle tourne. Une équipe dont l'abonnement
+  Stripe court (actif, en essai, ou un paiement que Stripe réessaie) est refusée : le prochain webhook déferait le
+  changement, qui se fait donc dans le tableau de bord de Stripe ; `show` dit le statut Stripe de chaque équipe.
 - **Ce qui est vérifié** : `ops/cloud/check-service.sh` (« Cloud - Service check ») tire une clé jetable, donne une
   offre, ouvre la licence avec OpenSSL et la clé publique affichée, puis vérifie le 401 après un nouveau mot de passe,
-  l'équipe effacée avec le compte et l'effacement 90 jours après la fin d'une offre.
+  l'équipe effacée avec le compte, l'effacement 90 jours après la fin d'une offre, et le refus d'une offre à la main
+  pour une équipe qui paie par Stripe, puis l'offre redonnée une fois l'abonnement fini.
+
+## Service en ligne : le paiement par Stripe (23/12/2026)
+
+Pas à pas à l'étape 11 du guide `ops/cloud/README.md` (dépôt de code) ; la conception et la procédure du CEO en
+français : [[Systeme_Paiement_Stripe]], partie A.
+
+- **Le mode test d'abord** : des clés `sk_test_...`, aucune carte débitée, jusqu'au lancement réel. Les clés, le secret
+  du webhook et les deux prix viennent de l'environnement (`.env.dev` sur un poste, `.env.cloud` sur le serveur) ; c'est
+  le CEO qui les pose. `STRIPE_AUTOMATIC_TAX` reste à `false` tant que le statut TVA n'est pas tranché.
+- **Sur le serveur** : le webhook `https://api.<domaine>/api/stripe/webhook` et ses six événements, puis
+  `docker compose -f docker-compose.cloud.yml --env-file .env.cloud up -d backend`. Le journal du backend dit au
+  démarrage si le paiement est ouvert, et dans quel mode, jamais une valeur.
+- **Sur un poste** : `stripe listen`, lancé par le CEO avec son compte de test, relaie les webhooks vers le backend.
+- **Ce qui est vérifié** : les essais du backend simulent Stripe (aucune clé, aucun appel réseau, un secret de webhook
+  tiré pour l'essai) ; l'essai de bout en bout, de la carte 4242 à l'avis de fin, se fait à la main en mode test.

@@ -247,6 +247,17 @@ de `TF_LICENSE_SIGNING_KEY` (PKCS#8 en base64) ou `TF_LICENSE_SIGNING_KEY_FILE`,
 aucune licence. L'app l'ouvre hors ligne avec les clés publiques qu'elle porte ([[Specification_App_Desktop]] §5.11).
 Une licence n'ouvre pas de session et ne remplace pas le jeton : elle dit seulement l'offre de l'équipe.
 
+### 2.9 Le paiement de l'équipe depuis l'app desktop (23/12/2026)
+
+`POST /api/auth/desktop/billing/checkout` et `/portal` prennent aussi le jeton `tfa_` de la session dans le corps :
+routes publiques de la liste exacte du service (`CloudRoutes`), limitées plus strictement (10 par minute et par
+adresse : chacune ouvre une session chez Stripe). Une session fermée répond 401 ; une personne qui n'est pas la
+propriétaire de son équipe, 403 ; une équipe qui paie déjà, ou qui a plus de membres que de sièges demandés, 409. La
+coque reçoit l'adresse de Stripe et l'ouvre dans le navigateur ; le jeton n'atteint jamais la page.
+`POST /api/stripe/webhook` est public aussi, sans jeton possible : la signature HMAC du corps
+(`STRIPE_WEBHOOK_SECRET`) l'authentifie, et un événement mal signé est refusé (400). Le détail :
+[[Systeme_Paiement_Stripe]], partie A.
+
 ## 3. Rôle de Keycloak
 
 Keycloak est à la fois **référentiel d'identité** (Admin REST API) **et émetteur des tokens** (OIDC) :
@@ -349,7 +360,7 @@ Recensement vérifié le 24/07/2026 : il n'existe aucun autre appel dans le dép
 | Consulter le journal d'audit | ❌ | ✅ | ✅ | `WorkspaceService:253` |
 | Supprimer le workspace | ❌ | ❌ | ✅ | `assertIsOwner` (`WorkspaceService:394`) |
 | Exporter ses données RGPD | ✅ | ✅ | ✅ | portée **self** |
-| **Gérer son abonnement Stripe** | — | — | — | **hors axe workspace** (cf. §5.6) |
+| **Gérer l'abonnement Stripe de l'équipe** | n/a | n/a | n/a | **hors axe workspace** : le propriétaire de l'équipe (cf. §5.6) |
 
 **Les quatre corrections, et ce qu'elles changent :**
 
@@ -412,16 +423,17 @@ Les vues agrégées (analytique, workflows) ne sont **pas masquées** aux non-ge
 restreintes par `viewableProjectIds`. Deux collaborateurs ouvrent donc la même page et y lisent des
 chiffres différents, chacun réduit à son propre périmètre.
 
-### 5.6 Facturation — hors de l'axe des rôles
+### 5.6 Facturation : hors de l'axe des rôles du workspace
 
-Le portail Stripe n'a **aucune garde de rôle**, et ce n'est pas un oubli : **l'abonnement est porté par
-le compte utilisateur, pas par le workspace** (`BillingController` → `subscriptionRepository.findByUserId`,
-`user.getPlanType()`). Un utilisateur authentifié ne peut donc atteindre que **son propre** abonnement,
-ce qui rend la question du rôle sans objet.
+Depuis le 23/12/2026, l'abonnement est porté par **l'équipe** du service en ligne (`organizations`), et seul son
+propriétaire (le membre `OWNER`) ouvre Checkout et le portail de Stripe : la personne dont la carte paie est celle
+dont le compte porte l'équipe. Un admin ou un membre de l'équipe ne paie pas et ne gère pas l'abonnement ; les rôles
+du workspace n'y jouent aucun rôle. La quantité facturée est le nombre de sièges, 2 au moins et jamais moins que les
+membres de l'équipe ([[Systeme_Paiement_Stripe]], partie A).
 
-La tarification reste **par siège** : la quantité facturée est le nombre de membres distincts sur les
-workspaces du compte. C'est un abonnement par compte, dont le volume est dérivé de l'usage des
-workspaces — pas un abonnement de workspace.
+> **Avant le 16/10/2026** (facturation V1, retirée par ADR-016) : l'abonnement était porté par le compte utilisateur
+> (`BillingController`, `subscriptionRepository.findByUserId`), sans garde de rôle, et la quantité était le nombre de
+> membres distincts des workspaces du compte.
 
 > ⚠️ **Conséquence à assumer devant un jury** : la question « qui peut résilier l'abonnement ? » a pour
 > réponse « le titulaire du compte », et non « le propriétaire du workspace ». Les deux coïncident dans
@@ -579,8 +591,9 @@ Un abonnement non autorisé est refusé (frame `ERROR`), sans révéler l'existe
 |---|---|---|
 | Keycloak client secret | Variable d'env | `KEYCLOAK_CLIENT_SECRET` |
 | Keycloak admin password | Variable d'env | `KEYCLOAK_ADMIN_PASSWORD` |
-| Stripe secret key | Variable d'env | `STRIPE_SECRET_KEY` |
-| Stripe webhook secret | Variable d'env | `STRIPE_WEBHOOK_SECRET` |
+| Stripe secret key | `.env.cloud` du serveur (`.env.dev` sur un poste), posée par le CEO, mode test d'abord | `STRIPE_SECRET_KEY` |
+| Stripe webhook secret | idem ; sur un poste, celui que `stripe listen` affiche | `STRIPE_WEBHOOK_SECRET` |
+| Prix de l'offre Équipe (identifiants, pas des secrets) | idem | `STRIPE_PRICE_TEAM_MONTHLY`, `STRIPE_PRICE_TEAM_YEARLY` |
 | DB password | Variable d'env | `POSTGRES_PASSWORD` |
 | Clé de signature des licences (service en ligne) | `.env.cloud` du serveur, tirée sur place par `ops/cloud/license-key.sh`, copie dans le gestionnaire de mots de passe | `TF_LICENSE_SIGNING_KEY` (ou `TF_LICENSE_SIGNING_KEY_FILE`) |
 
