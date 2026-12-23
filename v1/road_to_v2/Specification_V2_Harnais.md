@@ -443,7 +443,7 @@ entière. Le socle ne donne l'exception qu'à ce qu'il voit (la requête ; l'adr
 une adresse locale reste demandée) et garde ses deux protections : aucun secret ne sort, même échappé dans une adresse ;
 après un contenu de dehors, sur une mission qui touche les données de l'entreprise, une page qu'aucune personne n'a
 donnée se demande, à chaque fois (R158). Les sources données sont les adresses de la tâche, lues à l'identique, et les
-sources de l'espace, que tiennent ses propriétaires et administrateurs (`workspace_sources`, V136). Une personne
+sources de l'espace, que tiennent ses propriétaires et administrateurs (`workspace_sources`, V139). Une personne
 reprend la main par une règle de sa couche : interdire le web, demander à chaque fois, s'en tenir aux sources
 (`source: found`), écarter un site (`host`). Les écritures, les poussées et les fusions gardent R1 entier.
 
