@@ -118,9 +118,16 @@ français : [[Systeme_Paiement_Stripe]], partie A.
 - **Le mode test d'abord** : des clés `sk_test_...`, aucune carte débitée, jusqu'au lancement réel. Les clés, le secret
   du webhook et les deux prix viennent de l'environnement (`.env.dev` sur un poste, `.env.cloud` sur le serveur) ; c'est
   le CEO qui les pose. `STRIPE_AUTOMATIC_TAX` reste à `false` tant que le statut TVA n'est pas tranché.
+- **Pas sur le serveur avant la PR 5** : tant que l'app ne sait pas ajouter quelqu'un à une équipe, les réglages de
+  Stripe restent hors de `.env.cloud` ; sans eux, l'app ne propose aucun paiement.
+- **Dans le tableau de bord** : les deux prix avec le même comportement fiscal ; les relances en 2 semaines au plus,
+  puis « Cancel the subscription » (la grâce de l'équipe est de 14 jours) ; l'endpoint en `2025-03-31.basil`.
 - **Sur le serveur** : le webhook `https://api.<domaine>/api/stripe/webhook` et ses six événements, puis
   `docker compose -f docker-compose.cloud.yml --env-file .env.cloud up -d backend`. Le journal du backend dit au
-  démarrage si le paiement est ouvert, et dans quel mode, jamais une valeur.
-- **Sur un poste** : `stripe listen`, lancé par le CEO avec son compte de test, relaie les webhooks vers le backend.
+  démarrage si le paiement est ouvert, et dans quel mode, jamais une valeur, puis les prix lus chez Stripe, ou ce qui
+  ne va pas avec eux.
+- **Sur un poste** : `stripe listen`, lancé par le CEO avec son compte de test, relaie les webhooks vers le backend ;
+  sous Windows, la CLI s'appelle par son chemin, la commande tient sur une ligne en PowerShell, et `license-key.sh`
+  passe par Git Bash (le guide les donne).
 - **Ce qui est vérifié** : les essais du backend simulent Stripe (aucune clé, aucun appel réseau, un secret de webhook
   tiré pour l'essai) ; l'essai de bout en bout, de la carte 4242 à l'avis de fin, se fait à la main en mode test.

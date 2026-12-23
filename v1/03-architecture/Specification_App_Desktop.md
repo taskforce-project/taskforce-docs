@@ -595,14 +595,20 @@ partie A) reçoit une licence, que l'app vérifie sans réseau.
   avec le jeton de sa session) et la range dans le dossier du profil (`license.json`, lisible par son seul
   propriétaire hors de Windows) ; après un échec, elle réessaie dès que le réseau revient (elle le regarde toutes les
   30 secondes), ou toutes les 15 minutes en ligne. Pendant l'attente d'un paiement, l'interface fait relire la licence
-  par la coque toutes les 10 secondes, un quart d'heure au plus, et une fois au retour du portail de Stripe.
+  par la coque au retour sur la fenêtre, et toutes les 30 secondes tant que le dialogue est ouvert, un quart d'heure au
+  plus ; de même pendant le quart d'heure qui suit l'ouverture du portail de Stripe, et à la demande (« Check for
+  changes »). Le bouton « Return to TaskForce » d'une page de retour de Stripe la fait relire aussi.
   L'interface relit l'état quand la coque a relu la licence, au lancement comme ensuite, et quand la fenêtre revient
   au premier plan, une fois par minute au plus (à chaque retour tant que l'horloge recule). Hors ligne, quand le
   service n'a pas sa clé (il répond 503) ou quand sa réponse ne se
   lit pas (coupée, toujours pas finie au bout de 20 secondes, autre chose que sa réponse JSON, sans champ `license`),
   c'est un échec : la licence gardée reste. Seule la réponse du service `"license": null` la met de côté
   (`license-ended.json`), pour que l'app dise que l'offre a pris fin, ou que la personne n'est plus dans une offre
-  d'équipe sur ce poste ; une nouvelle licence efface cette trace. Licence et trace s'effacent quand le compte se
+  d'équipe sur ce poste ; une nouvelle licence efface cette trace. Quand la personne est encore dans une équipe dont
+  l'offre a fini, la réponse dit aussi quand (`ended`, un instant UTC), que la coque écrit à côté de la trace
+  (`license-ended-at.txt`) : la trace d'un abonnement qui se renouvelait, arrêté net, n'a pas de fin à elle, et l'app
+  dirait sinon que la personne a quitté l'équipe. Ce fichier n'est pas signé : il change ce que l'app dit, jamais ce
+  qu'elle ouvre. Licence et trace s'effacent quand le compte se
   détache du profil : déconnexion, ouverture d'un autre travail, « Continue without the account », session fermée en
   ligne, compte d'un autre service de comptes. Le renouvellement s'arrête d'abord, et la relecture en cours finit
   avant l'effacement, celle du lancement comprise, qui est le premier renouvellement : elle ne peut plus les réécrire,
@@ -617,8 +623,8 @@ partie A) reçoit une licence, que l'app vérifie sans réseau.
   les remplace pour essayer avec une clé jetable). `GET /api/desktop/license` donne à l'interface son état : `FREE`
   sans licence, `ACTIVE`, `ENDING` dans les 14 jours avant la fin d'une offre, `GRACE` pendant les 14 jours qui
   suivent une licence non renouvelée (jamais au-delà de la fin de l'offre), `LAPSED` quand la grâce est passée alors
-  que l'offre court encore (se connecter la fait revenir), `EXPIRED` une fois la fin de l'offre passée, `LEFT` quand
-  le service ne rend plus la licence qu'il rendait avant cette fin, et `CLOCK` quand l'horloge du poste recule de plus
+  que l'offre court encore (se connecter la fait revenir), `EXPIRED` une fois la fin de l'offre passée (celle de la trace, ou, sans elle, celle
+  que le service a dite), `LEFT` quand le service ne rend plus la licence qu'il rendait avant cette fin, et `CLOCK` quand l'horloge du poste recule de plus
   d'un jour sous la dernière heure vue (jamais avant la date de la licence) : l'app dit de remettre l'horloge à
   l'heure ou, si elle est juste, de relancer TaskForce en ligne. L'état en sort par l'une ou l'autre voie : l'heure
   remise, ou une licence neuve du service, dont la date devient la dernière heure vue.
@@ -637,10 +643,15 @@ partie A) reçoit une licence, que l'app vérifie sans réseau.
   qu'aucune fonction ne lit la licence. L'avis mène à la carte (« See your plan »), que les réglages font défiler dans
   la vue, le focus sur son titre ; fermé, il est retenu par état et par date, et l'avis d'une échéance ne revient
   qu'une fois, trois jours avant. Le propriétaire d'une équipe, ou une personne sans équipe, prend l'offre payée
-  depuis la carte (« Upgrade to Team » : la période, les sièges avec le total hors taxes, le nom d'une équipe à créer) ;
-  le propriétaire d'une équipe payée ouvre le portail de Stripe (« Manage subscription ») ; un admin ou un membre lit
-  que le propriétaire gère l'offre. Un abonnement qui se renouvelle dit « Renews on » et sa date, sans avis ; l'avis de
-  fin ne vient que d'un abonnement résilié, ou d'un paiement échoué, qui dit alors de mettre à jour la carte.
+  depuis la carte (« Upgrade to Team », ou « Pay for Team » pour une équipe offerte ou héritée : la période et le prix
+  d'un siège que le service a lus chez Stripe, les sièges avec le total, la TVA seulement quand Stripe l'applique, le
+  nom d'une équipe à créer ; sans prix, que Stripe montre le montant avant le paiement) ; le propriétaire d'une équipe
+  payée ouvre le portail de Stripe (« Manage subscription ») ; un admin ou un membre lit que le propriétaire gère
+  l'offre. La licence porte la période d'un abonnement qui court (`interval`, `MONTH` ou `YEAR`) : la carte dit
+  « Renews monthly on » ou « Renews yearly on » et sa date, sans avis ; l'avis de fin ne vient que d'un abonnement
+  résilié, ou d'un paiement échoué, au ton d'alerte, qui dit au propriétaire de mettre à jour la carte et aux autres
+  que le propriétaire le fera. Les prix passent par la coque (`billing.prices`, `GET /api/auth/desktop/billing/prices`),
+  une fois par lancement ; la coque et la fenêtre ne laissent passer que des prix de la bonne forme.
 - **La clé** : tirée sur le serveur du service en ligne (`ops/cloud/license-key.sh`), elle n'en sort pas. Tant
   qu'aucune version de l'app ne porte sa clé publique (`PRODUCTION_LICENSE_KEYS` vide), aucune licence ne s'ouvre et
   chaque poste reste sur l'usage gratuit.

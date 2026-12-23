@@ -230,6 +230,18 @@ Le callback pose le refresh token dans le même cookie `tf_refresh` HttpOnly que
 | `POST` | `/api/auth/desktop/transfer/workspace` | Fichier d'un espace entier (`{token, workspace}`) | Session `tfa_` |
 | `POST` | `/api/auth/desktop/transfer/workspace-import` | Crée dans la webapp l'espace envoyé par l'app (session dans `X-TaskForce-Session`) ; 201 + espace | Session `tfa_` |
 
+**Contrôleurs** : `DesktopLicenseController` (`modules/licensing`) et `DesktopBillingController` (`modules/billing`),
+profil `!desktop`, ouverts sur le service en ligne (`CloudRoutes`), cachés de la référence publique : le chemin de l'app,
+pas une API ([[Systeme_Paiement_Stripe]], partie A).
+
+| Méthode | Chemin | Description | Accès |
+|---|---|---|:---:|
+| `POST` | `/api/auth/desktop/license` | La licence de l'équipe du compte, signée pour le poste (`{token}`) : `{license, ended}` ; sans équipe active, `license` vaut `null`, et `ended` dit quand l'offre de l'équipe a fini si la personne y est encore (un instant UTC) | Session `tfa_` |
+| `POST` | `/api/auth/desktop/billing/checkout` | La page de paiement de Stripe (`{token, interval, seats, team?, returnPort?, returnKey?}`) : `{url}` ; 403 si la personne n'est pas propriétaire, 409 `ALREADY_PAYING`, `TOO_FEW_SEATS` ou `PAYMENT_PENDING` (`data.refusal`), 503 sans réglages | Session `tfa_` |
+| `POST` | `/api/auth/desktop/billing/portal` | Le portail client de Stripe (`{token, returnPort?, returnKey?}`) : `{url}` | Session `tfa_` |
+| `GET` | `/api/auth/desktop/billing/prices` | Ce que coûte un siège, lu chez Stripe : `{currency, monthly, yearly, vat}`, les montants dans la plus petite unité de la devise, `vat` `ADDED`, `INCLUDED` ou absent ; 503 tant que le service ne les a pas | Public |
+| `POST` | `/api/stripe/webhook` | Les webhooks de Stripe, signés (HMAC) ; 400 mal signés | Signature |
+
 ---
 
 ## 6. Issues (`/api/workspaces/{slug}/projects/{projectId}/issues`)

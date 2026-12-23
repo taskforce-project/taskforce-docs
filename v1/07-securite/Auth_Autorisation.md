@@ -242,7 +242,9 @@ Sur le service en ligne, `POST /api/auth/desktop/license` prend le jeton `tfa_` 
 `/session` : la route est publique, limitée comme le renouvellement (20 par minute et par adresse), et figure dans
 la liste exacte des routes du service (`CloudRoutes`). Une session fermée répond 401 ; sinon la réponse porte la
 licence de l'équipe du compte, signée pour ce poste (l'empreinte SHA-256 de la session), ou `null` sans équipe
-active. La licence est une enveloppe DSSE en Ed25519, signée à chaque demande et jamais gardée ; la clé privée vient
+active, avec alors, pour une personne encore dans une équipe dont l'offre a fini, la date de cette fin (`ended`) :
+l'app dit l'offre finie, et non qu'elle a quitté l'équipe. Cette date n'est pas signée : elle change ce que l'app dit,
+jamais ce qu'elle ouvre. La licence est une enveloppe DSSE en Ed25519, signée à chaque demande et jamais gardée ; la clé privée vient
 de `TF_LICENSE_SIGNING_KEY` (PKCS#8 en base64) ou `TF_LICENSE_SIGNING_KEY_FILE`, et sans elle le service ne donne
 aucune licence. L'app l'ouvre hors ligne avec les clés publiques qu'elle porte ([[Specification_App_Desktop]] §5.11).
 Une licence n'ouvre pas de session et ne remplace pas le jeton : elle dit seulement l'offre de l'équipe.
@@ -252,8 +254,12 @@ Une licence n'ouvre pas de session et ne remplace pas le jeton : elle dit seulem
 `POST /api/auth/desktop/billing/checkout` et `/portal` prennent aussi le jeton `tfa_` de la session dans le corps :
 routes publiques de la liste exacte du service (`CloudRoutes`), limitées plus strictement (10 par minute et par
 adresse : chacune ouvre une session chez Stripe). Une session fermée répond 401 ; une personne qui n'est pas la
-propriétaire de son équipe, 403 ; une équipe qui paie déjà, ou qui a plus de membres que de sièges demandés, 409. La
-coque reçoit l'adresse de Stripe et l'ouvre dans le navigateur ; le jeton n'atteint jamais la page.
+propriétaire de son équipe, 403 ; une équipe qui paie déjà, qui a plus de membres que de sièges demandés, ou dont la
+page de paiement précédente est payée sans que son abonnement soit arrivé, 409, avec la raison (`data.refusal`). La
+coque reçoit l'adresse de Stripe et n'ouvre dans le navigateur que `checkout.stripe.com` ou `billing.stripe.com` ; le
+jeton n'atteint jamais la page. `GET /api/auth/desktop/billing/prices`, ce que coûte un siège, est public, sans
+session, dans la même limite. Un refus pour trop d'appels (429) se lit « plus tard » ; avec des équipes (la PR 5), ces
+appels authentifiés devraient se compter par session plutôt que par adresse.
 `POST /api/stripe/webhook` est public aussi, sans jeton possible : la signature HMAC du corps
 (`STRIPE_WEBHOOK_SECRET`) l'authentifie, et un événement mal signé est refusé (400). Le détail :
 [[Systeme_Paiement_Stripe]], partie A.
