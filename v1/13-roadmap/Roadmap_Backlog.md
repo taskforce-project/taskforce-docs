@@ -138,6 +138,13 @@ Logo projet        : assets/images/logo_taskforce.png
 >   mois, à une session du labo, et écrit leur état au Journal. A, un équivalent arrive ; B, le dossier devient un doublon ;
 >   C, le client test ne s'en sert pas.
 >
+> **▶ 23/12/2026, la suite d'accessibilité de #594 :** [#599](https://github.com/taskforce-project/taskforce-fullstack/pull/599)
+> reprend ce que les relectures de #594 ont laissé, un commit et un essai par point : les indicateurs de focus à 3:1
+> au moins (le bouton partagé, le compositeur, l'option active de sa liste), le focus rendu par onze dialogues qu'un
+> état de la page ouvre, le nom du menu d'un projet et des barres de progression, les champs et les cartes de Profile,
+> la variante `link` à l'encre bleue, et l'action de l'écran d'échec de la coque décrite par son étape. Le détail est
+> dans [Accessibilite](../14-design/Accessibilite.md) (§6). Elle reprend `dev` après #598, puis attend sa relecture.
+>
 > **▶ 23/12/2026, la PR 4 après ses deux relectures :** [#597](https://github.com/taskforce-project/taskforce-fullstack/pull/597)
 > porte les constats de R159 (la logique) et de R161 (les écrans), un commit et un essai par constat, et les retours de
 > l'essai du CEO en mode test (7 événements, tous à 200 ; l'offre mensuelle, puis l'annuelle, puis la résiliation). Les
