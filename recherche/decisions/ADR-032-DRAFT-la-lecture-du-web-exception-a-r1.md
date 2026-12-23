@@ -147,8 +147,10 @@ listes, comme dans Chromium (R159, M1 de #598) : un mot dont toutes les lettres 
 (« apple » écrit en cyrillique) est signalé partout ; un mot dont toutes les lettres sont dans la liste plus large de
 Chromium (`kWholeScriptConfusables` : cyrillique, grec, arménien) l'est aussi, sauf sous un domaine où son écriture est
 chez elle (`.ru`, `.bg`, `.ua`, `.rs`, `.gr`, `.am`..., ou un domaine écrit dans cette écriture). Un vrai nom russe,
-bulgare ou grec sous son domaine n'est donc pas plus signalé qu'avant (R161, M1 du second tour de #595) ; une recherche
-n'a pas de domaine, la liste large s'y applique toujours. Cela vaut dans la liste, sur la page de vérification, dans
+bulgare ou grec sous son domaine n'est donc pas plus signalé qu'avant (R161, M1 du second tour de #595). Un mot
+cherché ne prend que la liste stricte, puisque ce n'est pas une adresse où l'on se fait tromper, sauf s'il a la forme
+d'un nom de site (`site:` puis un nom, ou un nom suivi d'un domaine connu) : il se juge alors avec son domaine (décision
+du 23/12/2026 sur #598). Cela vaut dans la liste, sur la page de vérification, dans
 son export et sur la carte d'une demande. Une commande garde toutes ses marques. Un refus dit sa vraie raison et une action qui marche à coup sûr, sans compter sur la barre d'adresse
 du navigateur (M2) : il nomme la lettre que deux lectures des noms de domaine ne lisent pas pareil, ou dit qu'un
 caractère invisible s'y trouve et après quoi, puis dit d'écrire « ss » (ou « σ ») si c'est ce site-là, d'ôter le
