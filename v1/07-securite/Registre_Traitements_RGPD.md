@@ -47,16 +47,16 @@ desktop ([[Systeme_Paiement_Stripe]], partie A).
 
 | Champ | Valeur |
 |---|---|
-| **Finalité** | Faire payer l'offre Équipe (12 € HT par siège et par mois, ou 120 € HT par an) et tenir l'offre de l'équipe à jour d'après son abonnement Stripe |
+| **Finalité** | Faire payer l'offre Équipe (les prix posés chez Stripe, pour l'instant 12 € HT par siège et par mois, ou 120 € HT par an) et tenir l'offre de l'équipe à jour d'après son abonnement Stripe |
 | **Base légale** | Exécution du contrat (Art. 6.1.b) · Obligation légale comptable (Art. 6.1.c), pour les factures que Stripe tient |
 | **Catégories de personnes** | Le propriétaire d'une équipe payée, seul payeur ; les membres en reçoivent l'offre (traitement n°10) |
-| **Données collectées** | Sur l'équipe (V141) : `stripe_customer_id` · `stripe_subscription_id` · `subscription_status` · `renews_at` ; les événements de Stripe traités (`stripe_events` : identifiant, type, date de réception, sans leur contenu). La carte, l'adresse de facturation et le numéro de TVA restent chez Stripe |
+| **Données collectées** | Sur l'équipe (V141) : `stripe_customer_id` · `stripe_subscription_id` · `subscription_status` · `subscription_interval` · `renews_at` ; la dernière page de paiement de chaque personne (`stripe_checkouts` : l'identifiant de la session Stripe et son heure, effacés avec le compte) ; après l'effacement du payeur, ses seuls identifiants Stripe, le temps que Stripe efface le client (`stripe_erasures`) ; les événements de Stripe traités (`stripe_events` : identifiant, type, date de réception, sans leur contenu). La carte reste chez Stripe, et l'adresse de facturation et le numéro de TVA quand Stripe les demande (avec la TVA automatique) |
 | **Source** | Stripe Checkout et le portail client, ouverts depuis l'app desktop par le propriétaire ; les webhooks de Stripe (6 événements), signés |
-| **Durée de conservation** | Les identifiants vivent avec l'équipe (traitement n°10) et la quittent avec le compte du propriétaire ; les événements, 30 jours (`StripeEventRetention`). Les factures sont tenues par Stripe, durée légale des pièces comptables (10 ans en France) |
+| **Durée de conservation** | Les identifiants vivent avec l'équipe (traitement n°10) et la quittent avec le compte du propriétaire ; ceux d'un payeur effacé, jusqu'à ce que Stripe ait effacé son client (une demande par heure) ; les événements, 30 jours (`StripeEventRetention`). Les factures sont tenues par Stripe, durée légale des pièces comptables (10 ans en France) |
 | **Destinataires** | Stripe (prestataire de paiement) : l'adresse e-mail du payeur à son premier paiement, l'identifiant de son compte ou de l'équipe, le nom de l'équipe et les sièges |
-| **Transferts hors UE** | Stripe Inc. (USA) : le DPA de Stripe couvre les transferts UE vers US |
+| **Transferts hors UE** | Les sociétés européennes de Stripe sont en Irlande (Stripe Technology Company Limited a la responsabilité première des données hors des Amériques, Centre de confidentialité de Stripe) ; Stripe peut traiter les données hors de l'UE, notamment aux États-Unis et en Inde, sous les garanties de sa politique de confidentialité (EU-US Data Privacy Framework, clauses contractuelles types de la Commission ; lue le 23/12/2026) |
 | **Mesures de sécurité** | Signature HMAC des webhooks, vérifiée avant tout · chaque événement compté une fois · clé et secret dans l'environnement du serveur · aucune donnée de carte chez TaskForce · seul le propriétaire ouvre Checkout et le portail, avec la session de son poste, que la page ne voit jamais |
-| **Preuve** | `V141__team_subscriptions.sql` · `StripeWebhookService` · `TeamBilling` · `ErasedPayerSubscriptions` · `GdprService` (effacement, export `team` avec `renewsAt`) |
+| **Preuve** | `V141__team_subscriptions.sql` · `StripeWebhookService` · `TeamBilling` · `ErasedPayerSubscriptions` · `GdprService` (effacement, export `team` avec `renewsAt`, et, pour le propriétaire, les identifiants Stripe et le statut de l'abonnement) |
 
 ---
 
@@ -164,9 +164,10 @@ desktop ([[Systeme_Paiement_Stripe]], partie A).
 - `stripe_subscription_id` → `null`
 - `plan_status` → `CANCELED`
 - l'équipe payée dont la personne est propriétaire : ses identifiants Stripe et son statut → `null`, `renews_at` →
-  `null` (l'équipe garde la période déjà payée, sans renouvellement), et l'abonnement qui court est résilié chez
-  Stripe une fois la purge validée (`ErasedPayerSubscriptions`) ; si Stripe ne répond pas, la purge se fait quand même
-  et le journal dit de le résilier depuis le tableau de bord
+  `null` (l'équipe garde la période déjà payée, sans renouvellement), et la purge note dans sa transaction ce qu'il
+  faut effacer chez Stripe (`stripe_erasures`) : une fois la purge validée, le client est effacé chez Stripe, qui
+  retire la carte et arrête l'abonnement (`ErasedPayerSubscriptions`) ; un échec se retente toutes les heures, et
+  la ligne part dès que Stripe l'a fait
 - `is_active` → `false`
 - Refresh tokens → révoqués (`jwtService.revokeAllUserTokens`)
 
@@ -257,7 +258,7 @@ desktop ([[Systeme_Paiement_Stripe]], partie A).
 | Sous-traitant | Pays | Données transmises | Garantie |
 |---|---|---|---|
 | **Keycloak** (auto-hébergé) | EU (VM école / Render Frankfurt) | Credentials, keycloakId | Auto-hébergé — pas de tiers |
-| **Stripe Inc.** | USA | Le payeur d'une équipe : son adresse e-mail, l'identifiant de son compte ou de l'équipe, le nom de l'équipe, les sièges et les montants ; sa carte et son adresse, saisies chez Stripe | DPA Stripe (SCCs) |
+| **Stripe** | Irlande pour l'Europe ; peut traiter aux États-Unis, en Inde et ailleurs | Le payeur d'une équipe : son adresse e-mail, l'identifiant de son compte ou de l'équipe, le nom de l'équipe, les sièges et les montants ; sa carte, et son adresse et son numéro de TVA quand Stripe les demande, saisis chez Stripe | DPA Stripe ; EU-US DPF et CCT pour les transferts |
 | **Groq, Inc.** *(optionnel)* | USA | Contexte de tâche pour l'inférence (pas de PII directes) — **seulement si `GROQ_API_KEY` est configuré** | **Sous-traitant OPTIONNEL** ; par défaut IA locale → aucun transfert. Si activé : **DPA** + **CCT** ou EU-US DPF |
 | **GitHub Inc.** | USA | OAuth token, meta workspace | DPA GitHub (SCCs) |
 | **Slack Technologies** | USA | OAuth token, channel meta | DPA Slack (SCCs) |
