@@ -165,7 +165,11 @@ Logo projet        : assets/images/logo_taskforce.png
 > [#595](https://github.com/taskforce-project/taskforce-fullstack/pull/595), porte ce qu'elles ont laissé pour après : un nom de site montré lisible et refusé en mots qu'on
 > peut suivre, les phrases des règles sans référence interne, le focus après l'ajout qui remplit la liste, un port
 > au-dessus de 65535 refusé ; puis, en commits à part, une tâche qu'un agent a écrite par TaskForce tenue pour un contenu
-> du dehors (V140). Elle attend un tour court des deux relectures.
+> du dehors, comme un commentaire qu'un agent a écrit (V140), pour la mission comme pour Cortex. R159 et R161 la disent
+> fusionnable ; leurs derniers constats y sont : un refus du serveur reste sous le champ avec une action sûre, la demande
+> du socle dit d'où vient le contenu du dehors, un sosie est marqué sur la page de vérification et averti à l'ajout même
+> écrit dans un seul alphabet, une étiquette `xn--` qui ne se décode pas est refusée. Elle attend un tour court des deux
+> relectures sur ce delta.
 >
 > **▶ 23/12/2026, la PR 3 fusionnée :** la licence d'équipe ([#592](https://github.com/taskforce-project/taskforce-fullstack/pull/592), V138), fusionnée dans `dev` le 23/12/2026 : le service en
 > ligne signe pour l'ordinateur la licence de l'équipe d'un compte, l'app l'ouvre sans réseau (un avis avant la fin d'une

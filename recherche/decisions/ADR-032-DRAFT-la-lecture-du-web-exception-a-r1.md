@@ -34,7 +34,8 @@ Relue par R159, ses correctifs faits ; le 23/12/2026, `dev` repris et la migrati
 (B3, F9, F10) et la relecture R161 des écrans, leurs correctifs faits ; fusionnée dans `dev` le 23/12/2026. La PR de
 suite [#595](https://github.com/taskforce-project/taskforce-fullstack/pull/595) porte les derniers constats des deux relectures : un nom de site montré lisible et refusé en mots qu'on
 peut suivre, les phrases des règles sans référence interne, une tâche qu'un agent a écrite par TaskForce tenue pour un
-contenu du dehors (V140). `DRAFT`, pas promu.
+contenu du dehors, un commentaire qu'un agent a écrit aussi (V140), par la mission qui le lit comme par Cortex.
+`DRAFT`, pas promu.
 
 ## Contexte
 
@@ -101,7 +102,7 @@ contenu du dehors (V140). `DRAFT`, pas promu.
   porter un texte piégé : les commentaires d'une issue publique). Cela ne s'efface pas. Une tâche importée d'un outil de
   l'entreprise en est un dès le départ : la mission commence `untrusted`, et les adresses de son titre et de sa
   description ne sont pas des sources ; les commentaires d'une reprise, écrits dans TaskForce, en donnent (R159, B2).
-  Une tâche dont un agent a écrit le texte par TaskForce aussi, et pour de bon (voir plus bas).
+  Une tâche dont un agent a écrit le texte ou un commentaire par TaskForce aussi, et pour de bon (voir plus bas).
   « Cela ne s'efface pas » vaut aussi d'une mission à sa reprise : une reprise qui continue la conversation de la mission
   d'avant, ou dont la chaîne a lu le web, commence `untrusted` ; le serveur le dit au début de son dossier
   (`mission.started.outside`), et le vérificateur y cherche `untrusted` dès ce début (R159, second tour, B3) ; une raison
@@ -138,32 +139,61 @@ connaissent déjà) : une adresse de cette taille sert à emporter des données,
 
 **Un nom de site se montre lisible, et se refuse en mots qu'on peut suivre** (R161, après la fusion de #570). Le serveur
 garde et compare toujours la forme ASCII d'un nom de site. L'écran des sources montre le nom lisible, puis cette forme en
-gris quand elles diffèrent, ses lettres trompeuses marquées comme sur la carte d'une demande ; un nom qui mêle des
-alphabets reçoit un avertissement à l'ajout, sans refus ; la page de vérification montre aussi la forme ASCII d'une
-adresse de la tâche dont le nom n'est pas en ASCII. Un refus dit sa vraie raison et ce qu'il faut faire, copier l'adresse
-depuis la barre du navigateur, sans jamais demander la forme `xn--` : il nomme la lettre que deux lectures des noms de
-domaine ne lisent pas pareil, ou dit qu'un caractère invisible s'y trouve et après quoi. Un nom que le serveur ne sait
-pas lire tel qu'il est écrit, un caractère qu'une adresse du web ne tient pas tel quel (une espace, `|`, `{`, `}`,
-`"`), nommé, et un port au-dessus de 65535 ont chacun leur raison, au serveur comme dans l'app.
+gris quand elles diffèrent, ses lettres trompeuses marquées comme sur la carte d'une demande ; la page de vérification
+les marque de même dans ce que l'agent a lu, avec la même fonction (R161, F2 de #595), et montre aussi la forme ASCII
+d'une adresse de la tâche dont le nom n'est pas en ASCII. Un nom qui mêle des alphabets, ou qui tient une lettre qui passe
+pour une latine ou un caractère qui ne se voit pas, même écrit dans un seul alphabet, reçoit un avertissement à l'ajout,
+sans refus (F4). Un refus dit sa vraie raison et une action qui marche à coup sûr, sans compter sur la barre d'adresse
+du navigateur (M2) : il nomme la lettre que deux lectures des noms de domaine ne lisent pas pareil, ou dit qu'un
+caractère invisible s'y trouve et après quoi, puis dit d'écrire « ss » (ou « σ ») si c'est ce site-là, d'ôter le
+caractère invisible, ou d'écrire le nom en ASCII, la forme `xn--` que lisent les navigateurs ; l'app donne alors cette
+forme sous le champ, prête à copier (le serveur marque ce refus du code `SITE_NAME_READ_OTHERWISE`). Un refus du serveur
+reste sous le champ, comme ceux que l'app voit elle-même, et le refus comme l'avertissement restent en vue quand on
+arrive au champ (F3). Un nom que le serveur ne sait pas lire tel qu'il est écrit, un caractère qu'une adresse du web ne
+tient pas tel quel (une espace, `|`, `{`, `}`, `"`), nommé, un port au-dessus de 65535, et une étiquette `xn--`
+qui ne se décode pas en un nom que le web lit (le décodage doit revenir à l'identique, R159 de #595) ont chacun leur
+raison, au serveur comme dans l'app. Un caractère qu'une lecture des noms ôte au milieu d'un nom et que le navigateur
+garde compte parmi les invisibles : comparés sur tout Unicode, chaque caractère seul, en tête, au milieu et en fin
+d'étiquette, le serveur et l'URL standard ne lisent plus aucun nom en deux sites (R159 de #595).
 
-**Une tâche qu'un agent a écrite par TaskForce est un contenu du dehors** (V140). Un agent écrit le texte d'une tâche,
+**Ce qu'un agent a écrit par TaskForce est un contenu du dehors** (V140). Un agent écrit le texte d'une tâche,
 son titre ou sa description, par le serveur MCP de TaskForce ou par la session déléguée d'une mission. La tâche le garde
 (`issues.written_by_agent`), même quand un membre la change ensuite : comme une tâche importée, sa mission commence
 `untrusted`, et les adresses de son titre et de sa description ne sont pas des sources. Le serveur le dit à la
 réclamation (`writtenByAgent`) et avec la demande, au début du dossier (`mission.started.request.writtenByAgent`), d'où
-le vérificateur cherche `untrusted`. Cortex dans la conversation, la spécification ou l'analyse qu'une personne demande
-puis accepte, et un texte qu'une personne recopie écrivent pour elle. Les outils du serveur MCP :
+le vérificateur cherche `untrusted`. Un commentaire qu'un agent écrit garde la même marque
+(`issue_comments.written_by_agent`), même quand son auteur le change ensuite : la mission lit le fil de sa tâche avec
+elle (son brief lui fait lire la tâche par `get_issue`, qui rend les commentaires), donc une tâche qui en tient un la fait
+commencer `untrusted` aussi (`commentByAgent`, à la réclamation et avec la demande). L'agent à l'essai, qui rend sa
+réponse en commentaire, marque le sien. Cortex compte l'un et l'autre comme une issue importée : une issue dont un agent
+a écrit le texte, sous ses yeux (à l'écran, jointe, lue pour une réponse, sur le tableau d'un projet en vue) ou rendue par
+`list_issues` ; une issue lue pour une réponse, dont il lit le fil, qui tient le commentaire d'un agent. Son dossier nomme
+la vraie origine (`writtenByAgent`, `commentByAgent`, à côté d'`imported`) ; seul le serveur lit ces clés, au début de
+la réponse, et un dossier d'avant qui dit `imported` se lit comme avant. Un dossier de Cortex ne s'exporte pas et n'a pas
+de page de vérification. Cortex dans la conversation, la spécification ou l'analyse qu'une personne demande puis
+accepte, et un texte qu'une personne recopie écrivent pour elle. Les outils du serveur MCP :
 
 | Outils | Ce qu'ils écrivent | Leur traitement |
 | --- | --- | --- |
 | `create_issue` ; `update_issue` qui change le titre ou la description | le texte d'une tâche | la tâche est écrite par un agent, pour de bon |
 | `update_issue` pour un autre champ, `check_checklist_item`, `delegate_issue`, `delete_issue` | aucun texte de tâche | rien ne change |
-| `add_comment` | un commentaire | jamais une source : seuls les commentaires d'une reprise en donnent, ceux que la personne écrit en demandant des changements ; il ne change pas le début d'une mission : la mission le lit comme une donnée de la tâche, qui ne passe jamais avant ses consignes |
+| `add_comment` | un commentaire | écrit par un agent, pour de bon : une mission de la tâche commence `untrusted`, et Cortex qui lit la tâche compte le commentaire comme un contenu du dehors ; jamais une source : seuls les commentaires d'une reprise en donnent, ceux que la personne écrit en demandant des changements, ce qu'aucun outil du serveur MCP ne fait |
 | `create_project` | le nom et la description d'un projet | jamais une source |
 | `ask_cortex` | ce que Cortex fait pendant l'appel | écrit par un agent ; une action que Cortex propose et qu'une personne accorde ensuite est écrite par elle |
 | `list_projects`, `list_issues`, `get_issue`, `list_issue_statuses`, `list_my_issues`, `workspace_kpis`, `brain_search`, `get_mission`, `smart_assign` | rien | rien ne change |
 
 Aucun outil du serveur MCP n'écrit de note du Brain OS.
+
+La demande du socle qu'un contenu du dehors déclenche dès le début d'une mission (jamais les trois à la fois) dit d'où il
+vient : la tâche importée de tel outil, son texte ou l'un de ses commentaires écrit par un agent par TaskForce (R161, F1
+de #595). La page de vérification d'une tâche qu'un agent a écrite le dit en une ligne, qui a écrit quoi (M1), et l'écran
+des sources dit qu'une tâche importée ou écrite par un agent n'en donne pas (F6). La carte d'une action de Cortex ne
+montre pas la raison d'une règle, et la réponse de Cortex ne la répète pas : rien n'y change.
+
+- `[LIMITE]` Un jeton personnel sur l'API REST écrit comme la personne : seuls le serveur MCP de TaskForce et la session
+  déléguée d'une mission marquent ce qu'un agent écrit.
+- `[LIMITE]` Les tâches et les commentaires écrits avant la marque (V140) ne la portent pas.
+- `[LIMITE]` L'import d'un projet reprend les marques que son fichier donne, comme l'origine d'une issue importée.
 
 ## Alternatives considérées
 
@@ -189,11 +219,13 @@ Aucun outil du serveur MCP n'écrit de note du Brain OS.
   l'application de bureau livre les deux ensemble.
 - Les phrases des règles de TaskForce ne portent plus de référence interne (une décision, un constat de relecture) :
   l'empreinte de la table change, et un dossier d'avant se vérifie toujours, puisqu'il garde son paquet de règles et
-  que le vérificateur le rejuge avec lui.
+  que le vérificateur le rejuge avec lui. Le repère qu'un incident de confiance de Cortex garde dans ses données (la
+  décision qu'une phrase de la réponse a manquée) ne se montre ni ne s'exporte : il reste.
 - `[LIMITE]` Le runner tourne sur le poste de l'agent (`runnerFacts`) : le vérificateur contrôle que ce qu'il rapporte
   se tient (la provenance d'une page recalculée depuis les sources de la mission, que le serveur écrit ; l'hôte tiré de
   l'adresse ; `untrusted` sur chaque action d'après la première lecture permise, ou de toute la mission pour une tâche
-  importée, une tâche qu'un agent a écrite ou une reprise qui continue un contenu du dehors : R159, M4 et B3), pas qu'il
+  importée, une tâche qu'un agent a écrite ou commentée, ou une reprise qui continue un contenu du dehors : R159, M4 et
+  B3), pas qu'il
   a tout rapporté. La première
   lecture est la première permise par les règles, ou le résultat d'une lecture qu'une personne a accordée, qu'il dise la
   réussite ou l'échec (F9). Une lecture permise d'avance sur le poste (`agent.extraAllowedTools`), quand rien ne la lie,
@@ -205,8 +237,9 @@ Aucun outil du serveur MCP n'écrit de note du Brain OS.
 - Une mission qui ne lit qu'une fois le web ne demande rien de plus pour lui ; ensuite, chaque page trouvée se demande,
   adresse en clair. Une mission qui a lu le web demande sa poussée et sa pull request (R158).
 - Sur un dépôt privé, ou sans dépôt, une issue importée attend donc une personne pour chaque page trouvée, chaque
-  commentaire dans TaskForce, le push et la pull request, dès le départ ; une tâche qu'un agent a écrite et une reprise
-  qui continue un contenu du dehors aussi. Le reste ne change pas : les commandes, la recherche et les fichiers.
+  commentaire dans TaskForce, le push et la pull request, dès le départ ; une tâche qu'un agent a écrite ou commentée, et
+  une reprise qui continue un contenu du dehors, aussi. Une mission sans dépôt rend son travail en commentaire : la
+  mission suivante de la même tâche commence donc `untrusted`. Le reste ne change pas : les commandes, la recherche et les fichiers.
 - Le dossier d'une mission jugée au socle 2 s'exporte en `taskforce-evidence/2`. Un vérificateur de la 1.18 refuse ce
   fichier à sa première ligne (« Not a TaskForce evidence file (taskforce-evidence/1) with events. ») : il ne passe jamais à
   tort. Le vérificateur de l'étape 1 lit `/1` et `/2`, et refuse un format plus récent en une ligne qui le dit.
