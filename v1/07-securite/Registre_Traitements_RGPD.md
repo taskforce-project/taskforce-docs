@@ -38,20 +38,25 @@ tags: [rgpd, registre, traitements, donnees-personnelles, art30, conformite, mem
 
 ---
 
-## Traitement n°2 — Facturation et abonnements
+## Traitement n°2 : facturation de l'offre Équipe par Stripe (23/12/2026)
+
+La facturation V1 (forfaits par personne, payés à l'inscription) a été retirée le 16/10/2026 (ADR-016) ; ses tables
+(`subscriptions`, `subscription_history`) et les identifiants Stripe de `users` restent en base sans que rien ne les
+lise, et l'effacement d'un compte efface ces derniers. Le traitement d'aujourd'hui est celui de l'offre Équipe de l'app
+desktop ([[Systeme_Paiement_Stripe]], partie A).
 
 | Champ | Valeur |
 |---|---|
-| **Finalité** | Gestion des plans (FREE/PRO/Enterprise), facturation, historique des paiements |
-| **Base légale** | Exécution du contrat (Art. 6.1.b) · Obligation légale comptable (Art. 6.1.c) |
-| **Catégories de personnes** | Utilisateurs payants (PRO, Enterprise) |
-| **Données collectées** | `stripe_customer_id` · `stripe_subscription_id` · `plan_type` · `plan_status` · historique (`amount_paid`, `currency`, `period_start/end`, `stripe_invoice_id`) |
-| **Source** | Stripe webhooks (5 événements : checkout, invoice, subscription, cancel, trial) |
-| **Durée de conservation** | Durée légale de conservation des pièces comptables (10 ans en France) |
-| **Destinataires** | Stripe (processeur de paiement, UE/US, Privacy Shield / SCCs) |
-| **Transferts hors UE** | Stripe Inc. (USA) — DPA Stripe couvre les transferts UE→US |
-| **Mesures de sécurité** | Signature HMAC webhooks · Idempotence `stripe_event_id UNIQUE` · Pas de données de carte stockées localement |
-| **Preuve** | `V2__auth_and_subscriptions.sql` · `V8, V36` · `StripeWebhookService` |
+| **Finalité** | Faire payer l'offre Équipe (12 € HT par siège et par mois, ou 120 € HT par an) et tenir l'offre de l'équipe à jour d'après son abonnement Stripe |
+| **Base légale** | Exécution du contrat (Art. 6.1.b) · Obligation légale comptable (Art. 6.1.c), pour les factures que Stripe tient |
+| **Catégories de personnes** | Le propriétaire d'une équipe payée, seul payeur ; les membres en reçoivent l'offre (traitement n°10) |
+| **Données collectées** | Sur l'équipe (V141) : `stripe_customer_id` · `stripe_subscription_id` · `subscription_status` · `renews_at` ; les événements de Stripe traités (`stripe_events` : identifiant, type, date de réception, sans leur contenu). La carte, l'adresse de facturation et le numéro de TVA restent chez Stripe |
+| **Source** | Stripe Checkout et le portail client, ouverts depuis l'app desktop par le propriétaire ; les webhooks de Stripe (6 événements), signés |
+| **Durée de conservation** | Les identifiants vivent avec l'équipe (traitement n°10) et la quittent avec le compte du propriétaire ; les événements, 30 jours (`StripeEventRetention`). Les factures sont tenues par Stripe, durée légale des pièces comptables (10 ans en France) |
+| **Destinataires** | Stripe (prestataire de paiement) : l'adresse e-mail du payeur à son premier paiement, l'identifiant de son compte ou de l'équipe, le nom de l'équipe et les sièges |
+| **Transferts hors UE** | Stripe Inc. (USA) : le DPA de Stripe couvre les transferts UE vers US |
+| **Mesures de sécurité** | Signature HMAC des webhooks, vérifiée avant tout · chaque événement compté une fois · clé et secret dans l'environnement du serveur · aucune donnée de carte chez TaskForce · seul le propriétaire ouvre Checkout et le portail, avec la session de son poste, que la page ne voit jamais |
+| **Preuve** | `V141__team_subscriptions.sql` · `StripeWebhookService` · `TeamBilling` · `ErasedPayerSubscriptions` · `GdprService` (effacement, export `team` avec `renewsAt`) |
 
 ---
 
@@ -158,6 +163,10 @@ tags: [rgpd, registre, traitements, donnees-personnelles, art30, conformite, mem
 - `stripe_customer_id` → `null`
 - `stripe_subscription_id` → `null`
 - `plan_status` → `CANCELED`
+- l'équipe payée dont la personne est propriétaire : ses identifiants Stripe et son statut → `null`, `renews_at` →
+  `null` (l'équipe garde la période déjà payée, sans renouvellement), et l'abonnement qui court est résilié chez
+  Stripe une fois la purge validée (`ErasedPayerSubscriptions`) ; si Stripe ne répond pas, la purge se fait quand même
+  et le journal dit de le résilier depuis le tableau de bord
 - `is_active` → `false`
 - Refresh tokens → révoqués (`jwtService.revokeAllUserTokens`)
 
@@ -230,16 +239,16 @@ tags: [rgpd, registre, traitements, donnees-personnelles, art30, conformite, mem
 
 | Champ | Valeur |
 |---|---|
-| **Finalité** | Donner à une équipe son offre (un essai, une offre donnée à la main pour le pilote, plus tard une offre payée) et signer pour l'app desktop de chaque membre la licence qui la dit |
+| **Finalité** | Donner à une équipe son offre (un essai, une offre donnée à la main pour le pilote, une offre payée par Stripe : traitement n°2) et signer pour l'app desktop de chaque membre la licence qui la dit |
 | **Base légale** | Exécution du contrat (Art. 6.1.b) |
 | **Catégories de personnes** | Les membres d'une équipe qui a une offre ; une personne seule n'en a pas besoin |
 | **Données collectées** | L'équipe : `name`, `plan`, `seats`, `paid_until` (fin de l'offre) ; chaque membre : son compte (`user_id`) et son `role`, le propriétaire étant le membre `OWNER`. La licence, signée à chaque demande, n'est pas gardée sur le serveur ; elle porte l'identifiant du compte, l'équipe, le rôle, l'offre et ses dates, et l'empreinte de la session du poste, jamais l'adresse e-mail |
-| **Source** | `ops/cloud/grant-license.sh` sur le serveur (offre donnée à la main), en attendant le paiement en ligne |
+| **Source** | `ops/cloud/grant-license.sh` sur le serveur (offre donnée à la main), ou l'abonnement Stripe de l'équipe (traitement n°2) |
 | **Durée de conservation** | Jusqu'à 90 jours après la fin de l'offre, effacée la nuit suivante (`TeamRetention`). À l'effacement d'un compte, la personne quitte son équipe ; une équipe qu'elle possède passe à son membre le plus ancien, un admin d'abord, et une équipe sans personne d'autre est effacée |
 | **Destinataires** | Le service en ligne ; la licence va à l'app desktop du membre, sur son poste (`license.json`, et `license-ended.json` quand le service ne la rend plus, pour dire que l'offre a pris fin ; les deux s'effacent quand le compte se détache du poste) |
 | **Transferts hors UE** | Gardées en France, sur le serveur du service en ligne (Oracle, Paris ou Marseille) ; les requêtes passent par Cloudflare, comme toutes celles du service (`ops/cloud/README.md`, politique de confidentialité) |
 | **Mesures de sécurité** | Licence liée à la session du poste (empreinte SHA-256), sans adresse e-mail ; ses fichiers sur le poste ne sont lisibles que par leur propriétaire hors de Windows ; clé privée tirée sur le serveur et lue dans une variable d'environnement ; la copie des données ne donne pas les autres membres |
-| **Preuve** | `V138__organizations_and_licenses.sql` · `LicenseIssuer` · `TeamRetention` · `GdprService` (export `team`, effacement) · `ops/cloud/check-service.sh` |
+| **Preuve** | `V138__organizations_and_licenses.sql` · `V141__team_subscriptions.sql` · `LicenseIssuer` · `TeamRetention` · `GdprService` (export `team`, effacement) · `ops/cloud/check-service.sh` |
 
 ---
 
@@ -248,7 +257,7 @@ tags: [rgpd, registre, traitements, donnees-personnelles, art30, conformite, mem
 | Sous-traitant | Pays | Données transmises | Garantie |
 |---|---|---|---|
 | **Keycloak** (auto-hébergé) | EU (VM école / Render Frankfurt) | Credentials, keycloakId | Auto-hébergé — pas de tiers |
-| **Stripe Inc.** | USA | stripe_customer_id, montants | DPA Stripe (SCCs) |
+| **Stripe Inc.** | USA | Le payeur d'une équipe : son adresse e-mail, l'identifiant de son compte ou de l'équipe, le nom de l'équipe, les sièges et les montants ; sa carte et son adresse, saisies chez Stripe | DPA Stripe (SCCs) |
 | **Groq, Inc.** *(optionnel)* | USA | Contexte de tâche pour l'inférence (pas de PII directes) — **seulement si `GROQ_API_KEY` est configuré** | **Sous-traitant OPTIONNEL** ; par défaut IA locale → aucun transfert. Si activé : **DPA** + **CCT** ou EU-US DPF |
 | **GitHub Inc.** | USA | OAuth token, meta workspace | DPA GitHub (SCCs) |
 | **Slack Technologies** | USA | OAuth token, channel meta | DPA Slack (SCCs) |
