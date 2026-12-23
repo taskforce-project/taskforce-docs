@@ -50,7 +50,7 @@ desktop ([[Systeme_Paiement_Stripe]], partie A).
 | **Finalité** | Faire payer l'offre Équipe (les prix posés chez Stripe, pour l'instant 12 € HT par siège et par mois, ou 120 € HT par an) et tenir l'offre de l'équipe à jour d'après son abonnement Stripe |
 | **Base légale** | Exécution du contrat (Art. 6.1.b) · Obligation légale comptable (Art. 6.1.c), pour les factures que Stripe tient |
 | **Catégories de personnes** | Le propriétaire d'une équipe payée, seul payeur ; les membres en reçoivent l'offre (traitement n°10) |
-| **Données collectées** | Sur l'équipe (V141) : `stripe_customer_id` · `stripe_subscription_id` · `subscription_status` · `subscription_interval` · `renews_at` ; la dernière page de paiement de chaque personne (`stripe_checkouts` : l'identifiant de la session Stripe et son heure, effacés avec le compte) ; après l'effacement du payeur, ses seuls identifiants Stripe, le temps que Stripe efface le client (`stripe_erasures`) ; les événements de Stripe traités (`stripe_events` : identifiant, type, date de réception, sans leur contenu). La carte reste chez Stripe, et l'adresse de facturation et le numéro de TVA quand Stripe les demande (avec la TVA automatique) |
+| **Données collectées** | Sur l'équipe (V141) : `stripe_customer_id` · `stripe_subscription_id` · `subscription_status` · `subscription_interval` · `renews_at` ; la dernière page de paiement de chaque personne (`stripe_checkouts` : l'identifiant de la session Stripe et son heure, effacés avec le compte) ; après l'effacement du payeur, ses seuls identifiants Stripe, le temps que Stripe efface le client (`stripe_erasures`), et, après l'effacement de toute personne, l'identifiant de sa dernière page de paiement, le temps que Stripe la ferme ; les événements de Stripe traités (`stripe_events` : identifiant, type, date de réception, sans leur contenu). La carte reste chez Stripe, et l'adresse de facturation et le numéro de TVA quand Stripe les demande (avec la TVA automatique) |
 | **Source** | Stripe Checkout et le portail client, ouverts depuis l'app desktop par le propriétaire ; les webhooks de Stripe (6 événements), signés |
 | **Durée de conservation** | Les identifiants vivent avec l'équipe (traitement n°10) et la quittent avec le compte du propriétaire ; ceux d'un payeur effacé, jusqu'à ce que Stripe ait effacé son client (une demande par heure) ; les événements, 30 jours (`StripeEventRetention`). Les factures sont tenues par Stripe, durée légale des pièces comptables (10 ans en France) |
 | **Destinataires** | Stripe (prestataire de paiement) : l'adresse e-mail du payeur à son premier paiement, l'identifiant de son compte ou de l'équipe, le nom de l'équipe et les sièges |
@@ -168,6 +168,9 @@ desktop ([[Systeme_Paiement_Stripe]], partie A).
   faut effacer chez Stripe (`stripe_erasures`) : une fois la purge validée, le client est effacé chez Stripe, qui
   retire la carte et arrête l'abonnement (`ErasedPayerSubscriptions`) ; un échec se retente toutes les heures, et
   la ligne part dès que Stripe l'a fait
+- la dernière page de paiement de la personne, propriétaire ou non : effacée de `stripe_checkouts`, et notée dans
+  `stripe_erasures` pour être fermée chez Stripe, où elle se paierait encore ; payée, le client qu'elle a créé
+  s'efface aussi, sauf si une équipe paie encore par son abonnement
 - `is_active` → `false`
 - Refresh tokens → révoqués (`jwtService.revokeAllUserTokens`)
 

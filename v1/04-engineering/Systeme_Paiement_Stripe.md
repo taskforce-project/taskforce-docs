@@ -3,7 +3,7 @@ id: systeme-paiement-stripe
 title: Système de paiement Stripe de TaskForce
 doc_type: technique
 statut: valide
-version: 2.1
+version: 2.2
 date: "23/12/2026"
 auteur: Pierre MICHEL
 tags: [stripe, paiement, webhook, subscription, billing, memoire, rncp, soutenance]
@@ -65,7 +65,11 @@ tags: [stripe, paiement, webhook, subscription, billing, memoire, rncp, soutenan
    (`stripe_checkouts`). Avant d'en ouvrir une autre, il la relit chez Stripe : encore ouverte, il la ferme ; payée
    sans que son abonnement soit arrivé, il refuse (409, `PAYMENT_PENDING`) et l'app attend au lieu de proposer un
    second paiement. Moins de sièges que de membres : 409 `TOO_FEW_SEATS`, que le dialogue met sur le champ des sièges,
-   avec le focus.
+   avec le focus. **Une page se paie une heure** (`expires_at`), et non les 24 heures de Stripe : le temps que le retour
+   vers l'app l'attend, et moins de temps pour que la personne qui paie soit effacée ou cesse d'être la propriétaire
+   avant le paiement. La fin d'essai d'une offre qui court, à 49 heures au moins à l'ouverture, reste ainsi à 48 heures
+   au moins du paiement, comme Stripe le veut. **Chaque page porte la personne qui paie** (`tf_owner`), pour une équipe
+   qui existe aussi.
 3. Stripe Checkout crée l'abonnement, puis renvoie le navigateur sur `/billing/done` (ou `/billing/cancelled`) du
    service en ligne : ces pages ne disent rien du paiement qu'elles ne savent pas, et proposent « Return to TaskForce »
    quand la coque écoute le retour (`AppReturn` : un port local et une clé tirée pour cette page, que la page retire
@@ -104,10 +108,16 @@ tags: [stripe, paiement, webhook, subscription, billing, memoire, rncp, soutenan
 | `canceled`, `paused` | ne paie plus | la date d'arrêt | l'offre finie |
 | `incomplete`, `incomplete_expired`, inconnu | rien ne change | | |
 
-- **Un abonnement qu'aucune équipe ne peut prendre** (un second pour la même équipe, une personne devenue simple membre
-  d'une autre, un compte effacé depuis, une équipe disparue) est résilié chez Stripe dès son webhook, sans prorata, et
-  le journal dit de rembourser son premier paiement dans le tableau de bord. Un abonnement d'un autre produit, ou déjà
-  fini, n'est pas touché.
+- **Seule la propriétaire paie** : une équipe ne prend un nouvel abonnement que si la personne qui l'a payé en est encore
+  la propriétaire, active, à son arrivée (l'équipe verrouillée, comme la purge la verrouille). La personne qui a payé
+  sans équipe et en a rejoint une depuis, admin ou simple membre, ne la fait pas payer. Une page qui nommait une équipe
+  ne crée jamais d'équipe à la place. Un abonnement fait à la main dans le tableau de bord, sans personne, va à
+  l'équipe qu'il nomme.
+- **Un abonnement qu'aucune équipe ne peut prendre** (un second pour la même équipe, payé par une personne qui n'en est
+  pas ou plus la propriétaire, un compte effacé depuis, une équipe disparue) est résilié chez Stripe dès son webhook,
+  sans prorata, et le journal dit de rembourser son premier paiement dans le tableau de bord. Payé par un compte effacé
+  depuis, c'est son client qui s'efface chez Stripe, avec la carte et l'adresse que la page lui a données. Un
+  abonnement d'un autre produit, ou déjà fini, n'est pas touché.
 - **Un événement tardif** d'un abonnement fini ne retire pas une offre donnée à la main depuis.
 
 ### A.4 Les garde-fous
@@ -120,8 +130,11 @@ tags: [stripe, paiement, webhook, subscription, billing, memoire, rncp, soutenan
   service efface le client chez Stripe (« Deleting customers removes all credit card details » et arrête aussitôt ses
   abonnements, d'après la doc de l'API), ou, sans client, arrête l'abonnement. Un échec se retente toutes les heures ;
   au bout de 24 essais, chaque échec est une erreur au journal. Un client que Stripe dit ne pas avoir (404) compte
-  comme effacé. Un renouvellement qui arrive pendant la purge attend son verrou, et l'abonnement d'un payeur effacé ne
-  se rattache jamais à l'équipe. L'équipe passée au membre suivant garde la période déjà payée, sans renouvellement.
+  comme effacé. **La dernière page de paiement** de la personne, propriétaire ou non, va sur la même ligne : la même
+  reprise la ferme chez Stripe ; payée, avant la purge ou pendant qu'on la fermait, le client qu'elle a payé s'efface,
+  sauf si une équipe paie encore par son abonnement ; une page que Stripe dit encore ouverte est un échec, repris. Un
+  renouvellement qui arrive pendant la purge attend son verrou, et l'abonnement d'un payeur effacé ne se rattache
+  jamais à l'équipe. L'équipe passée au membre suivant garde la période déjà payée, sans renouvellement.
   L'export du propriétaire porte les identifiants Stripe et le statut de l'équipe.
 - **Les routes** de Checkout et du portail partagent la limite stricte de débit (10 par minute et par adresse) : chacune
   ouvre une session chez Stripe. Un refus pour trop d'appels (429) se lit « plus tard ». La lecture des prix
@@ -136,8 +149,9 @@ tags: [stripe, paiement, webhook, subscription, billing, memoire, rncp, soutenan
 que Stripe l'écrit, sans liste fermée), `subscription_interval` (`MONTH` ou `YEAR`, d'après le prix) et `renews_at` (le
 prochain renouvellement, vide sinon) ; `stripe_events` note les événements traités ; `stripe_checkouts`, la dernière page
 de paiement de chaque personne, effacée avec son compte ; `stripe_erasures`, ce qui reste à effacer chez Stripe après
-une purge. `plan`, `seats` et `paid_until` gardent leur sens de V138. V141 a changé pendant la relecture : une base de
-développement ou d'essai qui l'a déjà prise est à recréer. Voir [[Dictionnaire_Donnees]] §4.5.
+une purge (le client, l'abonnement, et la dernière page, `stripe_checkout_session_id`). `plan`, `seats` et
+`paid_until` gardent leur sens de V138. V141 a changé pendant les deux tours de relecture : une base de développement
+ou d'essai qui l'a déjà prise est à recréer. Voir [[Dictionnaire_Donnees]] §4.5.
 
 ### A.6 La mise en route en mode test, pour le CEO
 
@@ -196,6 +210,12 @@ la période) :
    de deux semaines dans le tableau de bord, puis relancer l'app) ; un paiement qui échoue donne un avis d'alerte, qui
    demande au propriétaire de mettre à jour la carte.
 
+**Avant le mode réel**, deux réglages que le mode test ne montre pas, et que les réseaux de cartes demandent quand un
+essai devient un paiement (payer pendant un essai ou une offre donnée) : le rappel avant la fin d'un essai, dans les
+réglages des e-mails de facturation (Stripe l'envoie 7 jours avant, jamais en mode test), et un libellé de relevé
+abrégé de 10 caractères au plus (par exemple `TASKFORCE`), pour que `* TRIAL OVER` tienne dans les 22 caractères du
+relevé. Une offre donnée à la main dure 366 jours au plus, loin des deux ans que Stripe permet pour une fin d'essai.
+
 ### A.7 Pour la suite
 
 - **La PR 5** (l'équipe) : avec des équipes, les appels authentifiés de la coque devraient se compter par session
@@ -204,6 +224,10 @@ la période) :
   facture de Stripe (TVA, prorata, remises), pas les sièges fois le prix du jour, qu'un abonnement sur un ancien prix
   ne paie pas : à lire chez Stripe le jour où la carte le dira.
 - **Le nom du propriétaire** pour un membre : la licence ne le porte pas ; à ajouter avec les invitations.
+- **Rejoindre une équipe** (PR 5) doit fermer la page de paiement que la personne a encore ouverte, comme la purge le
+  fait. D'ici là, une page payée après avoir rejoint une équipe, admin ou membre, ne se relie à rien et s'arrête chez
+  Stripe.
+- **La limite de la route des prix**, avec la limite par session de la PR 5.
 
 ---
 

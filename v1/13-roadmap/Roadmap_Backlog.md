@@ -159,6 +159,16 @@ Logo projet        : assets/images/logo_taskforce.png
 > 9. Le focus quand l'action d'un dialogue change de page après un temps ; et, latent, un dialogue qui en ouvre un
 >    autre.
 >
+> **▶ 23/12/2026, la PR 4 après le second tour :** [#597](https://github.com/taskforce-project/taskforce-fullstack/pull/597)
+> porte aussi le second tour de R161 et de R159, un commit et un essai par constat. Une page de paiement se paie une
+> heure, porte la personne qui paie, et l'abonnement ne va à l'équipe que si elle en est encore la propriétaire ; seule
+> la propriétaire paie ; l'effacement d'un compte ferme sa dernière page chez Stripe, et efface le client qu'elle a payé ;
+> les serveurs locaux de la coque refusent une demande illisible ; un lien de retour périmé dit quoi faire ; « Check for
+> changes » dit quand la session du poste a pris fin ; les gardes du serveur que rien n'essayait (un abonnement en essai,
+> les routes de la facturation en ligne, les deux signatures d'un secret qui change) ont chacune leur essai. Le guide dit les deux réglages à faire avant le mode réel (le
+> rappel de fin d'essai, le libellé du relevé). V141 a encore changé : une base qui l'a prise est à recréer. Pour la
+> PR 5 : rejoindre une équipe ferme la page de paiement ouverte.
+>
 > **▶ 23/12/2026, la PR 4 après ses deux relectures :** [#597](https://github.com/taskforce-project/taskforce-fullstack/pull/597)
 > porte les constats de R159 (la logique) et de R161 (les écrans), un commit et un essai par constat, et les retours de
 > l'essai du CEO en mode test (7 événements, tous à 200 ; l'offre mensuelle, puis l'annuelle, puis la résiliation). Les

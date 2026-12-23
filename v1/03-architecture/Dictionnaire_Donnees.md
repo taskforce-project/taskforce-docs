@@ -1037,13 +1037,14 @@ Les organisations du service en ligne : une équipe, son offre (un essai, une of
 
 ### `stripe_erasures`
 
-6 colonnes · 0 clé(s) étrangère(s).
+7 colonnes · 0 clé(s) étrangère(s).
 
 | Colonne | Type | Nullable | Clés | Défaut | ON DELETE |
 |---|---|:--:|---|---|---|
 | `id` | int8 | non | PK | `nextval('stripe_erasures_id_seq'::regcla` |  |
 | `stripe_customer_id` | varchar(255) | oui |  |  |  |
 | `stripe_subscription_id` | varchar(255) | oui |  |  |  |
+| `stripe_checkout_session_id` | varchar(255) | oui |  |  |  |
 | `attempts` | int4 | non |  | `0` |  |
 | `created_at` | timestamp | non |  |  |  |
 | `tried_at` | timestamp | oui |  |  |  |
