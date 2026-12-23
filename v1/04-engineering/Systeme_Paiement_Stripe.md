@@ -36,7 +36,8 @@ tags: [stripe, paiement, webhook, subscription, billing, memoire, rncp, soutenan
   ne sont pas ceux d'une offre d'équipe (archivés, de la mauvaise période, par paliers, mesurés, sans montant, ou en
   deux devises) ne se montrent pas : le journal dit pourquoi, et le dialogue dit seulement que Stripe montre le montant
   avant le paiement. La quantité de l'abonnement est le nombre de sièges : 2 au moins, jamais moins que les membres de
-  l'équipe, 9999 au plus ; une quantité changée dans le tableau de bord sous 2 donne 2 sièges, et le journal le dit.
+  l'équipe, 9999 au plus ; une quantité baissée sous 2 dans le tableau de bord donne 2 sièges, et le journal dit quand une équipe a plus de
+  membres que de sièges, pour que sa quantité se change dans le tableau de bord.
 - **L'essai** de 30 jours se fait sans carte : c'est une offre que TaskForce donne (`grant-license.sh`, `TRIAL`), pas
   un essai Stripe. Payer pendant un essai ou une offre donnée qui court encore 49 heures ou plus ne fait pas payer ces
   jours : Stripe ne prend rien avant leur fin (`subscription_data[trial_end]`, au moins 48 heures d'après Stripe), et
@@ -67,8 +68,9 @@ tags: [stripe, paiement, webhook, subscription, billing, memoire, rncp, soutenan
    avec le focus.
 3. Stripe Checkout crée l'abonnement, puis renvoie le navigateur sur `/billing/done` (ou `/billing/cancelled`) du
    service en ligne : ces pages ne disent rien du paiement qu'elles ne savent pas, et proposent « Return to TaskForce »
-   quand la coque écoute le retour (`AppReturn` : un port local et une clé d'un seul usage, que la page retire de la
-   barre d'adresse).
+   quand la coque écoute le retour (`AppReturn` : un port local et une clé tirée pour cette page, que la page retire
+   de la barre d'adresse ; la clé ne fait que ramener la fenêtre et relire l'offre, une heure au plus, et le tableau
+   de bord de Stripe montre l'adresse de retour qui la porte, ce qui est accepté).
 4. Stripe prévient le service par son webhook (`POST /api/stripe/webhook`, signé). Le service relit l'abonnement chez
    Stripe et écrit l'offre de l'équipe : `TEAM`, les sièges, la période, la fin de la période couverte, le
    renouvellement, le statut.
@@ -123,8 +125,8 @@ tags: [stripe, paiement, webhook, subscription, billing, memoire, rncp, soutenan
   L'export du propriétaire porte les identifiants Stripe et le statut de l'équipe.
 - **Les routes** de Checkout et du portail partagent la limite stricte de débit (10 par minute et par adresse) : chacune
   ouvre une session chez Stripe. Un refus pour trop d'appels (429) se lit « plus tard ». La lecture des prix
-  (`GET /api/auth/desktop/billing/prices`) est dans la même limite, sans session : les prix ne sont à personne. Sans clé
-  ou sans prix, le paiement n'est pas proposé (503).
+  (`GET /api/auth/desktop/billing/prices`) est dans la même limite, sans session : les prix ne sont à personne. Sans ses
+  réglages (la clé, les deux prix, le secret du webhook), aucune page de paiement ne s'ouvre (503).
 - **Le client Stripe** est un petit client REST figé sur une version de l'API (`2025-03-31.basil`), sans la
   bibliothèque de Stripe. Les essais le simulent : aucune clé réelle, aucun appel réseau, un secret de webhook jetable.
 
