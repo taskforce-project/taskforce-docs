@@ -3,8 +3,8 @@ id: accessibilite
 title: Audit d'accessibilité (RGAA / WCAG 2.1 AA)
 doc_type: reference
 statut: active
-version: 1.0
-date: "05/07/2026"
+version: 1.1
+date: "23/12/2026"
 auteur: Pierre MICHEL
 tags: [accessibilite, rgaa, wcag, a11y, axe, c13, c15]
 ---
@@ -74,14 +74,14 @@ Membres (×26), Issues, Cycles, Membres projet + **X de fermeture** de l'issue-s
   (sous `lg`) passent à leur contenu le `onCloseAutoFocus` de `useFocusReturn(open)`. Le hook note ce qui avait le
   focus quand `open` passe à vrai, avant que le contenu n'entre dans la page (un champ `autoFocus` le prend avant
   `onOpenAutoFocus`), le lui rend à la fermeture, ou au compositeur si cela a quitté la page, et laisse le focus
-  qu'une action a déjà mis ailleurs. Les dialogues qu'un état local ouvre sans déclencheur ont le même défaut : la
-  liste est dans #594, ils ne sont pas repris.
+  qu'une action a déjà mis ailleurs. Les dialogues qu'un état local ouvre sans déclencheur ont le même défaut :
+  repris au §6.
 - **Texte bleu** : les liens d'un texte rendu (`Markdown`), les titres des notes qu'il cite et ses étiquettes prennent
   l'encre bleue (`text-ink-blue`), pas le bleu des boutons (`primary`, de 2,98:1 à 4,61:1 sur les fonds de la page) :
   au moins 4,94:1 sur le fond, les cartes, `muted` et les popovers, dans les deux thèmes, au repos et sous le
   pointeur. Un lien ne pâlit plus au survol (`hover:opacity-80` descendait à 4,23:1 en clair sur `muted`) : son
-  soulignement s'épaissit. Restent en `text-primary`, à reprendre : la variante `link` de `Button` et quelques liens
-  écrits à la main, dont « Add » dans les cartes vides des compétences et des disponibilités (3,89:1 en sombre).
+  soulignement s'épaissit. La variante `link` de `Button` et « Add » des cartes vides des compétences et des disponibilités
+  (3,89:1 en sombre) sont passés à l'encre bleue au §6.
 - **Liste du compositeur** : le champ garde le focus et nomme l'option active (`aria-activedescendant`) ; la liste
   défile jusqu'à elle, et elle seule : `scrollIntoView` ferait aussi défiler les conteneurs de l'app qui masquent
   leur débordement. Une option que la souris rend active ne la fait pas bouger. Revenue à la première option d'un
@@ -89,3 +89,37 @@ Membres (×26), Issues, Cycles, Membres projet + **X de fermeture** de l'issue-s
   `scrollable-region-focusable` : la règle n'exempte que les listes d'un champ `combobox`, rôle qu'une zone de
   texte ne peut pas prendre. Le clavier atteint chaque option ; pas de `tabindex` sur la liste, qui ferait un arrêt
   de tabulation inutile avant le champ.
+
+## 6. La suite de #594 : ce que ses deux relectures ont laissé (#599, 23/12/2026)
+
+Une PR de suite, un commit et un essai par point, chaque essai tombant sans son correctif. Les contrastes sont mesurés
+par les essais eux-mêmes, sur les jetons de `globals.css` (`lib/__tests__/contrast.ts`), dans les deux thèmes.
+
+- **Indicateurs de focus, 3:1 au moins** (WCAG 1.4.11) :
+  - le bouton partagé (`components/ui/button.tsx`) avait l'anneau à demi opaque, 2,03:1 en clair et 2,19:1 en
+    sombre. Il est plein, 2 px, détaché du bouton par 2 px du fond de la page (`ring-offset-background`), pour se
+    voir aussi autour d'un bouton de sa couleur : 4,61:1 en clair, 5,34:1 et 4,98:1 en sombre (page, carte). Les
+    variantes destructives ont leur anneau rouge plein : 5,98:1, puis 7,51:1 et 7,00:1. L'essai lit l'anneau et le
+    décalage de chaque variante dans ses classes ;
+  - le compositeur, où le focus revient le plus souvent : 1 px à 55 % (environ 2,2:1) devient 2 px de `--ring`
+    plein (`.cortex-composer:focus-within`), 4,61:1 en clair, 4,98:1 et 5,34:1 en sombre ;
+  - l'option active de la liste du compositeur n'avait qu'un fond `muted` (1,11:1 sur la liste en clair, 1,05:1 en
+    sombre) : un filet de 3 px à l'encre bleue à gauche, sur un fond `tint-blue`, 6,36:1 et 7,07:1 en clair,
+    8,47:1 et 9,18:1 en sombre.
+- **Dialogues qu'un état local ouvre** : onze dialogues (Edit operation depuis le menu d'un projet, Add a card,
+  l'objectif d'un projet, les confirmations de déconnexion, de webhook, de règle, de dépôt et de suppression, celles
+  d'une mission, annuler ses changements et l'arrêter, et le menu des étapes de l'accueil sur un écran étroit) prennent `useFocusReturn` : fermés, ils rendent le focus au bouton
+  du menu, ou au compositeur. Une confirmation de suppression qui a son déclencheur le laisse à Radix.
+- **Noms** : le « … » de chaque ligne de la liste des projets se nomme « More actions on » et le nom du projet ; les
+  barres de progression (un cycle, la liste des cycles, la liste des projets, My work) se nomment « Progress of » et
+  ce qu'elles mesurent (`aria-progressbar-name`), et `Progress` passe sa valeur à Radix, qui pose `aria-valuenow`.
+- **Réglages, Profile** : le bouton de la photo a un nom et se montre au focus clavier ; les champs sont nommés par
+  leur libellé (`<label htmlFor>` dans `FormField`) ; « Add some » et « Add one » des cartes vides à l'encre bleue ;
+  Skills et Availability en `h3` sous Profile (`headingLevel`).
+- **La variante `link` de `Button`** est à l'encre bleue : le bleu `primary` faisait 4,17:1 sur la page sombre
+  et 3,89:1 sur une carte.
+- **L'écran d'échec de la coque** (`desktop/static/splash.html`, « could not start », « could not sign out ») :
+  l'action principale, qui prend le focus, est décrite par l'étape et la ligne sous elle (`aria-describedby`) ;
+  Chromium lit « Try again », puis « TaskForce could not sign out » et ce qu'il faut faire.
+- **Accepté** : `scrollable-region-focusable` sur la liste du compositeur (§5). Hors de cette PR : le mot
+  « operation » pour un projet dans son menu.
