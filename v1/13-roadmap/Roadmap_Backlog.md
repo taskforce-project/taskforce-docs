@@ -184,7 +184,11 @@ Logo projet        : assets/images/logo_taskforce.png
 > 23/12/2026. Sa suite, [#598](https://github.com/taskforce-project/taskforce-fullstack/pull/598), porte ce que la relecture de sa logique et le second tour de R161 ont laissé pour
 > après : ce qu'un agent a écrit compte pour Cortex dans `get_mission` et dans la phrase d'un geste, la carte d'une action
 > que Cortex propose dit pourquoi elle attend, l'agent à l'essai s'arrête sans poster sur une tâche venue du dehors, et un
-> vrai nom russe, bulgare ou grec n'est plus pris pour un sosie. Elle attend un tour court des deux relectures.
+> vrai nom russe, bulgare ou grec n'est plus pris pour un sosie. Après les relectures d'af13, de R161 et de R159 : une clé de
+> projet a la même forme quel que soit le chemin qui la crée, la raison de la carte dit en mots simples ce qui a été lu
+> et nomme les issues par leur clé, la carte du brouillon la montre, ses boutons arrivent en vue, les sosies se jugent
+> avec les deux listes de Chromium, l'agent à l'essai ne compte pas ses propres commentaires, et les choix d'une
+> question comptent comme ce qu'un geste redit. Elle attend la relecture de ce delta par af13.
 >
 > **▶ 23/12/2026, la PR 3 fusionnée :** la licence d'équipe ([#592](https://github.com/taskforce-project/taskforce-fullstack/pull/592), V138), fusionnée dans `dev` le 23/12/2026 : le service en
 > ligne signe pour l'ordinateur la licence de l'équipe d'un compte, l'app l'ouvre sans réseau (un avis avant la fin d'une

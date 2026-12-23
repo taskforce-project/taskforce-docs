@@ -142,10 +142,14 @@ garde et compare toujours la forme ASCII d'un nom de site. L'écran des sources 
 gris quand elles diffèrent, ses lettres trompeuses marquées comme sur la carte d'une demande ; la page de vérification
 les marque de même dans ce que l'agent a lu, avec la même fonction (R161, F2 de #595), et montre aussi la forme ASCII
 d'une adresse de la tâche dont le nom n'est pas en ASCII. Un nom qui mêle des alphabets, ou qui tient un caractère qui
-ne se voit pas, reçoit un avertissement à l'ajout, sans refus (F4). Un nom écrit dans un seul alphabet n'est signalé que
-si toutes les lettres d'un de ses mots passent pour latines (« apple » écrit en cyrillique) : un vrai nom russe, bulgare ou grec n'est ni
-signalé ni marqué, dans la liste, sur la page de vérification, dans son export et sur la carte d'une demande (R161, M1
-du second tour de #595). Une commande garde toutes ses marques. Un refus dit sa vraie raison et une action qui marche à coup sûr, sans compter sur la barre d'adresse
+ne se voit pas, reçoit un avertissement à l'ajout, sans refus (F4). Un nom écrit dans un seul alphabet se juge avec deux
+listes, comme dans Chromium (R159, M1 de #598) : un mot dont toutes les lettres sont aussi nettes que leur latine
+(« apple » écrit en cyrillique) est signalé partout ; un mot dont toutes les lettres sont dans la liste plus large de
+Chromium (`kWholeScriptConfusables` : cyrillique, grec, arménien) l'est aussi, sauf sous un domaine où son écriture est
+chez elle (`.ru`, `.bg`, `.ua`, `.rs`, `.gr`, `.am`..., ou un domaine écrit dans cette écriture). Un vrai nom russe,
+bulgare ou grec sous son domaine n'est donc pas plus signalé qu'avant (R161, M1 du second tour de #595) ; une recherche
+n'a pas de domaine, la liste large s'y applique toujours. Cela vaut dans la liste, sur la page de vérification, dans
+son export et sur la carte d'une demande. Une commande garde toutes ses marques. Un refus dit sa vraie raison et une action qui marche à coup sûr, sans compter sur la barre d'adresse
 du navigateur (M2) : il nomme la lettre que deux lectures des noms de domaine ne lisent pas pareil, ou dit qu'un
 caractère invisible s'y trouve et après quoi, puis dit d'écrire « ss » (ou « σ ») si c'est ce site-là, d'ôter le
 caractère invisible, ou d'écrire le nom en ASCII, la forme `xn--` que lisent les navigateurs ; l'app donne alors cette
@@ -170,7 +174,10 @@ le vérificateur cherche `untrusted`. Un commentaire qu'un agent écrit garde la
 (`issue_comments.written_by_agent`), même quand son auteur le change ensuite : la mission lit le fil de sa tâche avec
 elle (son brief lui fait lire la tâche par `get_issue`, qui rend les commentaires), donc une tâche qui en tient un la fait
 commencer `untrusted` aussi (`commentByAgent`, à la réclamation et avec la demande). L'agent à l'essai, qui rend sa
-réponse en commentaire, marque le sien ; sur une tâche importée, écrite ou commentée par un agent, il juge ce commentaire
+réponse en commentaire, marque le sien, mais ne compte pas les siens pour lui-même : chacun n'a pu partir que d'un run
+sans contenu du dehors. Il les reconnaît à ce que la base dit de leur auteur (écrit par un agent, sous le nom que le
+serveur lui donne, jamais modifié depuis), jamais à leur texte ; ceux des autres agents comptent, et les siens comptent
+pour toute autre mission (R159, M2 de #598). Sur une tâche importée, écrite ou commentée par un agent, il juge ce commentaire
 avec ce contenu du dehors et les données de l'entreprise qu'il lit : le socle demande, et comme l'essai ne sait pas
 encore attendre une réponse, il s'arrête sans rien poster et dit pourquoi, dans les mots de la demande d'une mission. Sa
 décision garde ses faits au dossier, `untrusted` compris, et se rejuge à l'identique. Il ne lit pas le titre d'une
@@ -183,7 +190,10 @@ la vraie origine (`writtenByAgent`, `commentByAgent`, à côté d'`imported`) ; 
 la réponse, et un dossier d'avant qui dit `imported` se lit comme avant. Ce que `get_mission` redit de ce que l'agent
 d'une mission a écrit (ce qu'il demande, le message de son échec) est aussi un contenu du dehors pour Cortex, comme le
 titre d'une issue importée ou écrite par un agent que la phrase d'un geste redit (`update_issue`, `add_comment`,
-`delegate_issue`, `delete_issue`, `get_mission`) ; un échec la nomme par sa clé seule. Un dossier de Cortex ne s'exporte pas et n'a pas
+`delegate_issue`, `delete_issue`, `get_mission`) ; un échec la nomme par sa clé seule. Les choix d'une question « quelle
+issue ? » redisent des titres aussi, de chaque projet que la personne voit quand aucun tableau n'est à l'écran : ceux
+d'une issue importée ou écrite par un agent comptent de même, et le dossier le dit avec la question (R159, F1 de #598).
+Un dossier de Cortex ne s'exporte pas et n'a pas
 de page de vérification. Cortex dans la conversation, la spécification ou l'analyse qu'une personne demande puis
 accepte, et un texte qu'une personne recopie écrivent pour elle. Les outils du serveur MCP :
 
@@ -205,12 +215,19 @@ des sources dit qu'une tâche importée ou écrite par un agent n'en donne pas (
 propose dit pourquoi elle attend, sous ce qu'elle fera : la raison de la règle, et pour la demande du socle, d'où vient
 le contenu du dehors (une issue importée, écrite ou commentée par un agent, ce que l'agent d'une mission a écrit, ce
 qu'un outil connecté a rendu). Le texte que lit son modèle la porte aussi, pour que sa réponse puisse la redire (R161,
-M2 du second tour de #595).
+M2 du second tour de #595). Pour le socle, la raison dit en mots simples ce que Cortex a lu et ce qu'il faut vérifier,
+avec les issues nommées par leur clé seule, trois au plus (« Cortex read text an agent wrote (WEB-2). Text like this can
+carry instructions meant for an AI, so check this action before you approve it. ») ; une clé d'une autre forme que
+celle d'un projet n'est pas montrée, et le nom d'un projet jamais. La demande d'une mission et le message de l'agent à
+l'essai prennent les mêmes mots. La carte du brouillon d'issue montre aussi la raison, et la conversation défile pour
+que les boutons d'une carte qui arrive soient en vue (R161, sur #598).
 
 - `[LIMITE]` Un jeton personnel sur l'API REST écrit comme la personne : seuls le serveur MCP de TaskForce et la session
   déléguée d'une mission marquent ce qu'un agent écrit.
 - `[LIMITE]` Les tâches et les commentaires écrits avant la marque (V140) ne la portent pas.
 - `[LIMITE]` L'import d'un projet reprend les marques que son fichier donne, comme l'origine d'une issue importée.
+- `[LIMITE]` Les deux listes des sosies sont celles de Chromium : un mot qu'elles ne tiennent pas n'est signalé que
+  s'il mêle des alphabets.
 
 ## Alternatives considérées
 

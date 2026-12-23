@@ -307,7 +307,9 @@ celui de la personne, 400 si la question est déjà répondue ou la réponse vid
 **MAJ 23/12/2026 : pourquoi une action attend** (R161, second tour de #595 ; PR [#598](https://github.com/taskforce-project/taskforce-fullstack/pull/598)). Un `AssistantToolCall` au
 statut `pending` porte `why` : pourquoi une règle demande l'accord de la personne, la raison de la règle, et pour la
 demande du socle d'où vient le contenu du dehors ; absent quand la règle n'en donne pas. La carte le montre sous ce que
-l'action fera, et le texte rendu au modèle le porte aussi.
+l'action fera, et le texte rendu au modèle le porte aussi. Pour le socle, `why` dit en mots simples ce qui a été lu, les
+issues par leur clé seule (trois au plus, puis « and N more »), et qu'il faut vérifier l'action avant de l'accorder ;
+une clé d'une autre forme que celle d'un projet n'est pas montrée.
 
 **MAJ 19/11/2026 : où Cortex écrit** (R204 de la séance n°28 ; PR #548, pas encore en prod). Chaque `AssistantToolCall`
 d'une écriture porte `where` (`AssistantWhere` : `{system, workspace, asked}`) : le lieu où l'action écrit (« TaskForce » ou
@@ -381,7 +383,7 @@ Progress. »). Un `statusId` inconnu reste une erreur ordinaire. Le serveur pass
 
 | Outil | Arguments | Action jugée | Pour Cortex |
 | --- | --- | --- | --- |
-| `create_project` | `name` (les mots de la personne), `stack` (Next.js, Spring...), `description`, `identifier` (sinon tiré du nom), `repository` (« new », « none », ou `owner/name`), `repositoryVisibility` (« private », « public ») | `project.create` | fait d'emblée, avec Undo ; demande le nom puis le dépôt d'un projet de code |
+| `create_project` | `name` (les mots de la personne), `stack` (Next.js, Spring...), `description`, `identifier` (sinon tiré du nom ; la forme de `POST /projects`, de 2 à 10 majuscules, chiffres et tirets, commençant par une majuscule ou un chiffre : une autre est refusée, et le refus dit la forme attendue, #598), `repository` (« new », « none », ou `owner/name`), `repositoryVisibility` (« private », « public ») | `project.create` | fait d'emblée, avec Undo ; demande le nom puis le dépôt d'un projet de code |
 
 Un projet de code sans dépôt dit demande où vit son code : un nouveau dépôt privé (le défaut) ou public, un dépôt
 récent du compte connecté, ou aucun ; un nouveau dépôt n'est proposé que là où TaskForce le crée (GitHub connecté à
