@@ -3,7 +3,7 @@ id: accessibilite
 title: Audit d'accessibilité (RGAA / WCAG 2.1 AA)
 doc_type: reference
 statut: active
-version: 1.1
+version: 1.2
 date: "23/12/2026"
 auteur: Pierre MICHEL
 tags: [accessibilite, rgaa, wcag, a11y, axe, c13, c15]
@@ -99,8 +99,9 @@ par les essais eux-mêmes, sur les jetons de `globals.css` (`lib/__tests__/contr
   - le bouton partagé (`components/ui/button.tsx`) avait l'anneau à demi opaque, 2,03:1 en clair et 2,19:1 en
     sombre. Il est plein, 2 px, détaché du bouton par 2 px du fond de la page (`ring-offset-background`), pour se
     voir aussi autour d'un bouton de sa couleur : 4,61:1 en clair, 5,34:1 et 4,98:1 en sombre (page, carte). Les
-    variantes destructives ont leur anneau rouge plein : 5,98:1, puis 7,51:1 et 7,00:1. L'essai lit l'anneau et le
-    décalage de chaque variante dans ses classes ;
+    variantes destructives ont leur anneau rouge plein : 5,98:1, puis 7,51:1 et 7,00:1. Le bord d'un bouton `outline`
+    garde sa couleur au focus : passé au bleu de l'anneau, il faisait un second cadre en dedans. L'essai lit, pour chaque
+    variante, la couleur de l'anneau et du décalage, leur largeur (2 px chacun) et l'absence de bord au focus ;
   - le compositeur, où le focus revient le plus souvent : 1 px à 55 % (environ 2,2:1) devient 2 px de `--ring`
     plein (`.cortex-composer:focus-within`), 4,61:1 en clair, 4,98:1 et 5,34:1 en sombre ;
   - l'option active de la liste du compositeur n'avait qu'un fond `muted` (1,11:1 sur la liste en clair, 1,05:1 en
@@ -123,3 +124,10 @@ par les essais eux-mêmes, sur les jetons de `globals.css` (`lib/__tests__/contr
   Chromium lit « Try again », puis « TaskForce could not sign out » et ce qu'il faut faire.
 - **Accepté** : `scrollable-region-focusable` sur la liste du compositeur (§5). Hors de cette PR : le mot
   « operation » pour un projet dans son menu.
+- **Plus tard**, ce que ses relectures ont laissé, dans l'ordre de la
+  [feuille de route](../13-roadmap/Roadmap_Backlog.md) : d'abord l'ancien anneau pâle des champs, des listes, des
+  interrupteurs et des onglets (3 px à 50 %, 2,03:1 en clair, 2,19:1 en sombre, 1,31:1 pour les champs de
+  Settings), à passer à l'anneau plein ; puis l'anneau coupé au bord d'une zone qui défile, l'écran sans action de la
+  coque qui ne s'annonce pas, les boutons de ligne trop serrés pour l'anneau, les deux anneaux du compositeur, le focus
+  et les libellés d'Edit operation, la liste vide du compositeur, le contour des liens coupé par les cartes, et le
+  focus quand l'action d'un dialogue change de page.

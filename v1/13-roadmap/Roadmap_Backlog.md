@@ -143,7 +143,21 @@ Logo projet        : assets/images/logo_taskforce.png
 > au moins (le bouton partagé, le compositeur, l'option active de sa liste), le focus rendu par onze dialogues qu'un
 > état de la page ouvre, le nom du menu d'un projet et des barres de progression, les champs et les cartes de Profile,
 > la variante `link` à l'encre bleue, et l'action de l'écran d'échec de la coque décrite par son étape. Le détail est
-> dans [Accessibilite](../14-design/Accessibilite.md) (§6). Elle reprend `dev` après #598, puis attend sa relecture.
+> dans [Accessibilite](../14-design/Accessibilite.md) (§6). R159 et R161 la disent fusionnable ; avant la fusion, le
+> bord d'un bouton `outline` ne fait plus un second cadre au focus, et un essai tient chaque dialogue et chaque barre.
+>
+> **Accessibilité, plus tard** (des relectures de #599, dans cet ordre) :
+> 1. L'ancien anneau pâle des champs, des listes, des interrupteurs et des onglets (3 px à 50 %, 2,03:1 en clair,
+>    2,19:1 en sombre, 1,31:1 pour les champs de Settings) : à passer à l'anneau plein des boutons.
+> 2. L'anneau coupé au bord d'une zone qui défile (« Add issues » d'un cycle, la dernière ligne visible de Projects).
+> 3. L'écran sans action de la coque, après « Try again », qui ne s'annonce pas.
+> 4. Pin, Archive et « … » de Projects, trop serrés : l'anneau touche le voisin.
+> 5. Deux anneaux dans le compositeur au focus de « + » ou de l'envoi.
+> 6. Edit operation : le premier focus et les libellés de ses champs.
+> 7. La liste vide du compositeur, qui ne dit rien.
+> 8. Le contour des liens coupé par les cartes (les lignes du tableau de bord, les onglets d'un projet).
+> 9. Le focus quand l'action d'un dialogue change de page après un temps ; et, latent, un dialogue qui en ouvre un
+>    autre.
 >
 > **▶ 23/12/2026, la PR 4 après ses deux relectures :** [#597](https://github.com/taskforce-project/taskforce-fullstack/pull/597)
 > porte les constats de R159 (la logique) et de R161 (les écrans), un commit et un essai par constat, et les retours de
