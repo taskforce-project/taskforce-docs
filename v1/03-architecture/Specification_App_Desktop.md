@@ -598,8 +598,11 @@ donnée à la main pour le pilote, plus tard une offre payée) reçoit une licen
   c'est un échec : la licence gardée reste. Seule la réponse du service `"license": null` la met de côté
   (`license-ended.json`), pour que l'app dise que l'offre a pris fin, ou que la personne n'est plus dans une offre
   d'équipe sur ce poste ; une nouvelle licence efface cette trace. Licence et trace s'effacent quand le compte se
-  détache du profil : déconnexion, session fermée en ligne, compte d'un autre service de comptes. Le renouvellement
-  s'arrête d'abord, et la relecture en cours finit avant l'effacement : elle ne peut plus les réécrire.
+  détache du profil : déconnexion, ouverture d'un autre travail, « Continue without the account », session fermée en
+  ligne, compte d'un autre service de comptes. Le renouvellement s'arrête d'abord, et la relecture en cours finit
+  avant l'effacement, celle du lancement comprise, qui est le premier renouvellement : elle ne peut plus les réécrire,
+  ni ranger le compte relu dans le travail ouvert ensuite. L'attente dure 40 secondes au plus : la session, puis la
+  licence.
 - **Sa vérification** : le backend local (`DesktopLicenseService`) relit le fichier à chaque demande et l'ouvre avec
   les clés publiques de l'app (`PRODUCTION_LICENSE_KEYS` dans `desktop/src/license.ts`, la courante et la suivante,
   pour changer de clé sans casser les postes ; dans une version de développement seulement, `TF_DESKTOP_LICENSE_KEYS`
@@ -614,10 +617,12 @@ donnée à la main pour le pilote, plus tard une offre payée) reçoit une licen
 - **L'interface** : la carte « Plan » des réglages de l'app et un avis en haut de la fenêtre. La carte dit « Team
   (complimentary) » pour une offre donnée et « up to 8 people » plutôt que des sièges ; une fois l'offre finie, elle
   dit « Free » et l'équipe au passé, avec sa date, et « Free » sans l'équipe pour une offre perdue hors ligne ou
-  quittée ; des lignes fantômes pendant la lecture, une ligne discrète et un bouton « Try again » si elle échoue. Une
-  grâce qui finit avec l'offre dit la date de fin de l'offre, sans promettre de la garder ; une offre quittée dit à
-  qui demander, le propriétaire de l'équipe, sauf à lui. L'avis est une information pour la fin prévue et l'offre
-  finie, un avertissement pour la grâce, l'offre perdue hors ligne et l'horloge. L'un et l'autre disent ce qui reste :
+  quittée ; des lignes fantômes pendant la lecture, une ligne discrète et un bouton « Try again » si elle échoue ;
+  cette ligne, une zone annoncée, dit la nouvelle lecture (« Trying again… », le bouton inactif sans perdre le focus),
+  puis un nouvel échec. Une grâce qui finit avec l'offre dit la date de fin de l'offre, sans promettre de la garder ;
+  une offre quittée dit à qui demander, le propriétaire de l'équipe, sauf à lui. L'avis est une information pour la
+  fin prévue, l'offre finie et la grâce qui finit avec l'offre, qui ne demandent rien ; un avertissement pour la grâce
+  qui finit avant elle, l'offre perdue hors ligne et l'horloge. L'un et l'autre disent ce qui reste :
   tout ce que la personne a fait, lisible et exportable, et l'usage seul, gratuit ; rien de ce qui s'arrête, tant
   qu'aucune fonction ne lit la licence. L'avis mène à la carte (« See your plan »), que les réglages font défiler dans
   la vue, le focus sur son titre ; fermé, il est retenu par état et par date, et l'avis d'une échéance ne revient
