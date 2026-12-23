@@ -14,8 +14,8 @@ tags: [architecture, donnees, dictionnaire, postgresql, e8]
 > **Document GÉNÉRÉ**, il ne se modifie pas à la main. Régénération :
 > `node scripts/generate-schema-docs.mjs`.
 >
-> Périmètre : **97 tables** métier, **1039 colonnes**, **183 clés étrangères**,
-> **135 migrations Flyway** appliquées. Introspection d'`information_schema` sur la base réelle.
+> Périmètre : **98 tables** métier, **1046 colonnes**, **183 clés étrangères**,
+> **136 migrations Flyway** appliquées. Introspection d'`information_schema` sur la base réelle.
 
 La colonne **ON DELETE** n'est renseignée que lorsqu'elle diffère du comportement par défaut.
 C'est une information de conception, pas un détail : elle dit si la suppression d'un parent
@@ -975,11 +975,11 @@ Les comptes et les mots de passe sont délégués à Keycloak. L'application gar
 
 ## 4.5 Facturation et licences
 
-Les organisations du service en ligne : une équipe, son offre (un essai, une offre donnée à la main, une offre payée), ses sièges, la fin de la période couverte, et ses membres avec leur rôle. Le nom d'une équipe n'est pas fait que de blancs : la licence le porte et l'app le montre. Une personne est dans une organisation au plus. Le service signe la licence de l'app desktop d'après elles, à chaque demande, sans la garder. Une organisation s'efface avec ses membres 90 jours après la fin de son offre ; à l'effacement d'un compte, la personne quitte la sienne ; celle qu'elle possède passe à son membre le plus ancien, un admin d'abord, et une organisation sans personne d'autre part avec le compte. Le propriétaire est le membre `OWNER`, un seul par organisation, écrit là seulement. Les abonnements d'avant le retrait de Stripe (16/10/2026) restent en base sans que rien ne les lise. Aucune donnée de carte n'est stockée : le paiement est délégué au prestataire.
+Les organisations du service en ligne : une équipe, son offre (un essai, une offre donnée à la main, une offre payée), ses sièges, la fin de la période couverte, et ses membres avec leur rôle. Le nom d'une équipe n'est pas fait que de blancs : la licence le porte et l'app le montre. Une personne est dans une organisation au plus. Le service signe la licence de l'app desktop d'après elles, à chaque demande, sans la garder. Une organisation s'efface avec ses membres 90 jours après la fin de son offre ; à l'effacement d'un compte, la personne quitte la sienne ; celle qu'elle possède passe à son membre le plus ancien, un admin d'abord, et une organisation sans personne d'autre part avec le compte. Le propriétaire est le membre `OWNER`, un seul par organisation, écrit là seulement. Une équipe payée par Stripe garde son client et son abonnement Stripe, le statut de l'abonnement et son prochain renouvellement, tels que les webhooks les écrivent (V141) ; seul le propriétaire paie, et une offre donnée à la main ne remplace pas un abonnement qui court. L'effacement du propriétaire efface ces identifiants et résilie l'abonnement. Chaque événement de Stripe traité est noté une fois, et gardé 30 jours. Les abonnements de l'ancienne facturation (`subscriptions`, `subscription_history`, avant le 16/10/2026) restent en base sans que rien ne les lise. Aucune donnée de carte n'est stockée : le paiement est délégué au prestataire.
 
 ### `organizations`
 
-10 colonnes · 0 clé(s) étrangère(s).
+14 colonnes · 0 clé(s) étrangère(s).
 
 | Colonne | Type | Nullable | Clés | Défaut | ON DELETE |
 |---|---|:--:|---|---|---|
@@ -993,6 +993,10 @@ Les organisations du service en ligne : une équipe, son offre (un essai, une of
 | `updated_at` | timestamp | non |  |  |  |
 | `created_by` | varchar(255) | oui |  |  |  |
 | `updated_by` | varchar(255) | oui |  |  |  |
+| `stripe_customer_id` | varchar(255) | oui | UK |  |  |
+| `stripe_subscription_id` | varchar(255) | oui | UK |  |  |
+| `subscription_status` | varchar(24) | oui |  |  |  |
+| `renews_at` | timestamp | oui |  |  |  |
 
 ### `organization_members`
 
@@ -1008,6 +1012,16 @@ Les organisations du service en ligne : une équipe, son offre (un essai, une of
 | `updated_at` | timestamp | non |  |  |  |
 | `created_by` | varchar(255) | oui |  |  |  |
 | `updated_by` | varchar(255) | oui |  |  |  |
+
+### `stripe_events`
+
+3 colonnes · 0 clé(s) étrangère(s).
+
+| Colonne | Type | Nullable | Clés | Défaut | ON DELETE |
+|---|---|:--:|---|---|---|
+| `id` | varchar(255) | non | PK |  |  |
+| `type` | varchar(100) | non |  |  |  |
+| `received_at` | timestamp | non |  |  |  |
 
 ### `subscriptions`
 

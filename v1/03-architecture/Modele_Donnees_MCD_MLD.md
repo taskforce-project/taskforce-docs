@@ -22,8 +22,8 @@ tags: [architecture, donnees, mcd, mld, merise, erd, postgresql, flyway, e8]
 
 ## 1. Périmètre et méthode
 
-- **97 tables** métier (hors `flyway_schema_history`), **1039 colonnes**, **183 clés étrangères**.
-- **135 migrations Flyway** appliquées avec succès.
+- **98 tables** métier (hors `flyway_schema_history`), **1046 colonnes**, **183 clés étrangères**.
+- **136 migrations Flyway** appliquées avec succès.
 - **MERISE** : le MCD (§3) décrit les domaines et leur poids ; le MLD (§4) est le schéma relationnel
   réel, table par table. Le MPD (physique) est PostgreSQL 18 avec l'extension pgvector.
 - Diagrammes en **Mermaid**, rendus nativement par GitHub et Obsidian.
@@ -97,7 +97,7 @@ produire le document.
 
 Le passage au logique fait apparaître des tables de liaison, d'historisation et de configuration
 qui n'ont pas d'existence conceptuelle. D'où l'écart entre 12 entités et
-97 tables. Leur poids relatif dit où se concentre la complexité, et il correspond à
+98 tables. Leur poids relatif dit où se concentre la complexité, et il correspond à
 ce qu'on attend : le coeur métier des projets et des tâches est de loin le plus lourd.
 
 | Domaine | Tables |
@@ -106,12 +106,12 @@ ce qu'on attend : le coeur métier des projets et des tâches est de loin le plu
 | 4.2 Projets et Issues (coeur métier) | 22 |
 | 4.3 IA, affectation intelligente et graphe de connaissances | 19 |
 | 4.4 Authentification et sécurité | 7 |
-| 4.5 Facturation et licences | 4 |
+| 4.5 Facturation et licences | 5 |
 | 4.6 Intégrations et communications | 13 |
 | 4.7 Documentation, tableaux de bord, prospects et retours | 4 |
 | 4.8 Délégation aux agents de code | 11 |
 | 4.9 Règles du harnais, dossiers de Cortex et évaluations | 10 |
-| **Total métier** | **97** |
+| **Total métier** | **98** |
 
 ## 4. MLD : schéma relationnel réel, par domaine
 
@@ -558,20 +558,25 @@ erDiagram
 
 ### 4.5 Facturation et licences
 
-Les organisations du service en ligne : une équipe, son offre (un essai, une offre donnée à la main, une offre payée), ses sièges, la fin de la période couverte, et ses membres avec leur rôle. Le nom d'une équipe n'est pas fait que de blancs : la licence le porte et l'app le montre. Une personne est dans une organisation au plus. Le service signe la licence de l'app desktop d'après elles, à chaque demande, sans la garder. Une organisation s'efface avec ses membres 90 jours après la fin de son offre ; à l'effacement d'un compte, la personne quitte la sienne ; celle qu'elle possède passe à son membre le plus ancien, un admin d'abord, et une organisation sans personne d'autre part avec le compte. Le propriétaire est le membre `OWNER`, un seul par organisation, écrit là seulement. Les abonnements d'avant le retrait de Stripe (16/10/2026) restent en base sans que rien ne les lise. Aucune donnée de carte n'est stockée : le paiement est délégué au prestataire.
+Les organisations du service en ligne : une équipe, son offre (un essai, une offre donnée à la main, une offre payée), ses sièges, la fin de la période couverte, et ses membres avec leur rôle. Le nom d'une équipe n'est pas fait que de blancs : la licence le porte et l'app le montre. Une personne est dans une organisation au plus. Le service signe la licence de l'app desktop d'après elles, à chaque demande, sans la garder. Une organisation s'efface avec ses membres 90 jours après la fin de son offre ; à l'effacement d'un compte, la personne quitte la sienne ; celle qu'elle possède passe à son membre le plus ancien, un admin d'abord, et une organisation sans personne d'autre part avec le compte. Le propriétaire est le membre `OWNER`, un seul par organisation, écrit là seulement. Une équipe payée par Stripe garde son client et son abonnement Stripe, le statut de l'abonnement et son prochain renouvellement, tels que les webhooks les écrivent (V141) ; seul le propriétaire paie, et une offre donnée à la main ne remplace pas un abonnement qui court. L'effacement du propriétaire efface ces identifiants et résilie l'abonnement. Chaque événement de Stripe traité est noté une fois, et gardé 30 jours. Les abonnements de l'ancienne facturation (`subscriptions`, `subscription_history`, avant le 16/10/2026) restent en base sans que rien ne les lise. Aucune donnée de carte n'est stockée : le paiement est délégué au prestataire.
 
-**4 tables** : `organizations`, `organization_members`, `subscriptions`, `subscription_history`.
+**5 tables** : `organizations`, `organization_members`, `stripe_events`, `subscriptions`, `subscription_history`.
 
 ```mermaid
 erDiagram
   organizations {
     int8 id PK
     uuid uuid UK
+    varchar stripe_customer_id UK
+    varchar stripe_subscription_id UK
   }
   organization_members {
     int8 id PK
     int8 organization_id FK
     int8 user_id FK
+  }
+  stripe_events {
+    varchar id PK
   }
   subscriptions {
     int8 id PK
