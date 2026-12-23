@@ -602,7 +602,8 @@ donnée à la main pour le pilote, plus tard une offre payée) reçoit une licen
   ligne, compte d'un autre service de comptes. Le renouvellement s'arrête d'abord, et la relecture en cours finit
   avant l'effacement, celle du lancement comprise, qui est le premier renouvellement : elle ne peut plus les réécrire,
   ni ranger le compte relu dans le travail ouvert ensuite. L'attente dure 40 secondes au plus : la session, puis la
-  licence.
+  licence. À la déconnexion, l'écran « Signing out » prend la place de la fenêtre dès l'appui, avant ces attentes, et un
+  second appui rejoint la déconnexion en cours au lieu d'en lancer une autre (`desktop/src/sign-out.ts`).
 - **Sa vérification** : le backend local (`DesktopLicenseService`) relit le fichier à chaque demande et l'ouvre avec
   les clés publiques de l'app (`PRODUCTION_LICENSE_KEYS` dans `desktop/src/license.ts`, la courante et la suivante,
   pour changer de clé sans casser les postes ; dans une version de développement seulement, `TF_DESKTOP_LICENSE_KEYS`
@@ -619,7 +620,9 @@ donnée à la main pour le pilote, plus tard une offre payée) reçoit une licen
   dit « Free » et l'équipe au passé, avec sa date, et « Free » sans l'équipe pour une offre perdue hors ligne ou
   quittée ; des lignes fantômes pendant la lecture, une ligne discrète et un bouton « Try again » si elle échoue ;
   cette ligne, une zone annoncée, dit la nouvelle lecture (« Trying again… », le bouton inactif sans perdre le focus),
-  puis un nouvel échec. Une grâce qui finit avec l'offre dit la date de fin de l'offre, sans promettre de la garder ;
+  au moins 600 ms, puis un nouvel échec. L'offre relue prend le focus du bouton qui disparaît s'il l'avait encore, et
+  seulement alors : un focus mis ailleurs pendant la lecture y reste. Une grâce qui finit avec l'offre dit la date de
+  fin de l'offre, sans promettre de la garder ;
   une offre quittée dit à qui demander, le propriétaire de l'équipe, sauf à lui. L'avis est une information pour la
   fin prévue, l'offre finie et la grâce qui finit avec l'offre, qui ne demandent rien ; un avertissement pour la grâce
   qui finit avant elle, l'offre perdue hors ligne et l'horloge. L'un et l'autre disent ce qui reste :

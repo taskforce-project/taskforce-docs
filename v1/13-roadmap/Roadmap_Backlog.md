@@ -159,8 +159,12 @@ Logo projet        : assets/images/logo_taskforce.png
 > avec l'offre, « Try again », la carte dans la vue). Le troisième tour, court, demande une suite ([#593](https://github.com/taskforce-project/taskforce-fullstack/pull/593)),
 > qui attend à son tour une relecture courte : la déconnexion attend aussi la relecture du lancement, qui ne réécrit plus
 > la licence ni le compte ; « Try again » dit sa lecture puis un nouvel échec ; la grâce qui finit avec l'offre est une
-> information ; l'anneau du focus n'entoure que le titre « Plan ». Suivent [#570](https://github.com/taskforce-project/taskforce-fullstack/pull/570) en V139, puis le lot Stripe, où un abonnement qui se
-> renouvelle dira « Renews on ».
+> information ; l'anneau du focus n'entoure que le titre « Plan ». #593 est fusionnée dans `dev` le 23/12/2026. Sa suite,
+> [#594](https://github.com/taskforce-project/taskforce-fullstack/pull/594), porte les retouches de focus et de retour trouvées par les revues des écrans (« Trying again… » reste
+> au moins 600 ms, l'offre ne prend le focus que si « Try again » l'avait encore, l'écran « Signing out » vient dès
+> l'appui et un second appui ne relance rien, le focus revient à ce qui a ouvert les réglages) et l'accessibilité des
+> pages de connexion et de la fenêtre (axe-core) ; elle attend les deux relectures. Suivent [#570](https://github.com/taskforce-project/taskforce-fullstack/pull/570) en V139, puis le lot
+> Stripe, où un abonnement qui se renouvelle dira « Renews on ».
 >
 > **▶ 22/12/2026 :** la 1.19.0 est sur `main` avec la desktop 1.16.0 (release [#586](https://github.com/taskforce-project/taskforce-fullstack/pull/586)), après la 1.18.0 du 06/12
 > ([#558](https://github.com/taskforce-project/taskforce-fullstack/pull/558)). Dedans : TaskForce s'ouvre sans compte ([#568](https://github.com/taskforce-project/taskforce-fullstack/pull/568), [#572](https://github.com/taskforce-project/taskforce-fullstack/pull/572)) ; une mission ne part qu'avec ce que TaskForce
