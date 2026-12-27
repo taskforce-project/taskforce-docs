@@ -146,7 +146,9 @@ ne se voit pas, reçoit un avertissement à l'ajout, sans refus (F4). Un nom éc
 listes, comme dans Chromium (R159, M1 de #598) : un mot dont toutes les lettres sont aussi nettes que leur latine
 (« apple » écrit en cyrillique) est signalé partout ; un mot dont toutes les lettres sont dans la liste plus large de
 Chromium (`kWholeScriptConfusables` : cyrillique, grec, arménien) l'est aussi, sauf sous un domaine où son écriture est
-chez elle (`.ru`, `.bg`, `.ua`, `.rs`, `.gr`, `.am`..., ou un domaine écrit dans cette écriture). Un vrai nom russe,
+chez elle (`.ru`, `.bg`, `.ua`, `.rs`, `.gr`, `.am`..., ou un domaine écrit dans cette écriture). Le mot se juge
+sans ses signes de la liste fermée (plus bas) ni ceux posés à ses bords : ils ne changent jamais le verdict, et se
+marquent avec lui (R159 de #603). Un vrai nom russe,
 bulgare ou grec sous son domaine n'est donc pas plus signalé qu'avant (R161, M1 du second tour de #595). Un mot
 cherché ne prend que la liste stricte, puisque ce n'est pas une adresse où l'on se fait tromper, sauf s'il a la forme
 d'un nom de site : `site:` puis un nom, ou un mot qui a un point entre deux lettres ou chiffres, une fois ôté ce qui
@@ -161,10 +163,15 @@ derniers se marquent par leur code, puisque rien ne les distingue d'un point à 
 chinois ou japonais hors d'une adresse écrite avec son schéma : c'est le point ordinaire de ces langues, celui d'une vraie
 recherche. Le contrôle `xn--` de l'app coupe le nom de même, pour refuser avant l'envoi avec le bon message ; le serveur,
 lui, convertit le nom par `IDN.toASCII`, qui lit déjà ces points comme des points. Une étiquette dont les écritures ne
-vont pas ensemble se marque, chacune de ses lettres qui n'est pas latine, avec la règle de la liste des sources, écrite une
-fois (`mixesScripts`, UTS #39 « highly restrictive ») : une seule écriture, ou le latin avec le japonais (kanji, hiragana,
-katakana), le chinois avec le bopomofo, le coréen avec les hanja ; un signe commun à quelques écritures, comme le trait
-d'allongement japonais ou le tatweel arabe, compte pour chacune d'elles (R159 de #602). Dans une adresse écrite avec son
+vont pas ensemble se marque, chacune de ses lettres qui ne compte pas pour le latin, avec la règle de la liste des
+sources, écrite une fois (`mixesScripts`, UTS #39 « highly restrictive ») : une seule écriture, ou le latin avec le
+japonais (kanji, hiragana, katakana), le chinois avec le bopomofo, le coréen avec les hanja (R159 de #602). Un signe
+commun à quelques écritures ne compte pour l'une d'elles que s'il est sur une liste fermée, et seulement dans une
+étiquette qui a une lettre de cette écriture : le trait d'allongement des kana et sa forme demi-chasse, les signes sonores
+demi-chasse des kana, le tatweel de l'arabe et du syriaque, les tons du bopomofo. Tout autre signe compte pour une
+écriture de plus ; l'apostrophe de modification (U+02BC), que Chromium refuse dans un nom, n'est pas sur la liste.
+L'étiquette se juge telle qu'elle est écrite et telle que l'URL standard la lit : une écriture du nom n'échappe jamais au
+jugement du nom que lit le navigateur (R159 de #603). Dans une adresse écrite avec son
 schéma, l'étiquette se juge entière ; un nom écrit seul et un mot d'une recherche se jugent mot par mot, entre leurs traits
 d'union et leurs soulignés : l'app ne distingue pas une recherche d'un seul mot d'un nom, et un nom de fichier ou de marque
 y joint souvent deux écritures. Cela vaut dans la liste, sur la page de vérification, dans
@@ -250,6 +257,8 @@ que les boutons d'une carte qui arrive soient en vue (R161, sur #598).
   s'il mêle des alphabets.
 - `[LIMITE]` Hors d'une adresse écrite avec son schéma, une étiquette se juge mot par mot : deux mots d'une écriture
   chacun, joints par un trait d'union, ne la mêlent pas ; chacun se juge seul, avec les deux listes.
+- `[LIMITE]` Un nom qui tient l'apostrophe de modification est signalé, même un vrai nom ukrainien : comme Chromium,
+  qui le montre en `xn--`, TaskForce ne la compte pour aucune écriture.
 - `[LIMITE]` Sous un domaine où son écriture est chez elle, la liste large ne vaut pas, et rien ne la relaie : Chromium
   compare en plus chaque nom aux domaines les plus visités, quel que soit son domaine ; TaskForce n'a pas ce second filet.
   Un nom qui ressemble à celui d'un site connu passe donc sous un tel domaine, ou sous un de ses sous-domaines (R159, F3
