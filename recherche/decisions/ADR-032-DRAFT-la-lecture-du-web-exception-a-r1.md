@@ -160,7 +160,14 @@ pleine chasse et le point idéographique demi-chasse), pour ses étiquettes comm
 derniers se marquent par leur code, puisque rien ne les distingue d'un point à la lecture (N1), sauf entre deux caractères
 chinois ou japonais hors d'une adresse écrite avec son schéma : c'est le point ordinaire de ces langues, celui d'une vraie
 recherche. Le contrôle `xn--` de l'app coupe le nom de même, pour refuser avant l'envoi avec le bon message ; le serveur,
-lui, convertit le nom par `IDN.toASCII`, qui lit déjà ces points comme des points. Cela vaut dans la liste, sur la page de vérification, dans
+lui, convertit le nom par `IDN.toASCII`, qui lit déjà ces points comme des points. Une étiquette dont les écritures ne
+vont pas ensemble se marque, chacune de ses lettres qui n'est pas latine, avec la règle de la liste des sources, écrite une
+fois (`mixesScripts`, UTS #39 « highly restrictive ») : une seule écriture, ou le latin avec le japonais (kanji, hiragana,
+katakana), le chinois avec le bopomofo, le coréen avec les hanja ; un signe commun à quelques écritures, comme le trait
+d'allongement japonais ou le tatweel arabe, compte pour chacune d'elles (R159 de #602). Dans une adresse écrite avec son
+schéma, l'étiquette se juge entière ; un nom écrit seul et un mot d'une recherche se jugent mot par mot, entre leurs traits
+d'union et leurs soulignés : l'app ne distingue pas une recherche d'un seul mot d'un nom, et un nom de fichier ou de marque
+y joint souvent deux écritures. Cela vaut dans la liste, sur la page de vérification, dans
 son export et sur la carte d'une demande. Une commande garde toutes ses marques. Un refus dit sa vraie raison et une action qui marche à coup sûr, sans compter sur la barre d'adresse
 du navigateur (M2) : il nomme la lettre que deux lectures des noms de domaine ne lisent pas pareil, ou dit qu'un
 caractère invisible s'y trouve et après quoi, puis dit d'écrire « ss » (ou « σ ») si c'est ce site-là, d'ôter le
@@ -241,6 +248,8 @@ que les boutons d'une carte qui arrive soient en vue (R161, sur #598).
 - `[LIMITE]` L'import d'un projet reprend les marques que son fichier donne, comme l'origine d'une issue importée.
 - `[LIMITE]` Les deux listes des sosies sont celles de Chromium : un mot qu'elles ne tiennent pas n'est signalé que
   s'il mêle des alphabets.
+- `[LIMITE]` Hors d'une adresse écrite avec son schéma, une étiquette se juge mot par mot : deux mots d'une écriture
+  chacun, joints par un trait d'union, ne la mêlent pas ; chacun se juge seul, avec les deux listes.
 - `[LIMITE]` Sous un domaine où son écriture est chez elle, la liste large ne vaut pas, et rien ne la relaie : Chromium
   compare en plus chaque nom aux domaines les plus visités, quel que soit son domaine ; TaskForce n'a pas ce second filet.
   Un nom qui ressemble à celui d'un site connu passe donc sous un tel domaine, ou sous un de ses sous-domaines (R159, F3
