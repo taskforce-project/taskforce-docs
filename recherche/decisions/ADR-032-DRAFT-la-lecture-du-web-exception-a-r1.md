@@ -154,9 +154,13 @@ l'entoure (parenthèses, guillemets droits, courbes ou chevrons, ponctuation, po
 se juge alors avec son domaine, quel qu'il soit (décisions du 23/12 et du 27/12/2026 sur #598). Dans une recherche, un
 mot d'une seule lettre ne se juge pas comme un sosie : c'est un mot de sa langue (les prépositions russes et bulgares,
 la conjonction ukrainienne, l'article grec) ; un caractère qui ne se voit pas s'y marque toujours (R159, F1 du second
-tour de #598). Un nom se coupe sur les points que lit un navigateur (UTS #46 : le point, le point idéographique, le point
+tour de #598). Il se juge pourtant dans un nom de site dont le domaine s'écrit en ASCII : `x.com` écrit avec un x
+cyrillique se lit comme le site latin, quand une abréviation cyrillique à points garde l'exemption (N2 du même tour). Un nom se coupe sur les points que lit un navigateur (UTS #46 : le point, le point idéographique, le point
 pleine chasse et le point idéographique demi-chasse), pour ses étiquettes comme pour son domaine ; sur le web, les trois
-derniers se marquent par leur code, puisque rien ne les distingue d'un point à la lecture (N1). Cela vaut dans la liste, sur la page de vérification, dans
+derniers se marquent par leur code, puisque rien ne les distingue d'un point à la lecture (N1), sauf entre deux caractères
+chinois ou japonais hors d'une adresse écrite avec son schéma : c'est le point ordinaire de ces langues, celui d'une vraie
+recherche. Le contrôle `xn--` de l'app coupe le nom de même, pour refuser avant l'envoi avec le bon message ; le serveur,
+lui, convertit le nom par `IDN.toASCII`, qui lit déjà ces points comme des points. Cela vaut dans la liste, sur la page de vérification, dans
 son export et sur la carte d'une demande. Une commande garde toutes ses marques. Un refus dit sa vraie raison et une action qui marche à coup sûr, sans compter sur la barre d'adresse
 du navigateur (M2) : il nomme la lettre que deux lectures des noms de domaine ne lisent pas pareil, ou dit qu'un
 caractère invisible s'y trouve et après quoi, puis dit d'écrire « ss » (ou « σ ») si c'est ce site-là, d'ôter le
