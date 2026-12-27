@@ -31,7 +31,7 @@ tags: [stripe, paiement, webhook, subscription, billing, memoire, rncp, soutenan
 
 ### A.1 L'offre
 
-- **Hors vente par défaut** (27/12/2026, PR #605) : l'app publiée ne vend pas l'offre (Pierre : pas de vente avant les
+- **Hors vente par défaut** (27/12/2026, PR #605) : l'app publiée ne vend pas l'offre (pas de vente avant les
   validations à plusieurs). À qui pourrait la prendre, avec ou sans compte, la carte du plan dit en une phrase ce que
   l'équipe apportera, puis l'adresse où dire son intérêt (`contact@taskforce-project.fr`, lisible, en lien vers un
   e-mail à l'objet « TaskForce Team ») ; à qui a déjà une équipe offerte ou payée qui court, rien. Un abonnement qui
