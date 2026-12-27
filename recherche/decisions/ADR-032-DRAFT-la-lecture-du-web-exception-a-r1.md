@@ -248,7 +248,11 @@ lire une page qu'aucune personne n'a donnée et avant un geste qui peut envoyer 
 compose. Dans le doute, `untrusted` entier, et une note dont on ne sait pas qu'elle ne cite que des titres compte comme
 un texte entier. Chaque réponse du serveur MCP le dit (`outside`, au premier niveau de son texte JSON : la clé de chaque
 texte, d'où il vient, rendu en entier ou par son titre), et chaque outil est classé selon ce qu'il rend : un outil non
-classé rend du dehors. `list_issues` et `list_my_issues` ne rendent que les titres. `brain_search` montre une note du
+classé rend du dehors, comme une réponse d'une autre forme que celle de son outil. `list_issues` et `list_my_issues` ne
+rendent que les titres. Une issue rend aussi le nom de son projet et le titre de son parent : chacun compte en titre
+quand il vient du dehors. Un titre ou un nom du dehors lu seul (une liste, une note vue par son titre, le nom d'un
+projet, le titre d'un parent, le projet dans le brief, que la réclamation marque) est coupé à 120 caractères ; un titre
+de personnes et celui de l'issue de la mission restent entiers. `brain_search` montre une note du
 dehors à sa place dans le classement, par son titre, son type et sa date, avec une phrase qui dit pourquoi son texte
 n'est pas montré et comment l'ouvrir (`open`) ; vue ainsi, elle compte en titre, ouverte, en texte entier. La spec de
 l'issue de la mission reste entière, à son niveau : c'est son sujet. La même règle vaut pour tout client MCP, jeton
@@ -256,7 +260,18 @@ personnel compris. Le dossier de la mission garde chaque lecture, une ligne par 
 dans l'app, compte les lignes de liste à cocher, les notes et les projets qu'il lit, et garde ses extraits de notes :
 une personne est devant, et ce qu'il écrit prend le niveau de ce que sa conversation a lu, l'historique compris, par un
 seul point de passage, là où ses outils s'exécutent. L'agent à l'essai compte sa liste à cocher et sa propre spec, et ne
-voit les autres notes du dehors que par leur titre.
+voit les autres notes du dehors que par leur titre. Défaire une note que Cortex a créée la retrouve par l'id et
+l'identifiant que l'outil a gardés avec son résultat, et refuse quand ils manquent ou nomment une autre note.
+
+**Un fichier de projet ou d'espace vient du dehors, sauf si la personne dit qu'il vient de son propre TaskForce.**
+L'import prend sa réponse, sans rien coché d'avance (`from=mine`, ou `from=someone-else`, le défaut). D'une autre
+personne, quoi que dise le fichier : chaque issue est marquée importée, et le projet, ses lignes de liste à cocher, les
+specs et les notes de l'espace comptent en texte entier. Le sien : les niveaux du fichier sont gardés, un niveau absent
+ou illisible compte en texte entier, et une note ne descend jamais sous ce que dit son contenu. Les ids de run ne
+voyagent jamais. La réponse se garde avec l'import (qui, quand, laquelle), et seule une personne peut répondre « le
+mien » : ni un agent, ni la session d'une mission, ni un outil MCP. Le transfert direct entre la webapp et l'app garde
+les niveaux : la personne tire ses propres données avec sa session. L'écran d'import pose la question, et dit ce
+qu'elle change : les agents demanderont plus souvent l'accord de la personne sur ce projet.
 
 La demande du socle qu'un contenu du dehors déclenche dès le début d'une mission (jamais les trois à la fois) dit d'où il
 vient : la tâche importée de tel outil, son texte ou l'un de ses commentaires écrit par un agent par TaskForce (R161, F1
@@ -275,7 +290,10 @@ que les boutons d'une carte qui arrive soient en vue (R161, sur #598).
 - `[LIMITE]` Un jeton personnel sur l'API REST écrit comme la personne : seuls le serveur MCP de TaskForce et la session
   déléguée d'une mission marquent ce qu'un agent écrit.
 - `[LIMITE]` Les tâches et les commentaires écrits avant la marque (V140) ne la portent pas.
-- `[LIMITE]` L'import d'un projet reprend les marques que son fichier donne, comme l'origine d'une issue importée.
+- `[LIMITE]` Une personne qui répond « le mien » pour le fichier de quelqu'un d'autre en garde les niveaux ; sa réponse
+  est gardée.
+- `[LIMITE]` La note d'un cycle compte en titre et se montre entière : c'est une synthèse qu'un modèle a faite depuis
+  des titres.
 - `[LIMITE]` Les deux listes des sosies sont celles de Chromium : un mot qu'elles ne tiennent pas n'est signalé que
   s'il mêle des alphabets.
 - `[LIMITE]` Hors d'une adresse écrite avec son schéma, une étiquette se juge mot par mot : deux mots d'une écriture
