@@ -54,8 +54,10 @@ appliquée live et **rejouable** par **`ops/kc-setup.sh`** (idempotent, secrets 
   rejoint un compte de même adresse que par le lien d'un e-mail envoyé à cette adresse (sans serveur d'e-mails, par
   le mot de passe du compte). *Review Profile* éteinte : pas de page de profil. Aucun flow du realm ne garde l'étape
   qui joint un compte d'elle-même (`idp-auto-link`, éteinte partout où elle est ; rien n'est effacé). Pages Keycloak
-  qu'on voit encore : le compte existe déjà, l'e-mail envoyé, et, sans compte, « No TaskForce account uses this
-  address yet » avec le retour vers `/auth/login` (thème). Une personne déjà liée n'en voit aucune. Les fichiers de
+  qu'on voit encore : le compte existe déjà, l'e-mail envoyé, et, sans compte, « No TaskForce account uses
+  {adresse} yet » avec « Back to TaskForce » vers `/auth/login` (thème, qui échappe l'adresse). Une personne déjà liée
+  n'en voit aucune. Ces pages et leurs e-mails disent « TaskForce », « GitHub » et « Google » : `kc-setup.sh` pose ces
+  noms sur un realm installé, sauf un nom qu'un administrateur a choisi. Les fichiers de
   realm portent le flow ; `kc-setup.sh` l'applique à un realm déjà installé, et ferme la page d'inscription de
   Keycloak (`registrationAllowed=false`) : on s'inscrit par TaskForce. Essayé par `ops/check-first-login.sh`
   (CI : *Keycloak - First sign-in*).

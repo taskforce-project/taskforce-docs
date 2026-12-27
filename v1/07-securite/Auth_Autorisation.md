@@ -185,10 +185,12 @@ externe. Deux endpoints publics (`OAuthLoginController`, préfixe `/api/auth/oau
   quelle dans `kc_idp_hint`.
 - **Un fournisseur ne crée jamais de compte** (27/12/2026) : on s'inscrit par son adresse et un code (§6.1). GitHub
   et Google ouvrent ensuite un compte qui existe, une fois reliés à lui. Une identité sans compte est refusée deux
-  fois. Keycloak ne crée aucun compte au premier passage et dit « No TaskForce account uses this address yet. Create
-  one with your email address, then sign in with GitHub or Google. » (thème `taskforce`), avec « Back to
-  Application » vers `/auth/login`. L'API ne crée rien non plus et dit la même phrase (`AuthService.NO_ACCOUNT`) ;
-  l'écran d'échec de l'app mène aussi à l'inscription. La même règle vaut en ligne et en auto-hébergement.
+  fois. Keycloak ne crée aucun compte au premier passage et dit « No TaskForce account uses {adresse} yet. Create an
+  account with this address, then sign in with GitHub or Google. » (thème `taskforce`, en français pour un navigateur
+  réglé en français), avec « Back to TaskForce » vers `/auth/login`. L'adresse est celle que donne le fournisseur :
+  la page d'erreur du thème l'échappe, et rien d'elle ne devient un élément de la page. L'API ne crée rien non plus et
+  dit la même phrase (`AuthService.noAccount`), avec la suite qui aide (`next` : `register` ou `reset`) ; l'écran
+  d'échec de l'app n'en fait un bouton que pour ce refus. La même règle vaut en ligne et en auto-hébergement.
 - **Le premier lien vers un compte se confirme** : une identité GitHub ou Google ne rejoint jamais seule un compte de
   même adresse. Keycloak le demande (« Account already exists »), envoie un e-mail à l'adresse du compte, et seul le
   lien de cet e-mail les joint ; sans serveur d'e-mails, c'est le mot de passe du compte. Une personne déjà liée se
