@@ -219,7 +219,13 @@ Logo projet        : assets/images/logo_taskforce.png
 > projet a la même forme quel que soit le chemin qui la crée, la raison de la carte dit en mots simples ce qui a été lu
 > et nomme les issues par leur clé, la carte du brouillon la montre, ses boutons arrivent en vue, les sosies se jugent
 > avec les deux listes de Chromium, l'agent à l'essai ne compte pas ses propres commentaires, et les choix d'une
-> question comptent comme ce qu'un geste redit. Elle attend la relecture de ce delta par af13.
+> question comptent comme ce qu'un geste redit. Après le second tour de R159 : un nom se coupe sur les points qu'un
+> navigateur lit comme un point, un mot d'une seule lettre d'une recherche est un mot de sa langue, et un mot cherché qui a
+> un point entre deux lettres ou chiffres est un nom de site, quel que soit son domaine. Elle est fusionnée dans `dev` le
+> 27/12/2026. Ce qu'af13 a laissé (un sosie d'une lettre dans un nom de site cherché, le contrôle `xn--` de l'app, le point
+> ordinaire entre deux caractères chinois ou japonais) passe dans la PR de la colonne « Blocked », avec elle.
+> - [ ] **Le point d'une recherche en chinois ou en japonais à la fin d'un mot** : il reste marqué, puisque la règle ne
+>   l'exempte qu'entre deux caractères de ces langues. Une marque n'empêche rien ; à revoir si elle gêne.
 >
 > **▶ 23/12/2026, la PR 3 fusionnée :** la licence d'équipe ([#592](https://github.com/taskforce-project/taskforce-fullstack/pull/592), V138), fusionnée dans `dev` le 23/12/2026 : le service en
 > ligne signe pour l'ordinateur la licence de l'équipe d'un compte, l'app l'ouvre sans réseau (un avis avant la fin d'une
