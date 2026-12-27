@@ -191,21 +191,28 @@ externe. Deux endpoints publics (`OAuthLoginController`, préfixe `/api/auth/oau
   la page d'erreur du thème l'échappe, et rien d'elle ne devient un élément de la page. L'API ne crée rien non plus et
   dit la même phrase (`AuthService.noAccount`), avec la suite qui aide (`next` : `register` ou `reset`) ; l'écran
   d'échec de l'app n'en fait un bouton que pour ce refus. La même règle vaut en ligne et en auto-hébergement.
-- **Le premier lien vers un compte se confirme** : une identité GitHub ou Google ne rejoint jamais seule un compte de
-  même adresse. Keycloak le demande (« Account already exists »), envoie un e-mail à l'adresse du compte, et seul le
-  lien de cet e-mail les joint ; sans serveur d'e-mails, c'est le mot de passe du compte. Une personne déjà liée se
-  connecte sans aucune page. Si l'e-mail ne part pas, Keycloak dit « Failed to send email, please try again later. » :
-  rien n'est joint et aucune session ne s'ouvre. GitHub garde `trustEmail` éteint ; Google dit lui-même si son
-  adresse est confirmée.
+- **Le premier lien vers un compte se confirme par son mot de passe** : une identité GitHub ou Google ne rejoint
+  jamais seule un compte de même adresse. Keycloak le demande (« Account already exists »), puis demande le mot de
+  passe de ce compte, dans le navigateur qui veut le lien (« Enter the password of your TaskForce account to link it
+  with GitHub. », `federatedIdentityConfirmReauthenticateMessage` du thème) : seul ce mot de passe les joint, et
+  aucun e-mail. Le même chemin vaut avec ou sans serveur d'e-mails. La protection de Keycloak contre les essais
+  répétés couvre cette page (cinq mauvais mots de passe ferment le compte un moment). Son « Forgot password? » mène à
+  celui de TaskForce (`login.ftl` du thème, quand le realm n'a pas le sien) ; au retour, une nouvelle connexion par
+  le fournisseur relie avec le nouveau mot de passe. Une personne déjà liée se connecte sans aucune page. GitHub
+  garde `trustEmail` éteint ; Google dit lui-même si son adresse est confirmée.
 - **Le flow `taskforce first broker login`** (`ops/kc-setup.sh`) : *Review Profile* et *Create User If Unique*
   éteintes ; *Detect existing broker user* exigée, avant *Handle Existing Account* (exigé), qui garde *Confirm link
-  existing account* puis *Account verification options* (l'e-mail, ou la reconnexion par mot de passe). Aucune étape
-  ne joint un compte d'elle-même (`idp-auto-link` éteinte partout). Le realm passe par ce flow
+  existing account* puis *Account verification options*, qui ne garde que *Verify Existing Account by
+  Re-authentication* (*Verify existing account by Email* éteinte). Aucune étape ne joint ni ne crée un compte
+  d'elle-même : `idp-auto-link` et `idp-create-user-if-unique` sont éteintes dans tout flow qui n'est pas un flow
+  intégré de Keycloak, et `kc-setup.sh` finit en erreur s'il en reste une, ou si l'étape par e-mail reste active.
+  Une étape du flow effacée à la main revient. Le realm passe par ce flow
   (`firstBrokerLoginFlow`), et chaque fournisseur aussi : un fournisseur ajouté plus tard le suit. Les trois
   fichiers de realm (`keycloak/realms/`) le portent pour une instance neuve. Sur un realm déjà installé,
   `kc-setup.sh` le pose, range chaque fournisseur dessus, et finit en erreur s'il en reste un ailleurs, si l'ordre
   des étapes n'est pas celui-là, ou si le flow a été renommé. Les actions de Keycloak que TaskForce n'utilise pas
-  (`CONFIGURE_TOTP`, `webauthn-register`, `UPDATE_PASSWORD`) sont éteintes. La page d'inscription de Keycloak reste
+  (`CONFIGURE_TOTP`, `webauthn-register`, `webauthn-register-passwordless`, `CONFIGURE_RECOVERY_AUTHN_CODES`,
+  `UPDATE_PASSWORD`, `idp_link`) sont éteintes. La page d'inscription de Keycloak reste
   fermée (`registrationAllowed=false`, dans les trois fichiers) : on s'inscrit par TaskForce, et `kc-setup.sh` la
   ferme si elle est ouverte.
 - **Une adresse confirmée** : un compte connu ne s'ouvre que si le profil dit `email_verified` vrai (le booléen
@@ -213,16 +220,22 @@ externe. Deux endpoints publics (`OAuthLoginController`, préfixe `/api/auth/oau
   Résolution **par e-mail**, puis par l'identifiant Keycloak : qui s'est inscrit par mot de passe puis revient par
   GitHub retrouve son compte.
 - **Les comptes qui ne viennent pas de l'inscription** : un compte de Keycloak que TaskForce ne connaît pas (préparé
-  par un administrateur, qui répond de l'adresse en allumant *Email verified*) s'ouvre par son mot de passe, qui
-  reste ; ses liens vers GitHub ou Google partent et ses
-  autres sessions se ferment (celle de la connexion reste, nommée par son `sid`). Une inscription sans serveur de
+  par un administrateur) ne naît dans TaskForce qu'en un endroit (`AuthService.adopt`), par deux chemins. **Sans
+  serveur de courrier**, l'administrateur répond de l'adresse en allumant *Email verified*, et le compte s'ouvre par
+  son mot de passe, qui reste ; ses liens vers GitHub ou Google partent et ses autres sessions se ferment (celle de
+  la connexion reste, nommée par son `sid`). **Avec un serveur de courrier**, ce mot de passe n'ouvre rien : la
+  connexion dit « Your account needs one more step. Reset your password to finish setting it up. » (`next` :
+  `reset`, aussi sur `POST /api/auth/login`), sans rien créer ni changer ; « Mot de passe oublié » prouve
+  l'adresse par son code, ne garde que le nouveau mot de passe (liens et autres identifiants de Keycloak partent, les
+  sessions se ferment) et finit le compte. Une inscription sans serveur de
   courrier qui reprend un compte non confirmé lui retire ses liens. « Mot de passe oublié » sur un compte dont
   l'adresse n'était pas confirmée ne lui laisse que le nouveau mot de passe : ses liens, ses passkeys et ses autres
   identifiants de Keycloak partent, et ses sessions se ferment ; sur un compte confirmé, rien d'autre ne change.
 - **L'état est lié au navigateur** : l'URL d'autorisation porte un état signé (`HmacSigner.issueBoundTo`) dont la
   signature couvre une valeur au hasard, gardée par le navigateur dans un cookie `HttpOnly` (`tf_oauth_state`,
   chemin `/api/auth/oauth`, `OAuthStateCookie`) ; l'état ne la porte pas. Le rappel vérifie l'état avec le cookie
-  de ce navigateur, puis l'efface : un état venu d'un autre navigateur ne vaut rien. `HmacSigner` dérive une clé
+  de ce navigateur : un état venu d'un autre navigateur ne vaut rien. Le cookie ne part que quand la connexion
+  réussit : un refus le laisse, et la connexion commencée dans un autre onglet du même navigateur peut encore finir. `HmacSigner` dérive une clé
   par usage du même secret (`oauth-state`, `human-challenge`) : un jeton anti-robot ne vaut pas comme état.
 - **Une instance déjà installée** : la mise à jour de l'app ne touche pas son realm. `SELF_HOSTING.md` dit de
   lancer `kc-setup.sh` une fois. Éteindre seulement *Create User If Unique* ne suffit pas : Keycloak refuse alors

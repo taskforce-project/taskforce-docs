@@ -50,13 +50,15 @@ appliquée live et **rejouable** par **`ops/kc-setup.sh`** (idempotent, secrets 
   (`firstBrokerLoginFlow`, 27/12/2026) : un fournisseur ajouté plus tard le suit.
 - **Le flow** : on NE PEUT PAS éditer le flow **built-in** `first broker login` → on le **copie**. Un fournisseur ne
   crée jamais de compte : *Create User If Unique* éteinte, *Detect existing broker user* exigée avant *Handle
-  Existing Account*, qui garde *Confirm link existing account* et *Account verification options* : une identité ne
-  rejoint un compte de même adresse que par le lien d'un e-mail envoyé à cette adresse (sans serveur d'e-mails, par
-  le mot de passe du compte). *Review Profile* éteinte : pas de page de profil. Aucun flow du realm ne garde l'étape
-  qui joint un compte d'elle-même (`idp-auto-link`, éteinte partout où elle est ; rien n'est effacé). Pages Keycloak
-  qu'on voit encore : le compte existe déjà, l'e-mail envoyé, et, sans compte, « No TaskForce account uses
+  Existing Account*, qui garde *Confirm link existing account* et *Account verification options*, réduite à *Verify
+  Existing Account by Re-authentication* : une identité ne rejoint un compte de même adresse que par le mot de passe
+  de ce compte, tapé dans le navigateur qui veut le lien, jamais par un e-mail. *Review Profile* éteinte : pas de
+  page de profil. Aucun flow du realm, hors flows intégrés, ne garde une étape qui joint ou crée un compte
+  d'elle-même (`idp-auto-link`, `idp-create-user-if-unique`, éteintes partout où elles sont ; rien n'est effacé) ;
+  `kc-setup.sh` remet une étape du flow effacée à la main. Pages Keycloak qu'on voit encore : le compte existe déjà,
+  la page du mot de passe (son « Forgot password? » mène à celui de TaskForce), et, sans compte, « No TaskForce account uses
   {adresse} yet » avec « Back to TaskForce » vers `/auth/login` (thème, qui échappe l'adresse). Une personne déjà liée
-  n'en voit aucune. Ces pages et leurs e-mails disent « TaskForce », « GitHub » et « Google » : `kc-setup.sh` pose ces
+  n'en voit aucune. Ces pages disent « TaskForce », « GitHub » et « Google » : `kc-setup.sh` pose ces
   noms sur un realm installé, sauf un nom qu'un administrateur a choisi. Les fichiers de
   realm portent le flow ; `kc-setup.sh` l'applique à un realm déjà installé, et ferme la page d'inscription de
   Keycloak (`registrationAllowed=false`) : on s'inscrit par TaskForce. Essayé par `ops/check-first-login.sh`
