@@ -642,12 +642,14 @@ partie A) reçoit une licence, que l'app vérifie sans réseau.
   tout ce que la personne a fait, lisible et exportable, et l'usage seul, gratuit ; rien de ce qui s'arrête, tant
   qu'aucune fonction ne lit la licence. L'avis mène à la carte (« See your plan »), que les réglages font défiler dans
   la vue, le focus sur son titre ; fermé, il est retenu par état et par date, et l'avis d'une échéance ne revient
-  qu'une fois, trois jours avant. Le propriétaire d'une équipe, ou une personne sans équipe, prend l'offre payée
+  qu'une fois, trois jours avant. Tant que l'offre n'est pas en vente (`NEXT_PUBLIC_TEAM_ON_SALE`, éteint par défaut,
+  [[Systeme_Paiement_Stripe]] A.1), la carte dit à la place ce que l'équipe apportera et où écrire, avec ou sans compte.
+  En vente, le propriétaire d'une équipe, ou une personne sans équipe, prend l'offre payée
   depuis la carte (« Upgrade to Team », ou « Pay for Team » pour une équipe offerte ou héritée : la période et le prix
   d'un siège que le service a lus chez Stripe, les sièges avec le total, la TVA seulement quand Stripe l'applique, le
   nom d'une équipe à créer ; sans prix, que Stripe montre le montant avant le paiement) ; le propriétaire d'une équipe
   payée ouvre le portail de Stripe (« Manage subscription ») ; un admin ou un membre lit que le propriétaire gère
-  l'offre. La licence porte la période d'un abonnement qui court (`interval`, `MONTH` ou `YEAR`) : la carte dit
+  l'offre (« Your team's owner manages its plan. »). La licence porte la période d'un abonnement qui court (`interval`, `MONTH` ou `YEAR`) : la carte dit
   « Renews monthly on » ou « Renews yearly on » et sa date, sans avis ; l'avis de fin ne vient que d'un abonnement
   résilié, ou d'un paiement échoué, au ton d'alerte, qui dit au propriétaire de mettre à jour la carte et aux autres
   que le propriétaire le fera. Les prix passent par la coque (`billing.prices`, `GET /api/auth/desktop/billing/prices`),

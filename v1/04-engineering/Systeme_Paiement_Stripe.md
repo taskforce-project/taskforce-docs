@@ -27,10 +27,19 @@ tags: [stripe, paiement, webhook, subscription, billing, memoire, rncp, soutenan
 > `app/billing/[outcome]`). Migration : `V141__team_subscriptions.sql`. La licence que l'offre ouvre :
 > [[Specification_App_Desktop]] §5.11. v2.1 : les deux relectures de la PR (R159, la logique ; R161, les écrans) et
 > l'essai du CEO en mode test. v2.3 : le troisième tour (les relectures de l'app, la fin de session), et R1, obligatoire
-> avant les vrais paiements (A.7).
+> avant les vrais paiements (A.7). v2.4 (27/12/2026) : l'offre hors vente par défaut (A.1).
 
 ### A.1 L'offre
 
+- **Hors vente par défaut** (27/12/2026, PR #605) : l'app publiée ne vend pas l'offre (Pierre : pas de vente avant les
+  validations à plusieurs). À qui pourrait la prendre, avec ou sans compte, la carte du plan dit en une phrase ce que
+  l'équipe apportera, puis l'adresse où dire son intérêt (`contact@taskforce-project.fr`, lisible, en lien vers un
+  e-mail à l'objet « TaskForce Team ») ; à qui a déjà une équipe offerte ou payée qui court, rien. Un abonnement qui
+  court se gère toujours (« Manage subscription »). Une construction allume la vente par
+  `NEXT_PUBLIC_TEAM_ON_SALE=true` (`TEAM_ON_SALE`, `lib/desktop-billing.ts`), figée au build : le kit d'essai du
+  paiement le fait, l'app publiée non. Sans réglages Stripe, le service refuse de toute façon la page de paiement (503,
+  `UNAVAILABLE`) : l'interrupteur évite d'y mener. Les avis de fin (fin prévue, offre finie, paiement échoué) ne mènent
+  à aucun paiement : le paiement échoué suppose un abonnement, qui se gère.
 - **Le prix** est celui des deux prix Stripe que le CEO pose (`STRIPE_PRICE_TEAM_MONTHLY`, `STRIPE_PRICE_TEAM_YEARLY`),
   pour l'instant 12 € HT par personne et par mois, ou 120 € HT par an. Le service les lit chez Stripe au démarrage
   (`TeamPrices`, `GET /v1/prices/{id}`) et l'app montre ceux-là, jamais un montant écrit dans l'interface. Deux prix qui
