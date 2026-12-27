@@ -291,7 +291,6 @@ projet portant sur les alertes métier (échéances, surcharge). `RetentionSched
 | States OAuth | Dès l'expiration (jeton anti-CSRF à usage unique) | `OAuthStateRepository.deleteByExpiresAtBefore` |
 | Invitations sans suite | Expirées depuis plus de 30 jours (`taskforce.retention.invitation-grace-days`) | `WorkspaceInvitationRepository.deleteStaleInvitations` |
 | Équipes et leurs membres (22/12/2026) | 90 jours après la fin de leur offre, à la même heure (`taskforce.retention.cron`) | `TeamRetention` · `OrganizationRepository.deleteEndedBefore` |
-| Inscriptions par GitHub ou Google jamais confirmées (27/12/2026, en ligne) | La nuit qui suit leurs 24 premières heures, dans Keycloak, si le compte n'a ni mot de passe ni place dans TaskForce | `UnfinishedSignUpRetention` · `UnfinishedSignUpRetentionTest` |
 
 Le job tourne quotidiennement à 03:30 (`taskforce.retention.cron`), décalé des jobs d'alerte de
 08:00 et 08:30. Chaque purge est isolée des autres : un incident sur une table ne gèle pas la

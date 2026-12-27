@@ -27,9 +27,10 @@ tags: [auth, oidc, keycloak, rs256, jwt, rbac, securite, spring-security, memoir
 > mot de passe (§2.5) ; une instance sans serveur de courrier renvoie vers un administrateur (§6.3) ; en ligne, la
 > réinitialisation du service est la seule (§6.4).
 >
-> **▶ v1.4 (27/12/2026)** : un compte ne s'ouvre par GitHub ou Google qu'avec une adresse confirmée, et garde
-> seulement le moyen d'entrer par lequel il s'est ouvert (§2.5) ; une inscription externe jamais confirmée s'efface
-> la nuit qui suit ses 24 heures, en ligne (§2.5) ; sans serveur de courrier, on s'inscrit par mot de passe (§6.3).
+> **▶ v1.4 (27/12/2026)** : un fournisseur ne crée jamais de compte. On s'inscrit par son adresse et un code ; GitHub
+> et Google ouvrent ensuite un compte qui existe, une fois le lien confirmé (§2.5). L'état de la connexion externe est
+> lié au navigateur qui l'a commencée (§2.5). Sans serveur de courrier, le premier lien se confirme par le mot de passe
+> du compte (§6.3).
 >
 > **Fichiers de référence** :
 > - `shared/security/SecurityConfig.java` (décodeur RS256 + chaînes de filtres)
@@ -182,49 +183,63 @@ externe. Deux endpoints publics (`OAuthLoginController`, préfixe `/api/auth/oau
 
 - **Liste blanche** des fournisseurs (`github`, `google`) : la valeur du chemin n'est jamais recopiée telle
   quelle dans `kc_idp_hint`.
-- **Une adresse confirmée, rien d'autre** : la session ne s'ouvre que si le profil dit `email_verified` vrai (le
-  booléen `true` ou le texte `"true"`) ; absent, faux ou autre chose, la connexion est refusée et rien n'est créé.
-  Le message dit d'ouvrir le lien de l'e-mail reçu ; sur une instance sans serveur de courrier, de s'inscrire par
-  l'adresse et un mot de passe (§6.3). Résolution du compte **par e-mail** : qui s'est inscrit par mot de passe puis
-  revient par GitHub retrouve son compte (jamais un second).
-- **Le fournisseur est dans l'état signé** : l'URL d'autorisation porte un état `nonce~fournisseur.date.signature`
-  (`HmacSigner.issue(tag)`, `OAuthLoginService.providerOf`) ; le rappel en relit le fournisseur sous la signature.
-  Un état sans fournisseur, ou d'un fournisseur hors de la liste blanche, n'en donne aucun : dans le doute, aucun lien
-  n'est gardé.
-- **Le premier lien vers un compte existant se confirme par e-mail** (27/12/2026, `ops/kc-setup.sh`) : une
-  identité GitHub ou Google ne rejoint jamais seule un compte de même adresse. Keycloak le demande (« Account
-  already exists »), envoie un e-mail à l'adresse du compte, et seul le lien de cet e-mail les joint ; sans serveur
-  d'e-mails, c'est le mot de passe du compte. L'adresse que donne GitHub n'est pas tenue pour confirmée
-  (`trustEmail` éteint) : un compte créé par GitHub la confirme par e-mail. Google dit lui-même si son adresse est
-  confirmée, et Keycloak le lit. Une personne déjà liée se connecte sans aucune page. Si l'e-mail ne part pas,
-  Keycloak dit « Failed to send email, please try again later. » : rien n'est joint, aucune session ne s'ouvre, et le
-  compte reste tel quel. Essayé sur un Keycloak jetable, avec un faux GitHub, un faux fournisseur comme Google et un
-  faux serveur d'e-mails : `ops/check-first-login.sh` (CI : *Keycloak - First sign-in*).
-- **Première entrée** : une personne que TaskForce ne connaît pas encore a son compte créé au retour du
-  fournisseur, sous le verrou de l'adresse que prend aussi l'inscription (`OtpService.lockAddress`), et son espace
-  de travail à l'ouverture de la session. Ce compte garde **seulement le moyen d'entrer de cette session** : le mot de
-  passe que Keycloak gardait est retiré (`KeycloakService.removePassword`), et les liens vers les autres fournisseurs
-  aussi (`KeycloakService.removeIdentityLinks`). La personne choisit un mot de passe par
-  « mot de passe oublié ».
-- **Les autres façons d'ouvrir un compte suivent la même règle** : un compte que la connexion par mot de passe ouvre à
-  la volée (créé dans Keycloak, inconnu de TaskForce) garde son mot de passe et perd ses liens ; une inscription sans
-  serveur de courrier qui reprend un compte non confirmé lui retire ses liens. « Mot de passe oublié » sur un compte
-  dont l'adresse n'était pas confirmée retire ses liens et ses passkeys, puisque le code reçu confirme l'adresse à ce
-  moment-là ; sur un compte confirmé, rien ne change.
-- **L'inscription externe jamais finie s'efface** (`UnfinishedSignUpRetention`, profil `cloud`, la nuit, avec
-  `taskforce.retention.cron`) : un compte Keycloak jamais confirmé, créé il y a plus de 24 heures, avec au moins un
-  lien vers un fournisseur, sans mot de passe, actif, hors annuaire, et que la base TaskForce ne connaît ni par son id
-  ni par son adresse. La liste est lue entière d'abord, puis chaque compte est relu juste avant d'être effacé ; si
-  Keycloak ou la base ne répond pas, la nuit s'arrête sans rien effacer de plus. Un auto-hébergement ne l'a pas.
+- **Un fournisseur ne crée jamais de compte** (27/12/2026) : on s'inscrit par son adresse et un code (§6.1). GitHub
+  et Google ouvrent ensuite un compte qui existe, une fois reliés à lui. Une identité sans compte est refusée deux
+  fois. Keycloak ne crée aucun compte au premier passage et dit « No TaskForce account uses this address yet. Create
+  one with your email address, then sign in with GitHub or Google. » (thème `taskforce`), avec « Back to
+  Application » vers `/auth/login`. L'API ne crée rien non plus et dit la même phrase (`AuthService.NO_ACCOUNT`) ;
+  l'écran d'échec de l'app mène aussi à l'inscription. La même règle vaut en ligne et en auto-hébergement.
+- **Le premier lien vers un compte se confirme** : une identité GitHub ou Google ne rejoint jamais seule un compte de
+  même adresse. Keycloak le demande (« Account already exists »), envoie un e-mail à l'adresse du compte, et seul le
+  lien de cet e-mail les joint ; sans serveur d'e-mails, c'est le mot de passe du compte. Une personne déjà liée se
+  connecte sans aucune page. Si l'e-mail ne part pas, Keycloak dit « Failed to send email, please try again later. » :
+  rien n'est joint et aucune session ne s'ouvre. GitHub garde `trustEmail` éteint ; Google dit lui-même si son
+  adresse est confirmée.
+- **Le flow `taskforce first broker login`** (`ops/kc-setup.sh`) : *Review Profile* et *Create User If Unique*
+  éteintes ; *Detect existing broker user* exigée, avant *Handle Existing Account* (exigé), qui garde *Confirm link
+  existing account* puis *Account verification options* (l'e-mail, ou la reconnexion par mot de passe). Aucune étape
+  ne joint un compte d'elle-même (`idp-auto-link` éteinte partout). Le realm passe par ce flow
+  (`firstBrokerLoginFlow`), et chaque fournisseur aussi : un fournisseur ajouté plus tard le suit. Les trois
+  fichiers de realm (`keycloak/realms/`) le portent pour une instance neuve. Sur un realm déjà installé,
+  `kc-setup.sh` le pose, range chaque fournisseur dessus, et finit en erreur s'il en reste un ailleurs, si l'ordre
+  des étapes n'est pas celui-là, ou si le flow a été renommé. Les actions de Keycloak que TaskForce n'utilise pas
+  (`CONFIGURE_TOTP`, `webauthn-register`, `UPDATE_PASSWORD`) sont éteintes. La page d'inscription de Keycloak reste
+  fermée (`registrationAllowed=false`, dans les trois fichiers) : on s'inscrit par TaskForce, et `kc-setup.sh` la
+  ferme si elle est ouverte.
+- **Une adresse confirmée** : un compte connu ne s'ouvre que si le profil dit `email_verified` vrai (le booléen
+  `true` ou le texte `"true"`) ; sinon la connexion dit ce qu'il reste à faire au compte (`whatIsMissing`, §6.3).
+  Résolution **par e-mail**, puis par l'identifiant Keycloak : qui s'est inscrit par mot de passe puis revient par
+  GitHub retrouve son compte.
+- **Les comptes qui ne viennent pas de l'inscription** : un compte de Keycloak que TaskForce ne connaît pas (préparé
+  par un administrateur, qui répond de l'adresse en allumant *Email verified*) s'ouvre par son mot de passe, qui
+  reste ; ses liens vers GitHub ou Google partent et ses
+  autres sessions se ferment (celle de la connexion reste, nommée par son `sid`). Une inscription sans serveur de
+  courrier qui reprend un compte non confirmé lui retire ses liens. « Mot de passe oublié » sur un compte dont
+  l'adresse n'était pas confirmée ne lui laisse que le nouveau mot de passe : ses liens, ses passkeys et ses autres
+  identifiants de Keycloak partent, et ses sessions se ferment ; sur un compte confirmé, rien d'autre ne change.
+- **L'état est lié au navigateur** : l'URL d'autorisation porte un état signé (`HmacSigner.issueBoundTo`) dont la
+  signature couvre une valeur au hasard, gardée par le navigateur dans un cookie `HttpOnly` (`tf_oauth_state`,
+  chemin `/api/auth/oauth`, `OAuthStateCookie`) ; l'état ne la porte pas. Le rappel vérifie l'état avec le cookie
+  de ce navigateur, puis l'efface : un état venu d'un autre navigateur ne vaut rien. `HmacSigner` dérive une clé
+  par usage du même secret (`oauth-state`, `human-challenge`) : un jeton anti-robot ne vaut pas comme état.
+- **Une instance déjà installée** : la mise à jour de l'app ne touche pas son realm. `SELF_HOSTING.md` dit de
+  lancer `kc-setup.sh` une fois. Éteindre seulement *Create User If Unique* ne suffit pas : Keycloak refuse alors
+  tout premier passage, vers un compte existant aussi, d'où *Detect existing broker user*. En attendant, l'API refuse
+  d'ouvrir un compte qu'un fournisseur a créé dans Keycloak : une inscription par l'adresse remplace ensuite ce compte
+  s'il n'est pas confirmé, et « mot de passe oublié » finit celui qui l'est
+  (l'inscription le dit : « This email is already verified. Sign in, or use Forgot password? to choose a password. »).
 - **Refresh en cookie `HttpOnly`**, exactement comme le login classique (§2.4). Si la personne a activé le 2FA,
   la session sociale n'est délivrée qu'après le code TOTP (`POST /api/auth/oauth/2fa`,
   `AuthService.completeOAuthTwoFactor`) : les jetons attendent dans un défi scellé.
 
-**Preuve** : `OAuthLoginController`, `AuthService.completeOAuthLogin()` (contrôle `email_verified`, création au
-premier passage), `shared/security/OAuthLoginService.java` (état signé, échange, `userinfo`), `HmacSigner`,
-`UnfinishedSignUpRetention` ; essais `AuthServiceTest`, `HmacSignerTest`, `UnfinishedSignUpRetentionTest`,
-`AuthUserControllersWebMvcTest`. `ops/kc-setup.sh` finit en erreur sur un realm qui envoie des e-mails sans
-demander de confirmer l'adresse (`verifyEmail`), et quand le flow du premier passage a été renommé.
+**Preuve** : `OAuthLoginController`, `OAuthStateCookie`, `AuthService.completeOAuthLogin()` (aucune création,
+contrôle `email_verified`), `AuthService.login()` et `resetPassword()`, `shared/security/OAuthLoginService.java`
+(état lié, échange, `userinfo`), `HmacSigner` ; essais `AuthServiceTest`, `HmacSignerTest`,
+`KeycloakAdminServiceTest`, `AuthUserControllersWebMvcTest`. Keycloak : `ops/check-first-login.sh` (CI :
+*Keycloak - First sign-in*), sur un Keycloak jetable avec un faux GitHub, un faux fournisseur comme Google et un faux
+serveur d'e-mails : les trois fichiers de realm, le realm tel que son fichier le fait, une personne sans compte
+refusée sans rien créer, un compte créé par l'adresse puis joint par l'e-mail, un fournisseur ajouté sur le flow de
+Keycloak, et un realm installé avant ce flow, amené à la règle par `kc-setup.sh`.
 
 ---
 
@@ -567,9 +582,8 @@ Les mêmes pour l'inscription et le mot de passe oublié : un seul endroit les v
 - **Une instance sans SMTP** coupe la vérification d'adresse (`taskforce.signup.email-verification`, variable
   `SIGNUP_EMAIL_VERIFICATION=false`) : l'étape 1 crée le compte tout de suite, sans code, avec le mot de passe et le
   nom saisis. « Mot de passe oublié » répond que la réinitialisation par e-mail n'est pas disponible sur l'instance,
-  et renvoie à un administrateur. L'inscription par GitHub y est refusée avec un message qui dit de s'inscrire par
-  l'adresse et un mot de passe : l'adresse que donne GitHub ne peut pas s'y confirmer (§2.5). Les comptes créés par
-  mot de passe y naissent confirmés.
+  et renvoie à un administrateur. Les comptes y naissent confirmés. GitHub et Google n'y créent pas plus de compte
+  qu'ailleurs, et le premier lien vers un compte s'y confirme par son mot de passe (§2.5).
 - **Un compte qui n'est pas prêt** (Keycloak refuse d'ouvrir la session parce qu'une étape du compte reste à faire,
   ou l'adresse n'est pas confirmée) le dit au bon mot de passe seulement (`AuthService.whatIsMissing`) :
 
@@ -581,8 +595,8 @@ Les mêmes pour l'inscription et le mot de passe oublié : un seul endroit les v
 | Sans courrier, dans les autres cas | demander à un administrateur de finir de préparer le compte |
 
 `SELF_HOSTING.md` liste ce qu'un compte préparé dans la console Keycloak doit avoir : un prénom, un nom, **Email
-verified** allumé, et un mot de passe posé avec **Temporary** éteint. Une première entrée par GitHub ou Google retire
-le mot de passe posé dans la console (§2.5).
+verified** allumé, et un mot de passe posé avec **Temporary** éteint. Ce compte s'ouvre une première fois par son mot
+de passe, qui reste ; GitHub ou Google s'y relient ensuite (§2.5).
 
 ### 6.4 En ligne : la réinitialisation du service est la seule
 
@@ -660,4 +674,4 @@ Un abonnement non autorisé est refusé (frame `ERROR`), sans révéler l'existe
 > 🔗 Voir aussi : [[Sécurité]] — [[Spec_API_OpenAPI]] §1.2 — [[Journal_Decisions_ADR]] (ADR-003, **ADR-011**)
 > — [[Diagrammes_Sequence_UML]] §1 (inscription OTP) §2 (login) — [[Threat_Model_STRIDE]] — [[PSSI]]
 
-**Dernière mise à jour :** 27/12/2026 · **Version :** 1.4 (le premier lien d'une identité GitHub ou Google vers un compte existant se confirme par e-mail, l'adresse de GitHub aussi) · **Projet :** Taskforce
+**Dernière mise à jour :** 27/12/2026 · **Version :** 1.4 (un fournisseur ne crée jamais de compte, le premier lien vers un compte se confirme, l'état de la connexion externe est lié au navigateur) · **Projet :** Taskforce

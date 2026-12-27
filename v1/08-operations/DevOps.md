@@ -45,16 +45,20 @@ Filet pour **reseed / expérimenter sur la prod sans risque**.
 Backend + front **déjà implémentés** ([[Backend]] `BE-SEC-OAUTH`) ; il ne manquait que la **config Keycloak**,
 appliquée live et **rejouable** par **`ops/kc-setup.sh`** (idempotent, secrets par variable d'env).
 
-- **IdPs** `github` (`trustEmail=false` : son adresse se confirme par e-mail) + `google` (`trustEmail=true` :
-  Google dit lui-même si son adresse est confirmée), realm `taskforce-prod`, liés au flow
-  **`taskforce first broker login`** (27/12/2026).
-- **Le flow** : on NE PEUT PAS éditer le flow **built-in** `first broker login` → on le **copie**, en gardant
-  *Confirm link existing account* et *Account verification options* : une identité ne rejoint un compte existant
-  de même adresse que par le lien d'un e-mail envoyé à cette adresse (sans serveur d'e-mails, par le mot de passe
-  du compte). Seule *Review Profile* est éteinte : pas de page de profil. Aucun flow du realm ne garde l'étape qui
-  joint un compte d'elle-même (`idp-auto-link`, éteinte partout où elle est ; rien n'est effacé). Pages Keycloak
-  qu'on voit encore : le compte existe déjà, l'e-mail envoyé, l'adresse à confirmer d'un compte neuf par GitHub.
-  Une personne déjà liée n'en voit aucune. Essayé par `ops/check-first-login.sh` (CI : *Keycloak - First sign-in*).
+- **IdPs** `github` (`trustEmail=false`) + `google` (`trustEmail=true` : Google dit lui-même si son adresse est
+  confirmée), realm `taskforce-prod`, qui passe lui-même par le flow **`taskforce first broker login`**
+  (`firstBrokerLoginFlow`, 27/12/2026) : un fournisseur ajouté plus tard le suit.
+- **Le flow** : on NE PEUT PAS éditer le flow **built-in** `first broker login` → on le **copie**. Un fournisseur ne
+  crée jamais de compte : *Create User If Unique* éteinte, *Detect existing broker user* exigée avant *Handle
+  Existing Account*, qui garde *Confirm link existing account* et *Account verification options* : une identité ne
+  rejoint un compte de même adresse que par le lien d'un e-mail envoyé à cette adresse (sans serveur d'e-mails, par
+  le mot de passe du compte). *Review Profile* éteinte : pas de page de profil. Aucun flow du realm ne garde l'étape
+  qui joint un compte d'elle-même (`idp-auto-link`, éteinte partout où elle est ; rien n'est effacé). Pages Keycloak
+  qu'on voit encore : le compte existe déjà, l'e-mail envoyé, et, sans compte, « No TaskForce account uses this
+  address yet » avec le retour vers `/auth/login` (thème). Une personne déjà liée n'en voit aucune. Les fichiers de
+  realm portent le flow ; `kc-setup.sh` l'applique à un realm déjà installé, et ferme la page d'inscription de
+  Keycloak (`registrationAllowed=false`) : on s'inscrit par TaskForce. Essayé par `ops/check-first-login.sh`
+  (CI : *Keycloak - First sign-in*).
 - **Callbacks** (à déclarer chez le fournisseur) :
   `https://auth.taskforce-project.fr/realms/taskforce-prod/broker/{github|google}/endpoint`
 - **Front** : boutons actifs via build-arg `NEXT_PUBLIC_AUTH_SOCIAL_READY=github,google` (VM2 `.env` + rebuild).
@@ -66,8 +70,10 @@ appliquée live et **rejouable** par **`ops/kc-setup.sh`** (idempotent, secrets 
   (le script dit comment). [ref:: ops/kc-setup.sh]
 
 ## Pièges connus (kcadm / Keycloak prod)
-- Mettre à jour une **exécution de flow** = `-b '{"id":…,"requirement":…}'` (le `-s id=… -s requirement=…`
-  échoue : le GET renvoie un array). Un flow **built-in** n'est pas éditable → **copier** d'abord.
+- Mettre à jour une **exécution de flow** = `-b '{"id":…,"requirement":…,"priority":…}'` (le `-s id=… -s
+  requirement=…` échoue : le GET renvoie un array). Sans `priority`, Keycloak 26.5 la remet à 0, et deux étapes de
+  même priorité passent dans un ordre quelconque : toujours l'envoyer. Un flow **built-in** n'est pas éditable →
+  **copier** d'abord.
 - Dans une **copie de flow**, les **sous-flows** sont préfixés par le nom du flow ; pas les feuilles.
 - Console admin Keycloak **non routée publiquement** (404 sur `/admin/`) — config via kcadm sur la VM.
 - Login ROPC refusé (`resolve_required_actions`) si une action requise (`VERIFY_EMAIL`) traîne malgré
