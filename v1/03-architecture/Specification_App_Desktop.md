@@ -216,12 +216,11 @@ agents.
   personne locale qui a la même adresse, sinon un utilisateur inactif `imported:<uuid>` qui garde son nom, que rien ne
   peut connecter.
 - **API.** `GET /api/workspaces/{slug}/projects/{id}/bundle` (qui voit le projet) et
-  `POST /api/workspaces/{slug}/projects/import` (membre de l'espace, corps `application/zip`). Pour l'app, avec sa
-  seule session (`tfa_`, profil `!desktop`) : `POST /api/auth/desktop/transfer/projects` (espaces et projets visibles),
-  `/bundle` et `/import?workspace=` (session dans l'en-tête `X-TaskForce-Session`) ; 401 si la session est finie.
+  `POST /api/workspaces/{slug}/projects/import` (membre de l'espace, corps `application/zip`). Le déplacement direct
+  entre la webapp et l'app, par la session de l'app, est retiré (l'app le 06/12/2026, ses routes le 27/12/2026) : le
+  service en ligne ne garde plus d'espaces, et un fichier passe le travail d'une instance à l'autre.
 - **Interface.** Menu Export d'un projet : « TaskForce project file (.zip) » ; New project > « From a file ». Dans l'app :
-  Projects > « From the web app » (un espace encore vide le propose de lui-même), et Export > « Copy to the web app ».
-  La coque fait le trajet (`desktop/src/transfer.ts`) : la session ne passe jamais par la page, 10 minutes par étape.
+  Projects > « From the web app » et Export > « Copy to the web app » sont retirés avec le déplacement direct.
 - **Limites connues.** Un lien vers une pièce jointe écrit dans une description garde l'ancien identifiant ; les valeurs
   de l'historique restent du texte ; un projet copié deux fois donne deux projets (pas d'identifiant stable entre
   instances).
@@ -242,13 +241,10 @@ ci-dessus) et les fichiers que montrent les pages sous `brain-files/<nom>`.
   auteurs par `ImportedPeople`, adresses `/api/files/brain/<espace>/<nom>` réécrites vers le nouvel espace, liens
   entre pages importées. Les vecteurs de recherche sont recalculés en tâche de fond (`BrainEmbeddingIndexer`). Mêmes
   bornes que le fichier de projet, tout ou rien, fichiers rangés effacés si l'import échoue.
-- **API.** `GET /api/workspaces/{slug}/bundle` (membre) et `POST /api/workspaces/import` (corps `application/zip`). Pour
-  l'app : `POST /api/auth/desktop/transfer/workspace` (`{token, workspace}`) et
-  `POST /api/auth/desktop/transfer/workspace-import` (session dans `X-TaskForce-Session`).
-- **Interface.** Réglages > General, carte « Move or back up this workspace » : « Workspace file » (téléchargement),
-  « Import a workspace file » et, dans l'app, « Copy to the web app ». Dans l'app, Projects > « From the web app » :
-  « Copy everything » copie chaque espace pas encore copié, l'un après l'autre ; « Copy the whole workspace » en copie
-  un seul. La coque fait le trajet (`bringWorkspace`, `sendWorkspace` dans `desktop/src/transfer.ts`).
+- **API.** `GET /api/workspaces/{slug}/bundle` (membre) et `POST /api/workspaces/import` (corps `application/zip`). Le
+  déplacement direct par la session de l'app est retiré (voir plus haut).
+- **Interface.** Réglages > General, carte « Move or back up this workspace » : « Workspace file » (téléchargement)
+  et « Import a workspace file ». La copie depuis la webapp et vers elle est retirée avec le déplacement direct.
 - **Ne voyagent pas.** Membres, équipes et invitations ; connexions, intégrations, webhooks et clés ; conversations
   avec l'assistant, graphiques enregistrés, cartes du tableau de bord et historique des analyses IA.
 - **Instance hébergée.** L'API de prod passe par un tunnel Cloudflare : un envoi vers la webapp au-delà de sa limite

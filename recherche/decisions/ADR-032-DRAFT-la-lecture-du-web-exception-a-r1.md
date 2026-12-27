@@ -269,9 +269,9 @@ personne, quoi que dise le fichier : chaque issue est marquée importée, et le 
 specs et les notes de l'espace comptent en texte entier. Le sien : les niveaux du fichier sont gardés, un niveau absent
 ou illisible compte en texte entier, et une note ne descend jamais sous ce que dit son contenu. Les ids de run ne
 voyagent jamais. La réponse se garde avec l'import (qui, quand, laquelle), et seule une personne peut répondre « le
-mien » : ni un agent, ni la session d'une mission, ni un outil MCP. Le transfert direct entre la webapp et l'app garde
-les niveaux : la personne tire ses propres données avec sa session. L'écran d'import pose la question, et dit ce
-qu'elle change : les agents demanderont plus souvent l'accord de la personne sur ce projet.
+mien » : ni un agent, ni la session d'une mission, ni un outil MCP. Un fichier est la seule voie d'un TaskForce à un
+autre : le déplacement direct entre la webapp et l'app est retiré. L'écran d'import pose la question, et dit ce qu'elle
+change : les agents demanderont plus souvent l'accord de la personne sur ce projet.
 
 La demande du socle qu'un contenu du dehors déclenche dès le début d'une mission (jamais les trois à la fois) dit d'où il
 vient : la tâche importée de tel outil, son texte ou l'un de ses commentaires écrit par un agent par TaskForce (R161, F1
