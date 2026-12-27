@@ -45,19 +45,25 @@ Filet pour **reseed / expérimenter sur la prod sans risque**.
 Backend + front **déjà implémentés** ([[Backend]] `BE-SEC-OAUTH`) ; il ne manquait que la **config Keycloak**,
 appliquée live et **rejouable** par **`ops/kc-setup.sh`** (idempotent, secrets par variable d'env).
 
-- **IdPs** `github` + `google` (realm `taskforce-prod`), `trustEmail=true`, liés au flow custom
-  **`first broker login autolink`**.
-- **Flow seamless** : on NE PEUT PAS éditer le flow **built-in** `first broker login` → on le **copie** et on y
-  désactive *Review Profile* / *Confirm link existing account* / *Account verification options*, puis on ajoute
-  l'authenticator **`idp-auto-link`** (« Automatically set existing user ») en `REQUIRED`. Résultat : **aucune
-  page Keycloak** (nouvel email → compte créé ; email existant → auto-lié, sûr car emails vérifiés fournisseur).
+- **IdPs** `github` (`trustEmail=false` : son adresse se confirme par e-mail) + `google` (`trustEmail=true` :
+  Google dit lui-même si son adresse est confirmée), realm `taskforce-prod`, liés au flow
+  **`taskforce first broker login`** (27/12/2026).
+- **Le flow** : on NE PEUT PAS éditer le flow **built-in** `first broker login` → on le **copie**, en gardant
+  *Confirm link existing account* et *Account verification options* : une identité ne rejoint un compte existant
+  de même adresse que par le lien d'un e-mail envoyé à cette adresse (sans serveur d'e-mails, par le mot de passe
+  du compte). Seule *Review Profile* est éteinte : pas de page de profil. Aucun flow du realm ne garde l'étape qui
+  joint un compte d'elle-même (`idp-auto-link`, éteinte partout où elle est ; rien n'est effacé). Pages Keycloak
+  qu'on voit encore : le compte existe déjà, l'e-mail envoyé, l'adresse à confirmer d'un compte neuf par GitHub.
+  Une personne déjà liée n'en voit aucune. Essayé par `ops/check-first-login.sh` (CI : *Keycloak - First sign-in*).
 - **Callbacks** (à déclarer chez le fournisseur) :
   `https://auth.taskforce-project.fr/realms/taskforce-prod/broker/{github|google}/endpoint`
 - **Front** : boutons actifs via build-arg `NEXT_PUBLIC_AUTH_SOCIAL_READY=github,google` (VM2 `.env` + rebuild).
 - ⚠️ **Google** : écran de consentement en mode **Test** → seuls les *test users* déclarés peuvent se connecter
   (sinon `access_denied`), ou publier l'app.
-- **Rejeu complet** (si realm recréé) : exporter `GITHUB_IDP_CLIENT_ID/SECRET` + `GOOGLE_IDP_CLIENT_ID/SECRET`,
-  puis `bash ops/kc-setup.sh`. [ref:: ops/kc-setup.sh]
+- **Rejeu** : `bash ops/kc-setup.sh` sur le serveur du service en ligne (conteneur `taskforce-keycloak-cloud` par
+  défaut, administrateur lu dans le conteneur). Sans secrets, un fournisseur déjà là garde ses identifiants et reçoit
+  la règle ; pour en créer un, `GITHUB_IDP_CLIENT_ID/SECRET` ou `GOOGLE_IDP_CLIENT_ID/SECRET` lus par `read -s`
+  (le script dit comment). [ref:: ops/kc-setup.sh]
 
 ## Pièges connus (kcadm / Keycloak prod)
 - Mettre à jour une **exécution de flow** = `-b '{"id":…,"requirement":…}'` (le `-s id=… -s requirement=…`

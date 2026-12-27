@@ -182,6 +182,15 @@ externe. Deux endpoints publics (`OAuthLoginController`, préfixe `/api/auth/oau
   refusée — sinon un compte IdP portant l'e-mail d'une victime pourrait se greffer sur son compte local
   (prise de contrôle par identité e-mail, fix M7). Résolution du compte **par e-mail** : qui s'est inscrit
   par mot de passe puis revient par GitHub retrouve son compte (jamais un second).
+- **Le premier lien vers un compte existant se confirme par e-mail** (27/12/2026, `ops/kc-setup.sh`) : une
+  identité GitHub ou Google ne rejoint jamais seule un compte de même adresse. Keycloak le demande (« Account
+  already exists »), envoie un e-mail à l'adresse du compte, et seul le lien de cet e-mail les joint ; sans serveur
+  d'e-mails, c'est le mot de passe du compte. L'adresse que donne GitHub n'est pas tenue pour confirmée
+  (`trustEmail` éteint) : un compte créé par GitHub la confirme par e-mail. Google dit lui-même si son adresse est
+  confirmée, et Keycloak le lit. Une personne déjà liée se connecte sans aucune page. Si l'e-mail ne part pas,
+  Keycloak dit « Failed to send email, please try again later. » : rien n'est joint, aucune session ne s'ouvre, et le
+  compte reste tel quel. Essayé sur un Keycloak jetable, avec un faux GitHub, un faux fournisseur comme Google et un
+  faux serveur d'e-mails : `ops/check-first-login.sh` (CI : *Keycloak - First sign-in*).
 - **Première entrée** : une personne que TaskForce ne connaît pas encore a son compte créé au retour du
   fournisseur, sous le verrou de l'adresse que prend aussi l'inscription (`OtpService.lockAddress`), et son espace
   de travail à l'ouverture de la session. Ce compte part **sans mot de passe** : un mot de passe posé dans Keycloak
@@ -618,12 +627,13 @@ Un abonnement non autorisé est refusé (frame `ERROR`), sans révéler l'existe
   pointant sur le realm de prod.
 - **Cookie de refresh** : `auth.refresh-cookie.secure=true` en prod (HTTPS) ; `SameSite=Lax` suppose
   `app.*` et `api.*` sur le même site (eTLD+1).
-- **Login social** : les fournisseurs `github`/`google` configurés comme *Identity Providers* du realm,
-  avec l'URL de rappel du front enregistrée sur le client Keycloak.
+- **Login social** : les fournisseurs `github`/`google` configurés comme *Identity Providers* du realm par
+  `ops/kc-setup.sh` (la règle du premier lien, §2.5), avec l'URL de rappel du front enregistrée sur le client
+  Keycloak.
 
 ---
 
 > 🔗 Voir aussi : [[Sécurité]] — [[Spec_API_OpenAPI]] §1.2 — [[Journal_Decisions_ADR]] (ADR-003, **ADR-011**)
 > — [[Diagrammes_Sequence_UML]] §1 (inscription OTP) §2 (login) — [[Threat_Model_STRIDE]] — [[PSSI]]
 
-**Dernière mise à jour :** 22/12/2026 · **Version :** 1.3 (inscription : le compte naît au code, limites des codes, première entrée par GitHub ou Google sans mot de passe, chemin sans courrier, réinitialisation du service seule en ligne) · **Projet :** Taskforce
+**Dernière mise à jour :** 27/12/2026 · **Version :** 1.4 (le premier lien d'une identité GitHub ou Google vers un compte existant se confirme par e-mail, l'adresse de GitHub aussi) · **Projet :** Taskforce
