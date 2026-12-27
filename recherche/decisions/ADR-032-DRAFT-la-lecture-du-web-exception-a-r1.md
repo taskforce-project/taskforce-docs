@@ -149,8 +149,14 @@ Chromium (`kWholeScriptConfusables` : cyrillique, grec, arménien) l'est aussi, 
 chez elle (`.ru`, `.bg`, `.ua`, `.rs`, `.gr`, `.am`..., ou un domaine écrit dans cette écriture). Un vrai nom russe,
 bulgare ou grec sous son domaine n'est donc pas plus signalé qu'avant (R161, M1 du second tour de #595). Un mot
 cherché ne prend que la liste stricte, puisque ce n'est pas une adresse où l'on se fait tromper, sauf s'il a la forme
-d'un nom de site (`site:` puis un nom, ou un nom suivi d'un domaine connu) : il se juge alors avec son domaine (décision
-du 23/12/2026 sur #598). Cela vaut dans la liste, sur la page de vérification, dans
+d'un nom de site : `site:` puis un nom, ou un mot qui a un point entre deux lettres ou chiffres, une fois ôté ce qui
+l'entoure (parenthèses, guillemets droits, courbes ou chevrons, ponctuation, points de suspension, un « 's » final). Il
+se juge alors avec son domaine, quel qu'il soit (décisions du 23/12 et du 27/12/2026 sur #598). Dans une recherche, un
+mot d'une seule lettre ne se juge pas comme un sosie : c'est un mot de sa langue (les prépositions russes et bulgares,
+la conjonction ukrainienne, l'article grec) ; un caractère qui ne se voit pas s'y marque toujours (R159, F1 du second
+tour de #598). Un nom se coupe sur les points que lit un navigateur (UTS #46 : le point, le point idéographique, le point
+pleine chasse et le point idéographique demi-chasse), pour ses étiquettes comme pour son domaine ; sur le web, les trois
+derniers se marquent par leur code, puisque rien ne les distingue d'un point à la lecture (N1). Cela vaut dans la liste, sur la page de vérification, dans
 son export et sur la carte d'une demande. Une commande garde toutes ses marques. Un refus dit sa vraie raison et une action qui marche à coup sûr, sans compter sur la barre d'adresse
 du navigateur (M2) : il nomme la lettre que deux lectures des noms de domaine ne lisent pas pareil, ou dit qu'un
 caractère invisible s'y trouve et après quoi, puis dit d'écrire « ss » (ou « σ ») si c'est ce site-là, d'ôter le
@@ -178,7 +184,8 @@ elle (son brief lui fait lire la tâche par `get_issue`, qui rend les commentair
 commencer `untrusted` aussi (`commentByAgent`, à la réclamation et avec la demande). L'agent à l'essai, qui rend sa
 réponse en commentaire, marque le sien, mais ne compte pas les siens pour lui-même : chacun n'a pu partir que d'un run
 sans contenu du dehors. Il les reconnaît à ce que la base dit de leur auteur (écrit par un agent, sous le nom que le
-serveur lui donne, jamais modifié depuis), jamais à leur texte ; ceux des autres agents comptent, et les siens comptent
+serveur lui donne, jamais modifié depuis : un commentaire qu'une personne modifie compte donc de nouveau, F7 du second
+tour), jamais à leur texte ; ceux des autres agents comptent, et les siens comptent
 pour toute autre mission (R159, M2 de #598). Sur une tâche importée, écrite ou commentée par un agent, il juge ce commentaire
 avec ce contenu du dehors et les données de l'entreprise qu'il lit : le socle demande, et comme l'essai ne sait pas
 encore attendre une réponse, il s'arrête sans rien poster et dit pourquoi, dans les mots de la demande d'une mission. Sa
@@ -230,6 +237,10 @@ que les boutons d'une carte qui arrive soient en vue (R161, sur #598).
 - `[LIMITE]` L'import d'un projet reprend les marques que son fichier donne, comme l'origine d'une issue importée.
 - `[LIMITE]` Les deux listes des sosies sont celles de Chromium : un mot qu'elles ne tiennent pas n'est signalé que
   s'il mêle des alphabets.
+- `[LIMITE]` Sous un domaine où son écriture est chez elle, la liste large ne vaut pas, et rien ne la relaie : Chromium
+  compare en plus chaque nom aux domaines les plus visités, quel que soit son domaine ; TaskForce n'a pas ce second filet.
+  Un nom qui ressemble à celui d'un site connu passe donc sous un tel domaine, ou sous un de ses sous-domaines (R159, F3
+  du second tour de #598).
 
 ## Alternatives considérées
 
