@@ -159,6 +159,17 @@ Logo projet        : assets/images/logo_taskforce.png
 > 9. Le focus quand l'action d'un dialogue change de page après un temps ; et, latent, un dialogue qui en ouvre un
 >    autre.
 >
+> **▶ 27/12/2026, la PR 4 après le troisième tour, et avant les vrais paiements :**
+> [#597](https://github.com/taskforce-project/taskforce-fullstack/pull/597) porte aussi le troisième tour, un commit et un
+> essai par point : une seule chaîne de relectures, quel que soit le nombre de retours sur la fenêtre, et une relecture
+> à la fois ; le paiement fait qui tarde au-delà du quart d'heure dit à qui écrire ; une page de paiement sert une heure,
+> et l'app le dit ; la session finie en ligne relit le compte. **R1 est obligatoire**, en tête de la PR 5 (l'équipe). La
+> purge d'un compte et l'abonnement qui crée une équipe à son arrivée prennent le verrou de la ligne du compte, dans le même ordre
+> partout, et le journal écrit une erreur quand le client Stripe d'un compte effacé est gardé ; l'essai fait courir les
+> deux transactions pour de vrai. Aucune clé Stripe de production avant. La phrase de la politique de confidentialité
+> sur la dernière page de paiement (`0b027dcf2`, #597) redevient exacte avec R1 : rien à y changer d'ici là. Voir
+> [[Systeme_Paiement_Stripe]] A.7.
+>
 > **▶ 23/12/2026, la PR 4 après le second tour :** [#597](https://github.com/taskforce-project/taskforce-fullstack/pull/597)
 > porte aussi le second tour de R161 et de R159, un commit et un essai par constat. Une page de paiement se paie une
 > heure, porte la personne qui paie, et l'abonnement ne va à l'équipe que si elle en est encore la propriétaire ; seule

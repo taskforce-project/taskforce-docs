@@ -3,8 +3,8 @@ id: systeme-paiement-stripe
 title: Système de paiement Stripe de TaskForce
 doc_type: technique
 statut: valide
-version: 2.2
-date: "23/12/2026"
+version: 2.3
+date: "27/12/2026"
 auteur: Pierre MICHEL
 tags: [stripe, paiement, webhook, subscription, billing, memoire, rncp, soutenance]
 ---
@@ -26,7 +26,8 @@ tags: [stripe, paiement, webhook, subscription, billing, memoire, rncp, soutenan
 > (`components/desktop/desktop-upgrade-dialog.tsx`, `lib/desktop-billing.ts`, `lib/store/license-store.ts`,
 > `app/billing/[outcome]`). Migration : `V141__team_subscriptions.sql`. La licence que l'offre ouvre :
 > [[Specification_App_Desktop]] §5.11. v2.1 : les deux relectures de la PR (R159, la logique ; R161, les écrans) et
-> l'essai du CEO en mode test.
+> l'essai du CEO en mode test. v2.3 : le troisième tour (les relectures de l'app, la fin de session), et R1, obligatoire
+> avant les vrais paiements (A.7).
 
 ### A.1 L'offre
 
@@ -79,8 +80,15 @@ tags: [stripe, paiement, webhook, subscription, billing, memoire, rncp, soutenan
    Stripe et écrit l'offre de l'équipe : `TEAM`, les sièges, la période, la fin de la période couverte, le
    renouvellement, le statut.
 5. Pendant ce temps, l'app relit sa licence au retour sur la fenêtre, et toutes les 30 secondes tant que le dialogue
-   est ouvert, un quart d'heure au plus, et dit quand l'offre est là ; passé ce délai, « Check again ». La carte de
-   l'offre a aussi « Check for changes ». Les autres membres reçoivent l'offre avec leur licence, dans la journée.
+   est ouvert, un quart d'heure au plus, et dit quand l'offre est là. Une seule relecture en ligne à la fois : demandée
+   pendant qu'une autre attend le service, elle en prend la réponse ; et chaque relecture arrête le minuteur de la
+   suivante, si bien qu'il n'y a qu'une chaîne de relectures, quel que soit le nombre de retours (à deux demandes par
+   relecture, sous la limite de 20 par minute du service). Passé le quart d'heure, « Check again » : la vue du retard
+   dit qu'une page de paiement sert une heure, et que « Start again » paie maintenant ; un paiement fait que Stripe n'a
+   pas confirmé (`PAYMENT_PENDING`, son quart d'heure partant du refus) ne promet plus « quelques minutes » et dit
+   d'écrire à l'adresse de contact. La carte de l'offre a aussi « Check for changes » ; la session du poste finie en
+   ligne, le compte se relit, et ni la carte du compte ni celle de l'offre ne disent plus la personne connectée. Les
+   autres membres reçoivent l'offre avec leur licence, dans la journée.
 6. Le propriétaire gère l'abonnement dans le portail client de Stripe (« Manage subscription »,
    `POST /api/auth/desktop/billing/portal`) : la carte, les factures, l'autre période, la résiliation. Au retour du
    portail, l'app relit sa licence en ligne pendant un quart d'heure.
@@ -218,6 +226,11 @@ relevé. Une offre donnée à la main dure 366 jours au plus, loin des deux ans 
 
 ### A.7 Pour la suite
 
+- **Obligatoire avant les vrais paiements (R1, en tête de la PR 5)** : la purge d'un compte et l'abonnement qui crée
+  une équipe à son arrivée (`created()`) prennent le verrou de la ligne du compte, au début de chacune et dans le même
+  ordre partout ; le journal écrit une erreur quand le client Stripe d'un compte effacé est gardé. L'essai fait courir
+  les deux transactions pour de vrai, sans les simuler. Aucune clé Stripe de production avant ce correctif. La phrase
+  de la politique de confidentialité sur la dernière page de paiement n'est tout à fait exacte qu'avec lui.
 - **La PR 5** (l'équipe) : avec des équipes, les appels authentifiés de la coque devraient se compter par session
   plutôt que par adresse, pour qu'une équipe derrière une même adresse ne se partage pas la limite.
 - **Le montant sur la carte payée** : la carte dit le rythme, pas le montant. Le montant juste est celui de la prochaine
