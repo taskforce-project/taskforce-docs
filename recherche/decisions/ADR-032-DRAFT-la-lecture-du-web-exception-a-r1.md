@@ -235,6 +235,29 @@ accepte, et un texte qu'une personne recopie écrivent pour elle. Les outils du 
 
 Aucun outil du serveur MCP n'écrit de note du Brain OS.
 
+**Chaque texte qu'un agent peut lire par TaskForce dit son niveau, et chaque lecture le porte** (V142). Un seul niveau,
+du moins sûr au plus sûr : `TEXT` (un agent l'a écrit, un import l'a apporté, ou un modèle l'a rédigé depuis un tel
+texte), `TITLES` (rédigé depuis des titres ou des noms seuls, dont l'un était marqué), `PEOPLE` (des personnes l'ont
+écrit) ; le pire l'emporte. Il couvre la tâche, ses commentaires, les lignes de sa liste à cocher, les notes, les
+projets, et ce que Cortex écrit. Seul le serveur le pose, et il ne descend jamais seul : une personne qui modifie le
+texte d'un agent garde sa marque, une approbation ne l'efface pas, et deux brouillons en parallèle gardent le pire. Le
+run qui a écrit un texte se garde à côté, posé seulement si le texte n'avait aucune marque d'agent ou portait déjà ce
+run : sa mission ne compte pas ce qu'elle seule a écrit, toute autre le compte. Un texte lu en entier qu'un agent a écrit
+ou qui a été importé met la mission en `untrusted` ; un titre ou un nom seul donne l'état léger, qui demande avant de
+lire une page qu'aucune personne n'a donnée et avant un geste qui peut envoyer des données à une adresse que la mission
+compose. Dans le doute, `untrusted` entier, et une note dont on ne sait pas qu'elle ne cite que des titres compte comme
+un texte entier. Chaque réponse du serveur MCP le dit (`outside`, au premier niveau de son texte JSON : la clé de chaque
+texte, d'où il vient, rendu en entier ou par son titre), et chaque outil est classé selon ce qu'il rend : un outil non
+classé rend du dehors. `list_issues` et `list_my_issues` ne rendent que les titres. `brain_search` montre une note du
+dehors à sa place dans le classement, par son titre, son type et sa date, avec une phrase qui dit pourquoi son texte
+n'est pas montré et comment l'ouvrir (`open`) ; vue ainsi, elle compte en titre, ouverte, en texte entier. La spec de
+l'issue de la mission reste entière, à son niveau : c'est son sujet. La même règle vaut pour tout client MCP, jeton
+personnel compris. Le dossier de la mission garde chaque lecture, une ligne par outil (`delivery_run_reads`). Cortex,
+dans l'app, compte les lignes de liste à cocher, les notes et les projets qu'il lit, et garde ses extraits de notes :
+une personne est devant, et ce qu'il écrit prend le niveau de ce que sa conversation a lu, l'historique compris, par un
+seul point de passage, là où ses outils s'exécutent. L'agent à l'essai compte sa liste à cocher et sa propre spec, et ne
+voit les autres notes du dehors que par leur titre.
+
 La demande du socle qu'un contenu du dehors déclenche dès le début d'une mission (jamais les trois à la fois) dit d'où il
 vient : la tâche importée de tel outil, son texte ou l'un de ses commentaires écrit par un agent par TaskForce (R161, F1
 de #595). La page de vérification d'une tâche qu'un agent a écrite le dit en une ligne, qui a écrit quoi (M1), et l'écran

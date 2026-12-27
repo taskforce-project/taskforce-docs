@@ -4,7 +4,7 @@ title: "Modèle de données : MCD / MLD (MERISE)"
 doc_type: reference
 statut: active
 version: 2.0
-date: "23/12/2026"
+date: "27/12/2026"
 auteur: Pierre MICHEL
 tags: [architecture, donnees, mcd, mld, merise, erd, postgresql, flyway, e8]
 ---
@@ -22,8 +22,8 @@ tags: [architecture, donnees, mcd, mld, merise, erd, postgresql, flyway, e8]
 
 ## 1. Périmètre et méthode
 
-- **100 tables** métier (hors `flyway_schema_history`), **1057 colonnes**, **184 clés étrangères**.
-- **136 migrations Flyway** appliquées avec succès.
+- **101 tables** métier (hors `flyway_schema_history`), **1075 colonnes**, **185 clés étrangères**.
+- **137 migrations Flyway** appliquées avec succès.
 - **MERISE** : le MCD (§3) décrit les domaines et leur poids ; le MLD (§4) est le schéma relationnel
   réel, table par table. Le MPD (physique) est PostgreSQL 18 avec l'extension pgvector.
 - Diagrammes en **Mermaid**, rendus nativement par GitHub et Obsidian.
@@ -97,7 +97,7 @@ produire le document.
 
 Le passage au logique fait apparaître des tables de liaison, d'historisation et de configuration
 qui n'ont pas d'existence conceptuelle. D'où l'écart entre 12 entités et
-100 tables. Leur poids relatif dit où se concentre la complexité, et il correspond à
+101 tables. Leur poids relatif dit où se concentre la complexité, et il correspond à
 ce qu'on attend : le coeur métier des projets et des tâches est de loin le plus lourd.
 
 | Domaine | Tables |
@@ -109,9 +109,9 @@ ce qu'on attend : le coeur métier des projets et des tâches est de loin le plu
 | 4.5 Facturation et licences | 7 |
 | 4.6 Intégrations et communications | 13 |
 | 4.7 Documentation, tableaux de bord, prospects et retours | 4 |
-| 4.8 Délégation aux agents de code | 11 |
+| 4.8 Délégation aux agents de code | 12 |
 | 4.9 Règles du harnais, dossiers de Cortex et évaluations | 10 |
-| **Total métier** | **100** |
+| **Total métier** | **101** |
 
 ## 4. MLD : schéma relationnel réel, par domaine
 
@@ -184,7 +184,7 @@ erDiagram
 
 ### 4.2 Projets et Issues (coeur métier)
 
-Le domaine que le cahier des charges décrit : les tâches, leur affectation, la charge et les compétences qui la conditionnent.
+Le domaine que le cahier des charges décrit : les tâches, leur affectation, la charge et les compétences qui la conditionnent. Chaque texte qu'un agent peut lire dit d'où il vient (ADR-032, V140 et V142), par un niveau, du moins sûr au plus sûr : `TEXT` (un agent l'a écrit, un import l'a apporté, ou un modèle l'a rédigé depuis un tel texte), `TITLES` (un modèle l'a rédigé depuis des titres ou des noms seuls, dont l'un était marqué), `PEOPLE` (des personnes l'ont écrit). Seul le serveur le pose, et il ne descend jamais : une personne qui modifie un texte garde sa marque, et une approbation ne l'efface pas. Une issue le dit par `written_by_agent` (`TEXT`) et `text_from_titles` (`TITLES`), lus ensemble, et `imported_from` nomme l'outil d'où elle vient ; un commentaire par `written_by_agent` ; une ligne de liste à cocher et un projet par `origin`. `spec_draft_origin` garde le pire niveau des brouillons de spec rédigés depuis la dernière approbation : l'approbation le donne à ses copies (la note, la description, la liste à cocher), `TEXT` sans brouillon connu, puis le remet à null. Le run qui a écrit un texte (`text_written_by_run_id`, `written_by_run_id`) n'est posé que si le texte n'avait aucune marque d'agent ou portait déjà ce run ; sinon il est vidé. Sans clé étrangère : la mission de ce run ne compte pas ce qu'elle seule a écrit, toute autre mission le compte comme un contenu du dehors.
 
 **22 tables** : `projects`, `project_members`, `project_teams`, `project_labels`, `project_favorites`, `issues`, `issue_statuses`, `issue_types`, `issue_comments`, `issue_activity`, `issue_checklist_items`, `issue_relations`, `issue_label_assignments`, `issue_worklogs`, `issue_sequence_counters`, `cycles`, `cycle_issues`, `attachments`, `member_leaves`, `member_skill_profiles`, `assignment_events`, `project_objectives`.
 
@@ -363,7 +363,7 @@ erDiagram
 
 ### 4.3 IA, affectation intelligente et graphe de connaissances
 
-Le moteur d'affectation et sa mémoire. `knowledge_nodes` porte les vecteurs d'embedding utilisés par la recherche sémantique. Le choix du modèle, ce que sait faire chaque modèle et le banc des modèles, avec ses essais à l'aveugle, sont gardés ici aussi.
+Le moteur d'affectation et sa mémoire. `knowledge_nodes` porte les vecteurs d'embedding utilisés par la recherche sémantique, et le niveau de chaque note (`origin`, V142) : une note importée, ou rédigée par un modèle depuis un texte du dehors, est `TEXT` ; la note d'un cycle dont un titre est marqué est `TITLES` ; une note que l'ingestion réécrit en entier prend le niveau de ses nouvelles entrées. Ce que Cortex écrit prend le pire niveau de ce que sa réponse a lu, l'historique compris : la clé `origin` de `ai_message.reading` le garde pour une réponse, `ai_conversation.summary_origin` pour le résumé d'une conversation, `decision_brief.origin` pour le brief d'une analyse, que l'issue d'une priorité acceptée prend. Un résumé ou un brief d'avant V142 (null) compte comme un contenu du dehors. Le choix du modèle, ce que sait faire chaque modèle et le banc des modèles, avec ses essais à l'aveugle, sont gardés ici aussi.
 
 **19 tables** : `ai_conversation`, `ai_message`, `ai_documents`, `ai_runs`, `ai_generations`, `ai_token_usage`, `ai_insight_snapshots`, `brain_workspaces`, `knowledge_nodes`, `knowledge_edges`, `analysis_job`, `decision_brief`, `decision_priority`, `saved_chart`, `ai_model_choices`, `model_capability_runs`, `model_capability_results`, `model_blind_trials`, `model_blind_trial_answers`.
 
@@ -738,9 +738,9 @@ erDiagram
 
 ### 4.8 Délégation aux agents de code
 
-Les tickets confiés à un agent de code (Claude Code par le runner local, ou GitHub Copilot) : chaque exécution, sa chronologie, les actions de l'agent qui attendent la décision de la personne qui a délégué, et le dossier de preuve de la mission. Ce dossier est un journal chaîné, ajouté et jamais modifié : chaque événement porte l'empreinte du précédent, et celle du dernier, posée sur `delivery_runs.evidence_root`, le scelle. Depuis TF-J2-7 (V135), le dossier tient à sa propre ligne, `mission_dossiers`, qui ne dépend que de l'espace et survit à l'issue ; ses sceaux signés (`mission_dossier_seals`), les textes gardés à côté de la chaîne (`mission_dossier_texts`) et les identifiants opaques des personnes (`mission_people`) l'accompagnent, et la base refuse de changer ou d'effacer un événement, un sceau ou la ligne du dossier : un dossier ne part qu'avec son espace.
+Les tickets confiés à un agent de code (Claude Code par le runner local, ou GitHub Copilot) : chaque exécution, sa chronologie, les actions de l'agent qui attendent la décision de la personne qui a délégué, et le dossier de preuve de la mission. Ce dossier est un journal chaîné, ajouté et jamais modifié : chaque événement porte l'empreinte du précédent, et celle du dernier, posée sur `delivery_runs.evidence_root`, le scelle. Depuis TF-J2-7 (V135), le dossier tient à sa propre ligne, `mission_dossiers`, qui ne dépend que de l'espace et survit à l'issue ; ses sceaux signés (`mission_dossier_seals`), les textes gardés à côté de la chaîne (`mission_dossier_texts`) et les identifiants opaques des personnes (`mission_people`) l'accompagnent, et la base refuse de changer ou d'effacer un événement, un sceau ou la ligne du dossier : un dossier ne part qu'avec son espace. `delivery_run_reads` garde ce qu'une mission a lu par le serveur MCP, une ligne par outil (V142) : le nombre d'appels, et les textes du dehors que ses réponses ont rendus, chacun avec sa clé, d'où il vient et son niveau (`text` rendu en entier, `titles` vu par son titre seul).
 
-**11 tables** : `delivery_runs`, `delivery_run_events`, `delivery_run_approvals`, `delivery_run_approval_signatures`, `delivery_run_evidence`, `delivery_run_changes`, `delivery_run_commands`, `mission_dossiers`, `mission_dossier_seals`, `mission_dossier_texts`, `mission_people`.
+**12 tables** : `delivery_runs`, `delivery_run_events`, `delivery_run_approvals`, `delivery_run_approval_signatures`, `delivery_run_evidence`, `delivery_run_changes`, `delivery_run_commands`, `delivery_run_reads`, `mission_dossiers`, `mission_dossier_seals`, `mission_dossier_texts`, `mission_people`.
 
 ```mermaid
 erDiagram
@@ -780,6 +780,11 @@ erDiagram
     int8 run_id FK
     int8 requested_by FK
   }
+  delivery_run_reads {
+    int8 id PK
+    int8 run_id FK
+    varchar tool UK
+  }
   mission_dossiers {
     int8 run_id PK
     int8 workspace_id FK
@@ -816,6 +821,7 @@ erDiagram
   delivery_runs ||--|{ delivery_run_changes : "run_id / ON DELETE CASCADE"
   delivery_runs ||--|{ delivery_run_commands : "run_id / ON DELETE CASCADE"
   users ||--o{ delivery_run_commands : "requested_by / ON DELETE SET NULL"
+  delivery_runs ||--|{ delivery_run_reads : "run_id / ON DELETE CASCADE"
   workspaces ||--|{ mission_dossiers : "workspace_id / ON DELETE CASCADE"
   users ||--o{ mission_dossiers : "delegated_by / ON DELETE SET NULL"
   mission_dossiers ||--|{ mission_dossier_seals : "run_id / ON DELETE CASCADE"

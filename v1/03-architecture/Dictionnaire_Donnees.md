@@ -4,7 +4,7 @@ title: Dictionnaire de données
 doc_type: reference
 statut: active
 version: 2.0
-date: "23/12/2026"
+date: "27/12/2026"
 auteur: Pierre MICHEL
 tags: [architecture, donnees, dictionnaire, postgresql, e8]
 ---
@@ -14,8 +14,8 @@ tags: [architecture, donnees, dictionnaire, postgresql, e8]
 > **Document GÉNÉRÉ**, il ne se modifie pas à la main. Régénération :
 > `node scripts/generate-schema-docs.mjs`.
 >
-> Périmètre : **100 tables** métier, **1057 colonnes**, **184 clés étrangères**,
-> **136 migrations Flyway** appliquées. Introspection d'`information_schema` sur la base réelle.
+> Périmètre : **101 tables** métier, **1075 colonnes**, **185 clés étrangères**,
+> **137 migrations Flyway** appliquées. Introspection d'`information_schema` sur la base réelle.
 
 La colonne **ON DELETE** n'est renseignée que lorsqu'elle diffère du comportement par défaut.
 C'est une information de conception, pas un détail : elle dit si la suppression d'un parent
@@ -156,11 +156,11 @@ Le socle multi-tenant. Toute donnée métier est rattachée à un workspace, et 
 
 ## 4.2 Projets et Issues (coeur métier)
 
-Le domaine que le cahier des charges décrit : les tâches, leur affectation, la charge et les compétences qui la conditionnent.
+Le domaine que le cahier des charges décrit : les tâches, leur affectation, la charge et les compétences qui la conditionnent. Chaque texte qu'un agent peut lire dit d'où il vient (ADR-032, V140 et V142), par un niveau, du moins sûr au plus sûr : `TEXT` (un agent l'a écrit, un import l'a apporté, ou un modèle l'a rédigé depuis un tel texte), `TITLES` (un modèle l'a rédigé depuis des titres ou des noms seuls, dont l'un était marqué), `PEOPLE` (des personnes l'ont écrit). Seul le serveur le pose, et il ne descend jamais : une personne qui modifie un texte garde sa marque, et une approbation ne l'efface pas. Une issue le dit par `written_by_agent` (`TEXT`) et `text_from_titles` (`TITLES`), lus ensemble, et `imported_from` nomme l'outil d'où elle vient ; un commentaire par `written_by_agent` ; une ligne de liste à cocher et un projet par `origin`. `spec_draft_origin` garde le pire niveau des brouillons de spec rédigés depuis la dernière approbation : l'approbation le donne à ses copies (la note, la description, la liste à cocher), `TEXT` sans brouillon connu, puis le remet à null. Le run qui a écrit un texte (`text_written_by_run_id`, `written_by_run_id`) n'est posé que si le texte n'avait aucune marque d'agent ou portait déjà ce run ; sinon il est vidé. Sans clé étrangère : la mission de ce run ne compte pas ce qu'elle seule a écrit, toute autre mission le compte comme un contenu du dehors.
 
 ### `projects`
 
-16 colonnes · 2 clé(s) étrangère(s).
+17 colonnes · 2 clé(s) étrangère(s).
 
 | Colonne | Type | Nullable | Clés | Défaut | ON DELETE |
 |---|---|:--:|---|---|---|
@@ -180,6 +180,7 @@ Le domaine que le cahier des charges décrit : les tâches, leur affectation, la
 | `repo_provider` | varchar(30) | oui |  |  |  |
 | `repo_full_name` | varchar(255) | oui |  |  |  |
 | `test_command` | varchar(500) | oui |  |  |  |
+| `origin` | varchar(10) | non |  | `'PEOPLE'::character varying` |  |
 
 ### `project_members`
 
@@ -231,7 +232,7 @@ Le domaine que le cahier des charges décrit : les tâches, leur affectation, la
 
 ### `issues`
 
-24 colonnes · 7 clé(s) étrangère(s).
+27 colonnes · 7 clé(s) étrangère(s).
 
 | Colonne | Type | Nullable | Clés | Défaut | ON DELETE |
 |---|---|:--:|---|---|---|
@@ -259,6 +260,9 @@ Le domaine que le cahier des charges décrit : les tâches, leur affectation, la
 | `assignment_assigned_by_id` | int8 | oui | FK → `users.id` |  | SET NULL |
 | `imported_from` | varchar(64) | oui |  |  |  |
 | `written_by_agent` | bool | non |  | `false` |  |
+| `text_from_titles` | bool | non |  | `false` |  |
+| `text_written_by_run_id` | int8 | oui |  |  |  |
+| `spec_draft_origin` | varchar(10) | oui |  |  |  |
 
 ### `issue_statuses`
 
@@ -291,7 +295,7 @@ Le domaine que le cahier des charges décrit : les tâches, leur affectation, la
 
 ### `issue_comments`
 
-10 colonnes · 2 clé(s) étrangère(s).
+11 colonnes · 2 clé(s) étrangère(s).
 
 | Colonne | Type | Nullable | Clés | Défaut | ON DELETE |
 |---|---|:--:|---|---|---|
@@ -305,6 +309,7 @@ Le domaine que le cahier des charges décrit : les tâches, leur affectation, la
 | `via` | varchar(60) | oui |  |  |  |
 | `model` | varchar(128) | oui |  |  |  |
 | `written_by_agent` | bool | non |  | `false` |  |
+| `written_by_run_id` | int8 | oui |  |  |  |
 
 ### `issue_activity`
 
@@ -324,7 +329,7 @@ Le domaine que le cahier des charges décrit : les tâches, leur affectation, la
 
 ### `issue_checklist_items`
 
-7 colonnes · 1 clé(s) étrangère(s).
+9 colonnes · 1 clé(s) étrangère(s).
 
 | Colonne | Type | Nullable | Clés | Défaut | ON DELETE |
 |---|---|:--:|---|---|---|
@@ -335,6 +340,8 @@ Le domaine que le cahier des charges décrit : les tâches, leur affectation, la
 | `position` | int4 | non |  | `0` |  |
 | `created_at` | timestamp | non |  | `now()` |  |
 | `updated_at` | timestamp | non |  | `now()` |  |
+| `origin` | varchar(10) | non |  | `'PEOPLE'::character varying` |  |
+| `written_by_run_id` | int8 | oui |  |  |  |
 
 ### `issue_relations`
 
@@ -494,11 +501,11 @@ Le domaine que le cahier des charges décrit : les tâches, leur affectation, la
 
 ## 4.3 IA, affectation intelligente et graphe de connaissances
 
-Le moteur d'affectation et sa mémoire. `knowledge_nodes` porte les vecteurs d'embedding utilisés par la recherche sémantique. Le choix du modèle, ce que sait faire chaque modèle et le banc des modèles, avec ses essais à l'aveugle, sont gardés ici aussi.
+Le moteur d'affectation et sa mémoire. `knowledge_nodes` porte les vecteurs d'embedding utilisés par la recherche sémantique, et le niveau de chaque note (`origin`, V142) : une note importée, ou rédigée par un modèle depuis un texte du dehors, est `TEXT` ; la note d'un cycle dont un titre est marqué est `TITLES` ; une note que l'ingestion réécrit en entier prend le niveau de ses nouvelles entrées. Ce que Cortex écrit prend le pire niveau de ce que sa réponse a lu, l'historique compris : la clé `origin` de `ai_message.reading` le garde pour une réponse, `ai_conversation.summary_origin` pour le résumé d'une conversation, `decision_brief.origin` pour le brief d'une analyse, que l'issue d'une priorité acceptée prend. Un résumé ou un brief d'avant V142 (null) compte comme un contenu du dehors. Le choix du modèle, ce que sait faire chaque modèle et le banc des modèles, avec ses essais à l'aveugle, sont gardés ici aussi.
 
 ### `ai_conversation`
 
-11 colonnes · 3 clé(s) étrangère(s).
+12 colonnes · 3 clé(s) étrangère(s).
 
 | Colonne | Type | Nullable | Clés | Défaut | ON DELETE |
 |---|---|:--:|---|---|---|
@@ -513,6 +520,7 @@ Le moteur d'affectation et sa mémoire. `knowledge_nodes` porte les vecteurs d'e
 | `summary` | text | oui |  |  |  |
 | `summary_upto_id` | int8 | oui |  |  |  |
 | `project_id` | int8 | oui | FK → `projects.id` |  | SET NULL |
+| `summary_origin` | varchar(10) | oui |  |  |  |
 
 ### `ai_message`
 
@@ -642,7 +650,7 @@ Le moteur d'affectation et sa mémoire. `knowledge_nodes` porte les vecteurs d'e
 
 ### `knowledge_nodes`
 
-21 colonnes · 3 clé(s) étrangère(s).
+22 colonnes · 3 clé(s) étrangère(s).
 
 | Colonne | Type | Nullable | Clés | Défaut | ON DELETE |
 |---|---|:--:|---|---|---|
@@ -667,6 +675,7 @@ Le moteur d'affectation et sa mémoire. `knowledge_nodes` porte les vecteurs d'e
 | `embedding` | vector | oui |  |  |  |
 | `parent_node_id` | int8 | oui | FK → `knowledge_nodes.id` |  | SET NULL |
 | `embedding_model` | varchar(120) | oui |  |  |  |
+| `origin` | varchar(10) | non |  | `'PEOPLE'::character varying` |  |
 
 ### `knowledge_edges`
 
@@ -708,7 +717,7 @@ Le moteur d'affectation et sa mémoire. `knowledge_nodes` porte les vecteurs d'e
 
 ### `decision_brief`
 
-16 colonnes · 2 clé(s) étrangère(s).
+17 colonnes · 2 clé(s) étrangère(s).
 
 | Colonne | Type | Nullable | Clés | Défaut | ON DELETE |
 |---|---|:--:|---|---|---|
@@ -728,6 +737,7 @@ Le moteur d'affectation et sa mémoire. `knowledge_nodes` porte les vecteurs d'e
 | `updated_at` | timestamp | non |  | `CURRENT_TIMESTAMP` |  |
 | `created_by` | varchar(255) | oui |  |  |  |
 | `updated_by` | varchar(255) | oui |  |  |  |
+| `origin` | varchar(10) | oui |  |  |  |
 
 ### `decision_priority`
 
@@ -1437,7 +1447,7 @@ Pages de documentation collaborative, composition du tableau de bord par utilisa
 
 ## 4.8 Délégation aux agents de code
 
-Les tickets confiés à un agent de code (Claude Code par le runner local, ou GitHub Copilot) : chaque exécution, sa chronologie, les actions de l'agent qui attendent la décision de la personne qui a délégué, et le dossier de preuve de la mission. Ce dossier est un journal chaîné, ajouté et jamais modifié : chaque événement porte l'empreinte du précédent, et celle du dernier, posée sur `delivery_runs.evidence_root`, le scelle. Depuis TF-J2-7 (V135), le dossier tient à sa propre ligne, `mission_dossiers`, qui ne dépend que de l'espace et survit à l'issue ; ses sceaux signés (`mission_dossier_seals`), les textes gardés à côté de la chaîne (`mission_dossier_texts`) et les identifiants opaques des personnes (`mission_people`) l'accompagnent, et la base refuse de changer ou d'effacer un événement, un sceau ou la ligne du dossier : un dossier ne part qu'avec son espace.
+Les tickets confiés à un agent de code (Claude Code par le runner local, ou GitHub Copilot) : chaque exécution, sa chronologie, les actions de l'agent qui attendent la décision de la personne qui a délégué, et le dossier de preuve de la mission. Ce dossier est un journal chaîné, ajouté et jamais modifié : chaque événement porte l'empreinte du précédent, et celle du dernier, posée sur `delivery_runs.evidence_root`, le scelle. Depuis TF-J2-7 (V135), le dossier tient à sa propre ligne, `mission_dossiers`, qui ne dépend que de l'espace et survit à l'issue ; ses sceaux signés (`mission_dossier_seals`), les textes gardés à côté de la chaîne (`mission_dossier_texts`) et les identifiants opaques des personnes (`mission_people`) l'accompagnent, et la base refuse de changer ou d'effacer un événement, un sceau ou la ligne du dossier : un dossier ne part qu'avec son espace. `delivery_run_reads` garde ce qu'une mission a lu par le serveur MCP, une ligne par outil (V142) : le nombre d'appels, et les textes du dehors que ses réponses ont rendus, chacun avec sa clé, d'où il vient et son niveau (`text` rendu en entier, `titles` vu par son titre seul).
 
 ### `delivery_runs`
 
@@ -1600,6 +1610,20 @@ Les tickets confiés à un agent de code (Claude Code par le runner local, ou Gi
 | `created_at` | timestamp | non |  |  |  |
 | `taken_at` | timestamp | oui |  |  |  |
 | `ended_at` | timestamp | oui |  |  |  |
+
+### `delivery_run_reads`
+
+7 colonnes · 1 clé(s) étrangère(s).
+
+| Colonne | Type | Nullable | Clés | Défaut | ON DELETE |
+|---|---|:--:|---|---|---|
+| `id` | int8 | non | PK | `nextval('delivery_run_reads_id_seq'::reg` |  |
+| `run_id` | int8 | non | FK → `delivery_runs.id`, UK |  | CASCADE |
+| `tool` | varchar(64) | non | UK |  |  |
+| `calls` | int4 | non |  | `0` |  |
+| `origins` | jsonb | non |  | `'[]'::jsonb` |  |
+| `created_at` | timestamp | non |  |  |  |
+| `updated_at` | timestamp | non |  |  |  |
 
 ### `mission_dossiers`
 
