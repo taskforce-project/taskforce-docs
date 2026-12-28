@@ -665,9 +665,12 @@ qui ne peut pas aboutir.
 - **Deux interrupteurs qui vont ensemble** : celui de la coque (`desktop/src/online-accounts.ts`,
   `PRODUCTION_ACCOUNTS`, faux ; `TF_DESKTOP_ACCOUNTS=1` l'allume dans un build de développement, jamais dans l'app
   installée), et celui de l'interface, figé à sa construction (`NEXT_PUBLIC_ACCOUNTS=true`,
-  `frontend/lib/desktop-accounts.ts`). La coque dit le sien à la fenêtre (`accounts` du pont). Il faut les deux : un
-  seul manque, tout reste éteint. La webapp garde sa connexion. Le kit d'essai du paiement allume les deux.
-- **Éteints, rien ne part chez nous** : ni relecture du compte ni demande de licence au lancement ni plus tard, ni
+  `frontend/lib/desktop-accounts.ts`). La coque dit le sien à la fenêtre (`accounts` du pont). L'interface ne montre les
+  comptes qu'avec les deux ; ce que la coque demande au service ne suit que le sien. L'app publiée les garde égaux :
+  le workflow de publication pose `NEXT_PUBLIC_ACCOUNTS`, et un essai l'exige égal à `PRODUCTION_ACCOUNTS`. La
+  webapp garde sa connexion. Le kit d'essai du paiement allume les deux.
+- **Éteints, rien ne part vers un serveur de TaskForce** (les mises à jour viennent des releases GitHub ; GitHub et
+  les IA choisies par la personne restent joints) : ni relecture du compte ni demande de licence au lancement ni plus tard, ni
   photo du compte, ni prix, paiement ou portail, ni connexion, déconnexion ou révocation. La coque refuse ces gestes
   même si la fenêtre les demande. Une licence déjà gardée sur le poste ne se renouvelle pas ; sans clé publique dans
   l'app (§5.11), chaque poste est de toute façon sur l'usage gratuit. Le contrôle de l'émetteur au lancement reste : un
@@ -675,8 +678,9 @@ qui ne peut pas aboutir.
 - **Aucun travail ne reste fermé** : au lancement, le profil relié à un compte s'ouvre comme hors ligne, sans
   question, avec le compte qu'il garde. Depuis Réglages > Account, un autre travail relié à un compte s'ouvre après
   une confirmation qui nomme le compte et dit que le travail reste sur cet ordinateur ; il s'ouvre sans connexion
-  (`settings.switchProfile`) : le lien du profil, sa session et ses secrets sont gardés, le compte du moment se
-  détache, rien ne s'efface. Un travail sans compte s'ouvre sous son nom, comme avant. Comptes allumés, la règle ne
+  (`settings.switchProfile`) : le travail et les liens restent, le compte du moment se détache, et la session du
+  travail quitté s'oublie, comme à une déconnexion. Au retour des comptes, la personne se reconnecte, et ces anciennes
+  sessions sont à fermer côté service. Un travail sans compte s'ouvre sous son nom, comme avant. Comptes allumés, la règle ne
   change pas : un travail relié ne s'ouvre qu'en se connectant à son compte.
 - **Ce que la personne voit** : l'accueil ne propose que de commencer avec un nom ; quand une version d'avant a laissé
   du travail sur le poste, il dit où écrire pour le rouvrir (contact@taskforce-project.fr). Réglages > Account dit
