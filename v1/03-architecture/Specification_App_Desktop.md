@@ -28,8 +28,9 @@ récupération du compte ; lots D.3, D.6 et D.8 en cours)
 
 ## 0. En bref
 
-- Une app desktop pour Windows, macOS et Linux, sur le modèle de Claude Desktop : un compte TaskForce gratuit pour se
-  connecter (hébergé), aucun serveur pour les projets, données sur le disque, IA locale (Ollama) ou par clé d'API.
+- Une app desktop pour Windows, macOS et Linux, sur le modèle de Claude Desktop : aucun serveur pour les projets,
+  données sur le disque, IA locale (Ollama) ou par clé d'API. Le compte TaskForce est facultatif, et les comptes en
+  ligne sont éteints tant que le service de comptes n'est pas en ligne (§5.12).
 - Même code que la webapp : un profil `desktop` remplace les briques serveur par des équivalents locaux.
 - Architecture visée : coque Electron, front Next.js et backend Spring Boot existants lancés en local, base PostgreSQL
   embarquée. Claude Code est lancé directement par l'app.
@@ -655,6 +656,36 @@ partie A) reçoit une licence, que l'app vérifie sans réseau.
   chaque poste reste sur l'usage gratuit.
 - **Ce qu'elle ouvre** : pour l'instant, l'affichage de l'offre et ses avis ; les fonctions d'équipe (validations
   par une autre personne, règles partagées) arrivent avec les lots suivants.
+
+### 5.12 Les comptes en ligne, éteints pour l'instant (28/12/2026)
+
+Tant que le service de comptes n'est pas en ligne, l'app ne l'appelle jamais, et aucun écran ne mène à une connexion
+qui ne peut pas aboutir.
+
+- **Deux interrupteurs qui vont ensemble** : celui de la coque (`desktop/src/online-accounts.ts`,
+  `PRODUCTION_ACCOUNTS`, faux ; `TF_DESKTOP_ACCOUNTS=1` l'allume dans un build de développement, jamais dans l'app
+  installée), et celui de l'interface, figé à sa construction (`NEXT_PUBLIC_ACCOUNTS=true`,
+  `frontend/lib/desktop-accounts.ts`). La coque dit le sien à la fenêtre (`accounts` du pont). Il faut les deux : un
+  seul manque, tout reste éteint. La webapp garde sa connexion. Le kit d'essai du paiement allume les deux.
+- **Éteints, rien ne part chez nous** : ni relecture du compte ni demande de licence au lancement ni plus tard, ni
+  photo du compte, ni prix, paiement ou portail, ni connexion, déconnexion ou révocation. La coque refuse ces gestes
+  même si la fenêtre les demande. Une licence déjà gardée sur le poste ne se renouvelle pas ; sans clé publique dans
+  l'app (§5.11), chaque poste est de toute façon sur l'usage gratuit. Le contrôle de l'émetteur au lancement reste : un
+  compte d'un autre service de comptes se détache, comme comptes allumés.
+- **Aucun travail ne reste fermé** : au lancement, le profil relié à un compte s'ouvre comme hors ligne, sans
+  question, avec le compte qu'il garde. Depuis Réglages > Account, un autre travail relié à un compte s'ouvre après
+  une confirmation qui nomme le compte et dit que le travail reste sur cet ordinateur ; il s'ouvre sans connexion
+  (`settings.switchProfile`) : le lien du profil, sa session et ses secrets sont gardés, le compte du moment se
+  détache, rien ne s'efface. Un travail sans compte s'ouvre sous son nom, comme avant. Comptes allumés, la règle ne
+  change pas : un travail relié ne s'ouvre qu'en se connectant à son compte.
+- **Ce que la personne voit** : l'accueil ne propose que de commencer avec un nom ; quand une version d'avant a laissé
+  du travail sur le poste, il dit où écrire pour le rouvrir (contact@taskforce-project.fr). Réglages > Account dit
+  « TaskForce works on this computer without an account. Using it with a team, or have a question? Write to us at
+  contact@taskforce-project.fr. », et l'adresse d'un travail relié, en lecture seule ; ni « Manage account online » ni
+  « Sign out ». Le menu du compte n'a ni « Sign in » ni « Log out ». La carte de l'offre fait comme sans compte et
+  n'annonce pas d'offre d'équipe.
+- **Ce qui part encore en ligne** : l'adresse du service que le backend donne aux connecteurs MCP
+  (`TF_DESKTOP_HOSTED_API_URL`, le document client de ces connexions) ; elle doit passer par le site.
 
 ## 6. Smart Assign sur le desktop
 
