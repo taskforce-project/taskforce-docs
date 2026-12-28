@@ -295,14 +295,19 @@ base, le dépôt et sa visibilité), et offre « Push and open the pull request 
 serveur garde la pull request montrée et son empreinte, qu'il calcule sur ce qu'il garde ; le dossier en garde le titre
 et le corps à côté de la chaîne. La demande de la pull request cite cet accord, et le serveur la passe sans carte quand
 l'accord est de ce run, que la mission tourne, qu'il accorde la poussée et la pull request et n'a encore rien couvert,
-que les faits sont ceux de la poussée à l'action près, sur un dépôt privé, que l'empreinte est la même et que les règles
-ne demandent que la personne qui a délégué ; sinon, elle se demande comme une autre, et le dossier dit pourquoi. Une
-poussée que d'autres personnes accordent ne couvre rien. Le runner ne pousse que vers le dépôt de la pull request,
-relit le commit que le dépôt a pour la branche avant de l'ouvrir, et relit sa tête après : si ce n'est pas le commit
+que les faits sont ceux de la poussée à l'action près, à la visibilité que la personne a vue, privée ou publique, sur le
+dépôt du projet, que l'empreinte est la même et que les règles ne demandent que la personne qui a délégué ; sinon, elle
+se demande comme une autre, et le dossier dit pourquoi. Une poussée que d'autres personnes accordent ne couvre rien, ni
+une poussée à une visibilité inconnue, ni une poussée dont les règles refusent la pull request : la carte ne propose
+alors pas « Push and open », et le runner fait le même calcul avant de la composer. Sur un dépôt public, la carte dit à
+côté des boutons que tout le monde lira la pull request, avec le résumé de l'agent et la sortie des tests. Le runner
+pousse le commit que la carte a montré, ne pousse que vers le dépôt de la pull request, relit la visibilité juste avant
+de l'ouvrir (changée, la pull request se redemande), relit le commit que le dépôt a pour la branche avant de l'ouvrir, et relit sa tête après : si ce n'est pas le commit
 poussé, il ne la ferme jamais, le dit tout de suite avec le lien, et le dossier le garde. Le texte qui part sur GitHub
 est inerte : ni balise, ni image qui se charge, ni lien dont la cible se cache sous un libellé, ni mention, ni
 référence, ni caractère qui ne se voit pas ou retourne le sens de la ligne ; le titre et les messages des commits
-cassent d'un espace les références qu'une fusion lirait.
+cassent d'un espace les références qu'une fusion lirait et les mentions, et une ligne `Co-authored-by:` que l'agent écrit
+tombe.
 
 **L'agent coche sa propre issue sans demander** (V143). Cocher une ligne de la liste de l'issue de la mission ne sort
 pas de TaskForce : le socle 2 la compte comme une écriture du bac à sable, jamais trois à la fois, en mission stricte
