@@ -4,7 +4,7 @@ title: Dictionnaire de données
 doc_type: reference
 statut: active
 version: 2.0
-date: "27/12/2026"
+date: "28/12/2026"
 auteur: Pierre MICHEL
 tags: [architecture, donnees, dictionnaire, postgresql, e8]
 ---
@@ -14,8 +14,8 @@ tags: [architecture, donnees, dictionnaire, postgresql, e8]
 > **Document GÉNÉRÉ**, il ne se modifie pas à la main. Régénération :
 > `node scripts/generate-schema-docs.mjs`.
 >
-> Périmètre : **101 tables** métier, **1075 colonnes**, **185 clés étrangères**,
-> **137 migrations Flyway** appliquées. Introspection d'`information_schema` sur la base réelle.
+> Périmètre : **101 tables** métier, **1082 colonnes**, **185 clés étrangères**,
+> **138 migrations Flyway** appliquées. Introspection d'`information_schema` sur la base réelle.
 
 La colonne **ON DELETE** n'est renseignée que lorsqu'elle diffère du comportement par défaut.
 C'est une information de conception, pas un détail : elle dit si la suppression d'un parent
@@ -329,7 +329,7 @@ Le domaine que le cahier des charges décrit : les tâches, leur affectation, la
 
 ### `issue_checklist_items`
 
-9 colonnes · 1 clé(s) étrangère(s).
+11 colonnes · 1 clé(s) étrangère(s).
 
 | Colonne | Type | Nullable | Clés | Défaut | ON DELETE |
 |---|---|:--:|---|---|---|
@@ -342,6 +342,8 @@ Le domaine que le cahier des charges décrit : les tâches, leur affectation, la
 | `updated_at` | timestamp | non |  | `now()` |  |
 | `origin` | varchar(10) | non |  | `'PEOPLE'::character varying` |  |
 | `written_by_run_id` | int8 | oui |  |  |  |
+| `checked_by_run_id` | int8 | oui |  |  |  |
+| `unchecked_by_person` | bool | non |  | `false` |  |
 
 ### `issue_relations`
 
@@ -1519,7 +1521,7 @@ Les tickets confiés à un agent de code (Claude Code par le runner local, ou Gi
 
 ### `delivery_run_approvals`
 
-21 colonnes · 2 clé(s) étrangère(s).
+26 colonnes · 2 clé(s) étrangère(s).
 
 | Colonne | Type | Nullable | Clés | Défaut | ON DELETE |
 |---|---|:--:|---|---|---|
@@ -1544,6 +1546,11 @@ Les tickets confiés à un agent de code (Claude Code par le runner local, ou Gi
 | `signatures` | int4 | non |  | `1` |  |
 | `separate_roles` | bool | non |  | `false` |  |
 | `binding` | bool | non |  | `false` |  |
+| `covers` | varchar(32) | oui |  |  |  |
+| `choice` | varchar(16) | oui |  |  |  |
+| `delivery` | jsonb | oui |  |  |  |
+| `covered_by` | int8 | oui |  |  |  |
+| `used_at` | timestamp | oui |  |  |  |
 
 ### `delivery_run_approval_signatures`
 

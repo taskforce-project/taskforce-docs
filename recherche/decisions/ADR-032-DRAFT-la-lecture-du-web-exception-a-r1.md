@@ -249,8 +249,9 @@ compose. Dans le doute, `untrusted` entier, et une note dont on ne sait pas qu'e
 un texte entier. Chaque réponse du serveur MCP le dit (`outside`, au premier niveau de son texte JSON : la clé de chaque
 texte, d'où il vient, rendu en entier ou par son titre), et chaque outil est classé selon ce qu'il rend : un outil non
 classé rend du dehors, comme une réponse d'une autre forme que celle de son outil. `list_issues` et `list_my_issues` ne
-rendent que les titres. Une issue rend aussi le nom de son projet et le titre de son parent : chacun compte en titre
-quand il vient du dehors. Un titre ou un nom du dehors lu seul (une liste, une note vue par son titre, le nom d'un
+rendent que les titres. Une issue rend aussi le nom de son projet, ceux que son projet donne (son statut, ses
+étiquettes) et le titre de son parent : chacun compte en titre quand il vient du dehors, dans une liste comme dans
+`list_issue_statuses`. Un titre ou un nom du dehors lu seul (une liste, une note vue par son titre, le nom d'un
 projet, le titre d'un parent, le projet dans le brief, que la réclamation marque) est coupé à 120 caractères ; un titre
 de personnes et celui de l'issue de la mission restent entiers. `brain_search` montre une note du
 dehors à sa place dans le classement, par son titre, son type et sa date, avec une phrase qui dit pourquoi son texte
@@ -287,13 +288,36 @@ celle d'un projet n'est pas montrée, et le nom d'un projet jamais. La demande d
 l'essai prennent les mêmes mots. La carte du brouillon d'issue montre aussi la raison, et la conversation défile pour
 que les boutons d'une carte qui arrive soient en vue (R161, sur #598).
 
+**Une livraison, un accord** (V143). Quand la poussée d'une mission se demande et qu'une pull request la suivra, la
+personne accorde en une fois la poussée et la pull request telle qu'elle partira : la carte montre son titre et son
+corps en entier, les caractères qui ne se voient pas marqués par leur code, puis ce que le runner déclare (le commit, la
+base, le dépôt et sa visibilité), et offre « Push and open the pull request », « Push only » ou « Don't push ». Le
+serveur garde la pull request montrée et son empreinte, qu'il calcule sur ce qu'il garde ; le dossier en garde le titre
+et le corps à côté de la chaîne. La demande de la pull request cite cet accord, et le serveur la passe sans carte quand
+l'accord est de ce run, que la mission tourne, qu'il accorde la poussée et la pull request et n'a encore rien couvert,
+que les faits sont ceux de la poussée à l'action près, sur un dépôt privé, que l'empreinte est la même et que les règles
+ne demandent que la personne qui a délégué ; sinon, elle se demande comme une autre, et le dossier dit pourquoi. Une
+poussée que d'autres personnes accordent ne couvre rien. Le runner ne pousse que vers le dépôt de la pull request,
+relit le commit que le dépôt a pour la branche avant de l'ouvrir, et relit sa tête après : si ce n'est pas le commit
+poussé, il ne la ferme jamais, le dit tout de suite avec le lien, et le dossier le garde. Le texte qui part sur GitHub
+est inerte : ni balise, ni image qui se charge, ni lien dont la cible se cache sous un libellé, ni mention, ni
+référence, ni caractère qui ne se voit pas ou retourne le sens de la ligne ; le titre et les messages des commits
+cassent d'un espace les références qu'une fusion lirait.
+
+**L'agent coche sa propre issue sans demander** (V143). Cocher une ligne de la liste de l'issue de la mission ne sort
+pas de TaskForce : le socle 2 la compte comme une écriture du bac à sable, jamais trois à la fois, en mission stricte
+aussi. Décocher, ou cocher une ligne d'une autre issue, reste une sortie réversible. La ligne garde la mission qui l'a
+cochée, et la fiche le montre ; une ligne qu'une personne a décochée ne se recoche que par une personne. Le socle 2 est
+figé à partir de la sortie qui le publie : ce qu'il permettra de plus prendra un nouveau numéro. Une preuve faite avec
+une version de TaskForce se vérifie avec cette version ou une plus récente.
+
 - `[LIMITE]` Un jeton personnel sur l'API REST écrit comme la personne : seuls le serveur MCP de TaskForce et la session
   déléguée d'une mission marquent ce qu'un agent écrit.
 - `[LIMITE]` Les tâches et les commentaires écrits avant la marque (V140) ne la portent pas.
 - `[LIMITE]` Une personne qui répond « le mien » pour le fichier de quelqu'un d'autre en garde les niveaux ; sa réponse
   est gardée.
-- `[LIMITE]` La note d'un cycle compte en titre et se montre entière : c'est une synthèse qu'un modèle a faite depuis
-  des titres.
+- `[LIMITE]` La note d'un cycle compte en titre : c'est une synthèse qu'un modèle a faite depuis des titres, chacun
+  coupé à 120 caractères quand il vient du dehors.
 - `[LIMITE]` Les deux listes des sosies sont celles de Chromium : un mot qu'elles ne tiennent pas n'est signalé que
   s'il mêle des alphabets.
 - `[LIMITE]` Hors d'une adresse écrite avec son schéma, une étiquette se juge mot par mot : deux mots d'une écriture

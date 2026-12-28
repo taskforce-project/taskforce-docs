@@ -4,7 +4,7 @@ title: "Modèle de données : MCD / MLD (MERISE)"
 doc_type: reference
 statut: active
 version: 2.0
-date: "27/12/2026"
+date: "28/12/2026"
 auteur: Pierre MICHEL
 tags: [architecture, donnees, mcd, mld, merise, erd, postgresql, flyway, e8]
 ---
@@ -22,8 +22,8 @@ tags: [architecture, donnees, mcd, mld, merise, erd, postgresql, flyway, e8]
 
 ## 1. Périmètre et méthode
 
-- **101 tables** métier (hors `flyway_schema_history`), **1075 colonnes**, **185 clés étrangères**.
-- **137 migrations Flyway** appliquées avec succès.
+- **101 tables** métier (hors `flyway_schema_history`), **1082 colonnes**, **185 clés étrangères**.
+- **138 migrations Flyway** appliquées avec succès.
 - **MERISE** : le MCD (§3) décrit les domaines et leur poids ; le MLD (§4) est le schéma relationnel
   réel, table par table. Le MPD (physique) est PostgreSQL 18 avec l'extension pgvector.
 - Diagrammes en **Mermaid**, rendus nativement par GitHub et Obsidian.
