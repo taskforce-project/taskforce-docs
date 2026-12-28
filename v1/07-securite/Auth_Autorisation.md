@@ -193,9 +193,13 @@ externe. Deux endpoints publics (`OAuthLoginController`, préfixe `/api/auth/oau
   d'échec de l'app n'en fait un bouton que pour ce refus. La même règle vaut en ligne et en auto-hébergement.
 - **Le premier lien vers un compte se confirme par son mot de passe** : une identité GitHub ou Google ne rejoint
   jamais seule un compte de même adresse. Keycloak le demande (« Account already exists »), puis demande le mot de
-  passe de ce compte, dans le navigateur qui veut le lien (« Enter the password of your TaskForce account to link it
-  with GitHub. », `federatedIdentityConfirmReauthenticateMessage` du thème) : seul ce mot de passe les joint, et
-  aucun e-mail. Le même chemin vaut avec ou sans serveur d'e-mails. La protection de Keycloak contre les essais
+  passe de ce compte, dans le navigateur qui veut le lien : seul ce mot de passe les joint, et aucun e-mail. La page
+  du mot de passe (`login.ftl` du thème) a son titre, « Confirm your TaskForce account », et une ligne fixe qui reste
+  après une erreur : « Enter your TaskForce password, not your GitHub or Google one. » L'encadré d'information de
+  Keycloak, qui dirait la même chose, n'y est pas montré ; une erreur l'est. L'adresse du compte se lit sans se
+  changer, sur un fond atténué, et le curseur va au mot de passe ; un mauvais mot de passe se dit sous lui (« That
+  isn't the password of this TaskForce account. »). La seule suite est le mot de passe, son bouton « Link account »,
+  ou « Forgot password? » : ni GitHub, ni Google, ni « Remember me ». Le même chemin vaut avec ou sans serveur d'e-mails. La protection de Keycloak contre les essais
   répétés couvre cette page (cinq mauvais mots de passe ferment le compte un moment). Son « Forgot password? » mène à
   celui de TaskForce (`login.ftl` du thème, quand le realm n'a pas le sien) ; au retour, une nouvelle connexion par
   le fournisseur relie avec le nouveau mot de passe. Une personne déjà liée se connecte sans aucune page. GitHub
@@ -225,7 +229,8 @@ externe. Deux endpoints publics (`OAuthLoginController`, préfixe `/api/auth/oau
   son mot de passe, qui reste ; ses liens vers GitHub ou Google partent et ses autres sessions se ferment (celle de
   la connexion reste, nommée par son `sid`). **Avec un serveur de courrier**, ce mot de passe n'ouvre rien : la
   connexion dit « Your account needs one more step. Reset your password to finish setting it up. » (`next` :
-  `reset`, aussi sur `POST /api/auth/login`), sans rien créer ni changer ; « Mot de passe oublié » prouve
+  `reset`, aussi sur `POST /api/auth/login`), sans rien créer ni changer ; la phrase et son bouton « Reset password »
+  restent sur la page, sous le mot de passe, tant que l'adresse ne change pas ; « Mot de passe oublié » prouve
   l'adresse par son code, ne garde que le nouveau mot de passe (liens et autres identifiants de Keycloak partent, les
   sessions se ferment) et finit le compte. Une inscription sans serveur de
   courrier qui reprend un compte non confirmé lui retire ses liens. « Mot de passe oublié » sur un compte dont
@@ -254,7 +259,9 @@ contrôle `email_verified`), `AuthService.login()` et `resetPassword()`, `shared
 *Keycloak - First sign-in*), sur un Keycloak jetable avec un faux GitHub, un faux fournisseur comme Google et un faux
 serveur d'e-mails : les trois fichiers de realm, le realm tel que son fichier le fait, une personne sans compte
 refusée sans rien créer, un compte créé par l'adresse puis joint par l'e-mail, un fournisseur ajouté sur le flow de
-Keycloak, et un realm installé avant ce flow, amené à la règle par `kc-setup.sh`.
+Keycloak, et un realm installé avant ce flow, amené à la règle par `kc-setup.sh`. En anglais comme en français,
+aucune page ne montre « Keycloak », ni par ses mots ni par son logo, et les textes français du thème ont chaque clé
+des textes anglais.
 
 ---
 

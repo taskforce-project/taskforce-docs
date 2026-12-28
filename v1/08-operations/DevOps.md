@@ -59,7 +59,8 @@ appliquée live et **rejouable** par **`ops/kc-setup.sh`** (idempotent, secrets 
   la page du mot de passe (son « Forgot password? » mène à celui de TaskForce), et, sans compte, « No TaskForce account uses
   {adresse} yet » avec « Back to TaskForce » vers `/auth/login` (thème, qui échappe l'adresse). Une personne déjà liée
   n'en voit aucune. Ces pages disent « TaskForce », « GitHub » et « Google » : `kc-setup.sh` pose ces
-  noms sur un realm installé, sauf un nom qu'un administrateur a choisi. Les fichiers de
+  noms sur un realm installé, sauf un nom qu'un administrateur a choisi. Leur tête dit « TaskForce » en français
+  comme en anglais (`loginTitle` et `loginTitleHtml` du thème), et aucune ne montre le nom ni le logo de Keycloak. Les fichiers de
   realm portent le flow ; `kc-setup.sh` l'applique à un realm déjà installé, et ferme la page d'inscription de
   Keycloak (`registrationAllowed=false`) : on s'inscrit par TaskForce. Essayé par `ops/check-first-login.sh`
   (CI : *Keycloak - First sign-in*).
