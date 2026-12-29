@@ -679,15 +679,35 @@ qui ne peut pas aboutir.
   question, avec le compte qu'il garde. Depuis Réglages > Account, un autre travail relié à un compte s'ouvre après
   une confirmation qui nomme le compte et dit que le travail reste sur cet ordinateur ; il s'ouvre sans connexion
   (`settings.switchProfile`) : le travail et les liens restent, le compte du moment se détache, et la session du
-  travail quitté s'oublie, comme à une déconnexion. Au retour des comptes, la personne se reconnecte, et ces anciennes
-  sessions sont à fermer côté service. Un travail sans compte s'ouvre sous son nom, comme avant. Comptes allumés, la règle ne
-  change pas : un travail relié ne s'ouvre qu'en se connectant à son compte.
-- **Ce que la personne voit** : l'accueil ne propose que de commencer avec un nom ; quand une version d'avant a laissé
-  du travail sur le poste, il dit où écrire pour le rouvrir (contact@taskforce-project.fr). Réglages > Account dit
-  « TaskForce works on this computer without an account. Using it with a team, or have a question? Write to us at
-  contact@taskforce-project.fr. », et l'adresse d'un travail relié, en lecture seule ; ni « Manage account online » ni
-  « Sign out ». Le menu du compte n'a ni « Sign in » ni « Log out ». La carte de l'offre fait comme sans compte et
-  n'annonce pas d'offre d'équipe.
+  travail quitté s'oublie, comme à une déconnexion. Un travail sans compte s'ouvre sous son nom, comme avant. Comptes
+  allumés, la règle ne change pas : un travail relié ne s'ouvre qu'en se connectant à son compte. Les comptes en ligne
+  des versions d'avant sont fermés, et il n'en reste aucune copie : ce qui est sur le poste est tout ce qui reste aux
+  gens, et le lien d'un travail nomme un compte qui ne reviendra pas. Des comptes rallumés le seraient sur un service
+  neuf, aux identifiants neufs : la personne devra pouvoir relier son travail à son nouveau compte.
+- **Le travail d'une version d'avant**, laissé dans un dossier sous un compte quand personne n'était connecté, sans
+  profil qui le porte : comptes éteints, aucune connexion ne peut le retrouver. La coque lit le compte dans la base du
+  dossier (`desktop/src/earlier-work.ts`, `postgres --single`, sans port et sans rien changer dans les tables),
+  seulement là où le poste
+  garde le mot de passe de la base sous un identifiant qui redonne le nom du dossier, et seulement si la base nomme ce
+  seul compte. Le nom du dossier ne prouve rien (qui écrit le dossier écrit la base) : l'empreinte est un contrôle de
+  cohérence, qui écarte un dossier abîmé et choisit le bon compte quand la base en a plusieurs. L'accueil propose ce
+  travail au-dessus du nom (« Open the work linked to … »), et Réglages > Account le range avec les autres travaux du
+  poste, après la même confirmation. Il devient un profil relié au compte lu (`settings.addEarlierWork`), sans compte
+  connecté, ni session, ni licence : le compte lu n'est qu'un lien. Un dossier illisible ne s'ouvre pas ; l'accueil,
+  au-dessus du nom, et Réglages disent où écrire, l'adresse sélectionnable.
+- **Ce que la personne voit** : l'accueil propose de commencer avec un nom, et au-dessus le travail d'une version
+  d'avant. Réglages > Account dit « TaskForce works on this computer without an account. Using it with a team, or have
+  a question? Write to us at contact@taskforce-project.fr. » ; la carte d'un travail sans compte s'appelle « Your work
+  on this computer », un travail relié montre son adresse en texte ; ni « Manage account online » ni « Sign out ». Le
+  menu du compte n'a ni « Sign in » ni « Log out ». La carte de l'offre dit « TaskForce is free. » et n'annonce pas
+  d'offre d'équipe.
+- **La confidentialité** (la page Privacy, les mentions légales, Réglages > Privacy & Data) : « TaskForce needs no
+  account. The online accounts of earlier versions are closed, and we have no copy of them. », puis où écrire pour
+  une question sur ses données. Plus de connexion ni de suppression du compte depuis Account. L'accès n'est pas gardé
+  dans le navigateur : la clé qui ouvre le travail est faite sur le poste à chaque lancement.
+- **Ce qui sort encore du poste** : la recherche des mises à jour (releases GitHub), le modèle de voix téléchargé une
+  fois chez Hugging Face, et ce que la personne choisit (un fournisseur d'IA, Claude Code, GitHub Copilot, la CLI
+  GitHub). Depuis #612, l'app ne télécharge aucun dictionnaire d'orthographe, et son menu montre la version installée.
 - **Ce qui part encore en ligne** : l'adresse du service que le backend donne aux connecteurs MCP
   (`TF_DESKTOP_HOSTED_API_URL`, le document client de ces connexions) ; elle doit passer par le site.
 
