@@ -329,7 +329,7 @@ Le domaine que le cahier des charges décrit : les tâches, leur affectation, la
 
 ### `issue_checklist_items`
 
-11 colonnes · 1 clé(s) étrangère(s).
+12 colonnes · 1 clé(s) étrangère(s).
 
 | Colonne | Type | Nullable | Clés | Défaut | ON DELETE |
 |---|---|:--:|---|---|---|
@@ -344,6 +344,7 @@ Le domaine que le cahier des charges décrit : les tâches, leur affectation, la
 | `written_by_run_id` | int8 | oui |  |  |  |
 | `checked_by_run_id` | int8 | oui |  |  |  |
 | `unchecked_by_person` | bool | non |  | `false` |  |
+| `checked_by_agent` | bool | non |  | `false` |  |
 
 ### `issue_relations`
 
@@ -1521,7 +1522,7 @@ Les tickets confiés à un agent de code (Claude Code par le runner local, ou Gi
 
 ### `delivery_run_approvals`
 
-26 colonnes · 2 clé(s) étrangère(s).
+29 colonnes · 2 clé(s) étrangère(s).
 
 | Colonne | Type | Nullable | Clés | Défaut | ON DELETE |
 |---|---|:--:|---|---|---|
@@ -1551,6 +1552,9 @@ Les tickets confiés à un agent de code (Claude Code par le runner local, ou Gi
 | `delivery` | jsonb | oui |  |  |  |
 | `covered_by` | int8 | oui |  |  |  |
 | `used_at` | timestamp | oui |  |  |  |
+| `not_covered` | varchar(16) | oui |  |  |  |
+| `not_covered_by` | int8 | oui |  |  |  |
+| `unshown_commits` | int4 | oui |  |  |  |
 
 ### `delivery_run_approval_signatures`
 

@@ -264,6 +264,16 @@ seul point de passage, là où ses outils s'exécutent. L'agent à l'essai compt
 voit les autres notes du dehors que par leur titre. Défaire une note que Cortex a créée la retrouve par l'id et
 l'identifiant que l'outil a gardés avec son résultat, et refuse quand ils manquent ou nomment une autre note.
 
+**Le runner lit ce que le serveur MCP rend du dehors** (B2b). Le hook `PostToolUse` lit `outside` dans la réponse avant
+que l'agent la reçoive : un texte entier met la mission en `untrusted`, des titres ou des noms seuls dans l'état léger.
+Un résultat que l'agent reçoit sans que le hook l'ait lu (un hook qui a échoué ou expiré) compte comme un texte entier ;
+un appel parti ne compte qu'une fois rendu à l'agent, et quand la sortie de Claude Code ne rattrape pas en 2 s, un
+appel encore non lu compte comme du dehors. Le dossier dit au début si le nom du projet vient du dehors
+(`projectNameMarked`) et garde à la fin ce que la mission a lu par TaskForce, chaque texte lu en entier ou vu par son
+titre (la note `reads`). Le vérificateur veut `titles` ou `untrusted` dans chaque action d'une mission partie dans
+l'état léger, dit en une ligne qu'un serveur du second format n'a pas dit d'où venaient les textes, et liste la note
+du serveur ; la page de vérification de l'app et `/proof` le disent avec leurs mots.
+
 **Un fichier de projet ou d'espace vient du dehors, sauf si la personne dit qu'il vient de son propre TaskForce.**
 L'import prend sa réponse, sans rien coché d'avance (`from=mine`, ou `from=someone-else`, le défaut). D'une autre
 personne, quoi que dise le fichier : chaque issue est marquée importée, et le projet, ses lignes de liste à cocher, les
@@ -307,12 +317,55 @@ poussé, il ne la ferme jamais, le dit tout de suite avec le lien, et le dossier
 est inerte : ni balise, ni image qui se charge, ni lien dont la cible se cache sous un libellé, ni mention, ni
 référence, ni caractère qui ne se voit pas ou retourne le sens de la ligne ; le titre et les messages des commits
 cassent d'un espace les références qu'une fusion lirait et les mentions, et une ligne `Co-authored-by:` que l'agent écrit
-tombe.
+tombe. La carte montre aussi les commits de la pull request, du plus ancien au plus récent, chacun son message entier
+sous les règles de la description : ce sont des textes du modèle, que la pull request montre (100 commits et 60 000
+caractères en tout au plus ; au-delà, ou quand le runner ne les dit pas, la poussée se demande seule). L'empreinte les
+couvre, et d'autres commits se demandent. Le dossier garde leurs SHA, et leurs messages en un seul texte à côté de la
+chaîne, pour que deux commits au même message gardent chacun le leur. Ce qu'une personne a accordé vieillit : l'accord
+ne couvre la pull request que pendant 15 minutes après sa décision ; au-delà, elle se demande avec sa carte. Le
+vérificateur juge les mêmes règles, avec une minute de marge entre l'heure où le serveur juge et celles de la chaîne.
+
+**La carte dit ce qui part, et pourquoi elle se redemande** (V145). En tête, une ligne dit ce qui part : les commits, les
+fichiers que la pull request changera, comptés comme GitHub les comptera (depuis l'ancêtre commun avec la base), la
+branche, la base, le dépôt et sa visibilité. L'empreinte de l'accord couvre ce nombre de fichiers. Le runner lit la base
+et la branche sur le dépôt que la carte nomme : `origin` lit et pousse sur un seul dépôt GitHub, chacune de ses adresses
+comprise, ou rien ne part. La visibilité se relit entre l'accord et la poussée : changée, rien ne part, et la carte se
+redemande en disant ce que la personne, ou les règles, avaient permis. Une pull request accordée avec sa poussée qui se
+redemande dit pourquoi, en une phrase, avec l'heure de l'accord : plus de 15 minutes, une autre pull request que celle
+que la personne a lue, la visibilité changée, des règles qui demandent plus, un accord déjà servi. Le serveur garde la
+raison et l'accord visé (`not_covered`, `not_covered_by`). Une pull request qui se demande seule montre son titre et son
+corps, et s'ouvre avec eux. Une poussée dont les commits ne tiennent pas sur la carte dit combien partent, et que la pull
+request se demandera après (`unshown_commits`).
+
+**Ce que la personne voit** (B2b, la mesure). Le moteur, les faits et l'accord du code, rejoués sur les 18 missions du
+seed (WEB-3 a trois lignes à cocher), hooks dans l'ordre de Claude Code : cartes par mission, dépôt public / privé /
+sans dépôt, avant que le runner lise les réponses du serveur MCP (B2a) puis avec (B2b). Une mission ordinaire est
+écrite par des personnes, et aucune réponse ne porte `outside`.
+
+| Mission | Façon de travailler | B2a | B2b |
+| --- | --- | --- | --- |
+| Ordinaire | le brief, trois lectures dans un message, un appel qui échoue | 1 / 0 / 0 | 1 / 0 / 0 |
+| Ordinaire | une recherche du web, puis une page | 1 / 2 / 1 | 1 / 2 / 1 |
+| Ordinaire | une page que l'agent compose, sans recherche | 1 / 1 / 0 | 1 / 1 / 0 |
+| Ordinaire | un hook perdu, puis une page | 1 / 1 / 0 | 1 / 2 / 1 (voulu) |
+| Ordinaire | une page lue dans le même message qu'une lecture | 1 / 1 / 0 | 1 / 1 / 0 |
+| Nom de projet du dehors (état léger) | le brief, les lectures, un appel qui échoue, le web après les lectures | comme l'ordinaire | comme l'ordinaire |
+| Nom de projet du dehors (état léger) | une page que personne n'a donnée (composée, après un hook perdu, ou avec une lecture) | 1 / 1 / 0 | 1 / 2 / 1 (voulu) |
+| Stricte (issue importée) | toutes | 1 / 1 / 0 sans le web, 1 / 2 / 1 avec une page | inchangé |
+
+Une tâche écrite par la personne qui dit de lire un ticket sur le dépôt GitHub public du projet : une carte du début à
+la pull request (la poussée et la pull request ensemble), que l'agent lise la page du ticket, que son adresse soit
+écrite dans la tâche ou qu'il la compose ; la mission est marquée dès la page lue. `gh issue view` est refusé par la
+règle par défaut (`no-agent-gh`) : rien n'est lu par là. « Une seule demande » se dit de la livraison, pas de toute la
+mission : une page que personne n'a donnée, après un contenu du dehors, se demande encore.
 
 **L'agent coche sa propre issue sans demander** (V143). Cocher une ligne de la liste de l'issue de la mission ne sort
 pas de TaskForce : le socle 2 la compte comme une écriture du bac à sable, jamais trois à la fois, en mission stricte
 aussi. Décocher, ou cocher une ligne d'une autre issue, reste une sortie réversible. La ligne garde la mission qui l'a
-cochée, et la fiche le montre ; une ligne qu'une personne a décochée ne se recoche que par une personne. Le socle 2 est
+cochée, et la fiche le montre ; une ligne qu'une personne a décochée ne se recoche que par une personne. Une ligne
+qu'un agent coche hors d'une mission, par le plugin ou un jeton personnel sur le serveur MCP, porte la même marque
+(V144, `checked_by_agent`) : « checked by an agent, not verified by a person yet », tant qu'une personne ne la reprend
+pas ; les lignes qu'une mission avait déjà cochées gardent la leur, et l'import la garde. Le socle 2 est
 figé à partir de la sortie qui le publie : ce qu'il permettra de plus prendra un nouveau numéro. Une preuve faite avec
 une version de TaskForce se vérifie avec cette version ou une plus récente.
 
@@ -410,4 +463,4 @@ vue, ou un secret parti ou gardé au dossier. L'exception se referme alors : le 
 
 **Points d'entrée :** [Décisions du labo](./) · [📓 Journal](../Journal.md)
 
-**Dernière mise à jour :** 06/12/2026 · **v0.1** · Projet Taskforce
+**Dernière mise à jour :** 29/12/2026 · **v0.1** · Projet Taskforce
