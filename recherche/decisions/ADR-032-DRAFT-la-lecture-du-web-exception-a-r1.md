@@ -378,7 +378,10 @@ l'appel d'un sous-agent, dès son départ. Un résultat que la sortie de Claude 
 session, compte comme reçu. Une ligne `user` de la sortie de Claude Code que le runner n'a pas écrite, et qui n'est pas
 le résultat d'un outil, compte aussi, sauf ce que Claude Code écrit lui-même, reconnu par ses champs : le résumé d'une
 compaction, l'avis d'une tâche de la session, la consigne d'un sous-agent. La session n'a jamais les outils qui ne
-servent à rien en mission et sortent de la copie, ou agissent sur le compte de la personne. Le dossier garde le
+servent à rien en mission et sortent de la copie, ou agissent sur le compte de la personne. La tenue de la session et ce
+que rend une tâche de fond passent sans faits, donc sans carte : la même liste les dit (`INTERNAL_TOOLS` se lit dans
+`STAYS_IN_COPY`), et la liste de tâches des Claude Code récents (`TaskCreate`, `TaskUpdate`, `TaskList`) ne demande
+rien à la personne. Le dossier garde le
 résultat (`output`, au seul dossier, avec l'empreinte de l'appel) ; le serveur dit à la réclamation qu'il le garde
 (`keepsCommandOutputs`), sinon le runner compte l'action dès qu'elle part ; une reprise dont la chaîne en a reçu un part
 avec (`outside: command`).
@@ -412,7 +415,9 @@ sans dépôt, avec B2b puis avec #616.
 | Mission | Façon de travailler | B2b | #616 |
 | --- | --- | --- | --- |
 | Ordinaire ou état léger | le brief, les lectures, git et lectures dans la copie, `npm test` refusé, le web | voir plus haut | inchangé |
-| Ordinaire ou état léger | la tenue de la session, les fichiers de la copie, un sous-agent sans isolation, une commande de la copie en arrière-plan puis son résultat | selon les outils | inchangé, non marquée |
+| Ordinaire ou état léger | la tenue de la session (`TodoWrite`, `ToolSearch`, `TaskCreate`, `TaskUpdate`) | 3 / 2 / 2 | 1 / 0 / 0, non marquée |
+| Ordinaire ou état léger | une commande de la copie en arrière-plan, puis son résultat (`TaskOutput`) | 2 / 1 / 1 | 1 / 0 / 0, non marquée |
+| Ordinaire ou état léger | les fichiers de la copie, un sous-agent sans isolation | 1 / 0 / 0 | inchangé, non marquée |
 | Ordinaire ou état léger | une installation de paquet, réussie ou non ; une commande composée avec `curl` ; un script du dépôt | 2 / 1 / 1 | 2 / 2 / 1, marquée |
 | Ordinaire ou état léger | `npx tsc --noEmit`, `node scripts/gen.js` ou `Get-ChildItem` (PowerShell), accordé par la personne | 2 / 1 / 1 | 2 / 2 / 1, marquée |
 | Ordinaire ou état léger | les trois, puis une écriture | 4 / 3 / 3 | 4 / 4 / 3, marquée |
