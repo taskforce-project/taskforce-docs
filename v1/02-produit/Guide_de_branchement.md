@@ -141,7 +141,11 @@ Zoom et PagerDuty (« Les outils du répertoire de Claude », plus bas).
   voit à la place « Your company's app ».
 - **Un outil qui change** : la liste des outils est figée à la connexion ; « 1 tool changed since you connected. It stays
   off until you approve it. », puis « Approve the changes ».
-- **Un jeton que l'éditeur refuse** : « Needs reconnecting », puis « Reconnect ».
+- **Un jeton que l'éditeur refuse** : « Needs reconnecting », puis « Reconnect ». La reconnexion propose ce que la
+  connexion avait : le partage avec l'espace reste coché quand la personne l'avait fait elle-même ; sinon « This tool
+  was shared with the workspace. Tick the box to share it again. ». L'écriture ne se coche jamais pour elle : « This
+  tool could also make changes. Tick the box to allow it again. ». Une reconnexion sans l'écriture ne la garde pas,
+  même chez un éditeur qui rend les portées déjà accordées.
 - **Déconnecter** révoque chez l'éditeur quand il le permet : « Disconnected. Your access was revoked at … » ; sinon
   « Disconnected here. … doesn't let TaskForce revoke the access: remove TaskForce in your … settings. »
 - Un outil que le préréglage ne classe pas est une écriture : Cortex demande avant de s'en servir (R158).

@@ -694,11 +694,13 @@ qui ne peut pas aboutir.
   poste, après la même confirmation. Il devient un profil relié au compte lu (`settings.addEarlierWork`), sans compte
   connecté, ni session, ni licence : le compte lu n'est qu'un lien. Un dossier illisible ne s'ouvre pas ; l'accueil,
   au-dessus du nom, et Réglages disent où écrire, une fois, l'adresse sélectionnable. Avec un travail proposé ou déjà
-  listé, la note parle d'« Other work from an earlier version », et, à l'accueil, elle précède le « or ».
+  listé, ou un travail ouvert relié à un compte (il vient lui-même d'une version d'avant), la note parle d'« Other work
+  from an earlier version ». À l'accueil, elle précède le « or » ; dans Réglages, elle suit la liste des autres
+  travaux quand il y en a une.
 - **Ce que la personne voit** : l'accueil propose de commencer avec un nom, et au-dessus le travail d'une version
   d'avant. Réglages > Account dit « TaskForce works on this computer without an account. Using it with a team, or have
   a question? Write to us at contact@taskforce-project.fr. » ; la carte du travail ouvert s'appelle « Your work on this
-  computer », relié ou non, et un travail relié dit « Made with the TaskForce account {email}. Those accounts are
+  computer », relié ou non, et un travail relié dit « Made with the TaskForce account {email}. That account is
   closed: the work stays here. », l'adresse en texte ; ni « Manage account online » ni « Sign out », ni l'aide « Each
   person on this computer can keep their own work. » (rien ne commence un autre travail depuis Réglages). Le menu n'a ni
   « Sign in » ni « Log out », et l'onboarding ne montre pas l'adresse technique d'un travail sans compte. La carte de l'offre dit « TaskForce is free. » et n'annonce pas
@@ -715,9 +717,12 @@ qui ne peut pas aboutir.
   sans le lire : l'app ne joint aucun serveur de TaskForce en connectant un outil, et un serveur qui ne prend que
   l'inscription dynamique se connecte comme avant. Un document cassé ferait échouer chaque connexion qui le présente :
   `DesktopClientDocumentTest` le garde égal à ce que le serveur publierait, et la liste de contrôle du lancement
-  vérifie qu'il répond (200, sans redirection, sans `www`, en JSON, le bon `client_id`). Le site doit être en ligne
-  avant l'app qui le nomme. Une connexion faite avec l'adresse de l'API garde son `client_id`. Si l'éditeur refuse son
-  renouvellement, ou si le serveur refuse encore le jeton renouvelé, elle passe à « Needs reconnecting », et la
+  vérifie qu'il répond (200, sans redirection, sans `www`, en JSON, le bon `client_id`, les quatre adresses de
+  retour). Il n'y a pas de repli : si le site ne sert pas le fichier, un éditeur qui le demande échoue dans le
+  navigateur. Le site doit donc être en ligne avant l'app qui le nomme. Une connexion faite avec l'adresse de l'API
+  garde son `client_id`. Après un refus du serveur, c'est l'issue du renouvellement qui décide, pas le jeton rendu :
+  des jetons rendus refont l'appel une fois, même identiques ; un renouvellement refusé ou impossible (ni jeton de
+  renouvellement, ni point de jeton gardé), ou un second refus, passent la connexion à « Needs reconnecting », et la
   reconnecter présente le document du site ; une panne passagère (5xx, 408, 429, réseau coupé) garde la connexion.
 
 ## 6. Smart Assign sur le desktop
