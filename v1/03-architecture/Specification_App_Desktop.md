@@ -194,6 +194,13 @@ version n'est pas notée, la copie est retentée au lancement suivant. Réglages
 restauration se fait à la main (`pg_restore`, app fermée). La base n'est pas chiffrée sur le disque : on recommande le
 chiffrement du disque de l'OS ; les secrets, eux, sont dans le trousseau (§5.7).
 
+**Premier lancement coupé** (#617). Hors Store, initdb crée la base directement dans `postgres/`, avec 5 minutes au
+plus, et l'écran d'attente dit que cela peut prendre quelques minutes. Un cluster dont `base/` ne contient que les
+bases du système (OID 1, 4 et 5) n'a jamais reçu la base de l'app : au lancement suivant, il est mis de côté sous
+`postgres.unfinished-<date>`, jamais effacé, et la base est refaite. Un cluster qui a servi, ou dont `base/` manque ou
+ne se lit pas, reste tel quel. Un fichier de verrou d'avant le démarrage du poste ne sert jamais à arrêter un serveur
+(`desktop/src/postgres.ts`).
+
 **Portabilité : le fichier de projet (20/10/2026).** Un projet entier tient dans un zip (`modules/transfer`,
 `ProjectBundle`) : `project.json` porte ses lignes table par table, telles que PostgreSQL les rend
 (`row_to_json`), les personnes qu'elles citent, le format (`taskforce-project`, version 1) et la version du schéma ;
