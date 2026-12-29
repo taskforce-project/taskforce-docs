@@ -332,7 +332,9 @@ branche, la base, le dépôt et sa visibilité. L'empreinte de l'accord couvre c
 (#616 ; un dossier qui ne le porte pas reste bon). Le runner lit la base
 et la branche sur le dépôt que la carte nomme : `origin` lit et pousse sur un seul dépôt GitHub, chacune de ses adresses
 comprise, ou rien ne part ; il lit la base, pousse et relit la branche à l'adresse même où `origin` pousse, vérifiée
-une fois, et les commits se rendent inertes et se comptent sur la base que la carte lit (#616). La visibilité se relit entre l'accord et la poussée : changée, rien ne part, et la carte se
+une fois, et les commits se rendent inertes et se comptent sur la base que la carte lit (#616). La branche ne part que si
+aucun réglage de git n'envoie l'adresse vérifiée ailleurs : lu avant la carte, puis de nouveau juste avant la poussée,
+la relecture de la branche et l'ouverture de la pull request (#616). La visibilité se relit entre l'accord et la poussée : changée, rien ne part, et la carte se
 redemande en disant ce que la personne, ou les règles, avaient permis. Une pull request accordée avec sa poussée qui se
 redemande dit pourquoi, en une phrase, avec l'heure de l'accord : plus de 15 minutes, une autre pull request que celle
 que la personne a lue, la visibilité changée, des règles qui demandent plus, un accord déjà servi. Le serveur garde la
