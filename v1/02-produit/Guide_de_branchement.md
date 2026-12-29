@@ -26,7 +26,7 @@ Logo projet        : assets/images/logo_taskforce.png
 > **Avant l'essai, une release.** Les deux lots de J2 en cours, la connexion aux outils (PR
 > [#523](https://github.com/taskforce-project/taskforce-fullstack/pull/523)) et les règles par couches (PR
 > [#522](https://github.com/taskforce-project/taskforce-fullstack/pull/522)), doivent être en production, avec une nouvelle
-> version de l'app desktop : l'API hébergée publie le document de métadonnées client de l'app desktop, et la coque de la
+> version de l'app desktop : le site publie le document de métadonnées client de l'app desktop, et la coque de la
 > nouvelle version reçoit le retour du navigateur sur `127.0.0.1`.
 
 Ce que la Présidence fait, outil par outil, pour brancher la première vague de J2 sur ses propres comptes (R153, R154,
@@ -110,10 +110,11 @@ Zoom et PagerDuty (« Les outils du répertoire de Claude », plus bas).
   admet tout port de bouclage : `http://127.0.0.1/mcp/callback` lui suffit. La connexion au compte TaskForce garde ses ports,
   de 47812 à 47815.
 - L'écran « Your company's app » rappelle l'adresse de l'instance, sous « Redirect address to register ».
-- **Nos documents de métadonnées client**, servis par l'API hébergée :
-  `https://api.taskforce-project.fr/api/mcp/oauth/client.json` (le serveur) et
-  `https://api.taskforce-project.fr/api/mcp/oauth/desktop-client.json` (l'app desktop, avec ses quatre adresses). Tant
-  qu'ils ne répondent pas, le backend passe à l'inscription dynamique.
+- **Nos documents de métadonnées client** : celui du serveur, servi par l'API hébergée
+  (`https://api.taskforce-project.fr/api/mcp/oauth/client.json`), que le backend lit avant de le présenter : tant qu'il
+  ne répond pas, il passe à l'inscription dynamique. Celui de l'app desktop, avec ses quatre adresses, est un fichier
+  du site (`https://taskforce-project.fr/mcp/desktop-client.json`), que le backend du poste présente sans le lire ;
+  l'API hébergée sert encore le sien (`/api/mcp/oauth/desktop-client.json`) pour les connexions qui nomment son adresse.
 
 ### Où va un identifiant client
 

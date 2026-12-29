@@ -708,8 +708,15 @@ qui ne peut pas aboutir.
 - **Ce qui sort encore du poste** : la recherche des mises à jour (releases GitHub), le modèle de voix téléchargé une
   fois chez Hugging Face, et ce que la personne choisit (un fournisseur d'IA, Claude Code, GitHub Copilot, la CLI
   GitHub). Depuis #612, l'app ne télécharge aucun dictionnaire d'orthographe, et son menu montre la version installée.
-- **Ce qui part encore en ligne** : l'adresse du service que le backend donne aux connecteurs MCP
-  (`TF_DESKTOP_HOSTED_API_URL`, le document client de ces connexions) ; elle doit passer par le site.
+- **Le document client des connecteurs MCP** est un fichier du site (`landing-page/public/mcp/desktop-client.json`),
+  servi à `https://taskforce-project.fr/mcp/desktop-client.json`, son `client_id`. Le backend du poste le présente
+  sans le lire : l'app ne joint aucun serveur de TaskForce en connectant un outil, et un serveur qui ne prend que
+  l'inscription dynamique se connecte comme avant. Un document cassé ferait échouer chaque connexion qui le présente :
+  `DesktopClientDocumentTest` le garde égal à ce que le serveur publierait, et la liste de contrôle du lancement
+  vérifie qu'il répond (200, sans redirection, sans `www`, en JSON, le bon `client_id`). Le site doit être en ligne
+  avant l'app qui le nomme. Une connexion faite avec l'adresse de l'API garde son `client_id`. Si l'éditeur refuse son
+  renouvellement, ou si le serveur refuse encore le jeton renouvelé, elle passe à « Needs reconnecting », et la
+  reconnecter présente le document du site ; une panne passagère (5xx, 408, 429, réseau coupé) garde la connexion.
 
 ## 6. Smart Assign sur le desktop
 
