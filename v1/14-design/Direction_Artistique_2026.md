@@ -1,10 +1,10 @@
 ---
 id: direction-artistique-2026
-title: Direction artistique 2026 - alignement sur le portfolio
+title: Direction artistique 2026 - du portfolio aux surfaces douces
 doc_type: design
 statut: applique
-version: 0.2
-date: "18/10/2026"
+version: 0.3
+date: "30/12/2026"
 auteur: Pierre MICHEL
 review_cycle: on-change
 tags: [design, direction-artistique, tokens, typographie, couleurs, desktop, landing]
@@ -14,12 +14,15 @@ related:
   - "../13-roadmap/Plan_Release_Open_Source.md"
 ---
 
-# Direction artistique 2026 : alignement sur le portfolio
+# Direction artistique 2026 : du portfolio aux surfaces douces
 
-**Version :** 0.2 (appliquée à l'application le 18/10/2026, branche `feature/lean-oss`, pas en prod ; site, doc Fern
-et README au lot 8)
-**Date :** 18/10/2026
+**Version :** 0.3 (nouveau visage de décembre 2026 au §8 : le site est fait, l'application suit)
+**Date :** 30/12/2026
 **Auteur(s) :** Pierre MICHEL
+
+> **Lire le §8 d'abord.** Il remplace les angles droits, le bouton bleu à liseré, les gris chauds, les libellés en
+> capitales et les illustrations isométriques des §2 à §7, qui restent comme historique. Geist, Geist Mono, le bleu de
+> marque `#2f6bf6`, le logo et les paires teinte et encre ne changent pas.
 
 ## 1. Décision
 
@@ -173,3 +176,48 @@ l'ancienne charte). Les captures attendent aussi la fin des lots 4 à 7, qui cha
 
 Critère de fin atteint pour l'application : plus aucune classe de la palette Tailwind par défaut, hex limités aux
 exceptions listées dans [[Design_System]] §2.3, contrastes AA calculés ([[Design_System]] §9).
+
+## 8. Décembre 2026 : des surfaces douces, le noir pour l'action
+
+### 8.1 Décision
+
+Le CEO demande un visage plus doux, le même pour l'application et le site, qui sortent le même jour. L'idée tient en
+une phrase : **des surfaces plutôt que des lignes, et une seule chose forte par zone.**
+
+### 8.2 Le site
+
+Fait sur la branche `feat/site-soft-look` (30/12/2026), pas encore en ligne. Les valeurs sont au [[Design_System]] §10.
+
+**Les règles**
+
+1. **Le noir plein dit « l'action » ou « on est ici »**, une fois par zone : le bouton principal, l'étape ou l'onglet en
+   cours.
+2. **Le bleu `#2f6bf6` reste la marque** : liens, repère du clavier, sélection de texte. Il n'est plus la couleur du
+   bouton principal.
+3. **Un seul halo de couleur à la fois** : le bouton principal qu'on touche, ou l'étape qui travaille. Jamais un décor.
+4. **Des surfaces plutôt que des lignes** : une page à peine teintée, des panneaux blancs, des blocs gris lavande, des
+   ombres larges et presque invisibles à la place des bordures.
+5. **Des coins modestes**, plus petits à l'intérieur qu'à l'extérieur ; la pilule pour les boutons et les étiquettes.
+6. **Un état se dit par un fond teinté et une encre lisible.**
+7. **Geist et Geist Mono** ; la mono pour ce qui se copie (identifiants, branches, commandes), plus de capitales
+   espacées.
+8. **Un mouvement court**, de 160 à 220 ms pour ce qui répond à un geste ; tout s'arrête avec `prefers-reduced-motion`.
+9. **AA calculé**, et mesuré sur les pixels quand le texte est posé sur une peinture.
+
+**Ce qui est gardé**, parce que le CEO y tient : les peintures de musées en fond, le menu illustré, les animations, les
+vrais logos jamais arrondis, des pages courtes et variées, pas de thème sombre.
+
+**Ce qui ne revient pas** : les ciels en dégradé, les paysages dessinés par programme, les photos, la 3D isométrique.
+
+**La roue des cinq étapes** (Understand, Plan, Do, Check, Hand over) est le signe commun au site et à l'application :
+elle montre où en est une mission. Le site la dessine dans l'app animée de l'accueil, la frise d'un run et le menu.
+
+**Les mots** : le titre de l'accueil est « Hand the work to AI. Keep the proof. », et la phrase qui suit « Show anyone
+what it did and what you allowed, with a record they can check. ». Le site ne dit jamais que personne d'autre ne le
+fait, ni qu'un dossier est infalsifiable ou conforme à une norme ; ce qu'une vérification ne prouve pas est à un clic
+(`/proof#limits`).
+
+### 8.3 L'application
+
+> **À compléter** avec la branche qui refait l'application : ses règles propres, son thème sombre, ce qui est gardé et ce
+> qui part. Les valeurs vont au [[Design_System]] §11.

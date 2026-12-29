@@ -3,8 +3,8 @@ id: design-system
 title: Design system et charte graphique de TaskForce
 doc_type: design
 statut: valide
-version: 2.0
-date: "18/10/2026"
+version: 2.1
+date: "30/12/2026"
 auteur: Pierre MICHEL
 tags: [design, ui, ux, tokens, couleurs, typographie, shadcn, radix, tailwind]
 related:
@@ -20,7 +20,9 @@ related:
 > (composants shadcn sur Radix), `frontend/lib/palette.ts` (couleurs d'accent partagées).
 >
 > **Historique** : la version 1 (Inter, gris froids, primaire noir, rayon 6 px) a été remplacée le 18/10/2026 par la
-> [[Direction_Artistique_2026]], celle du portfolio du CEO.
+> [[Direction_Artistique_2026]], celle du portfolio du CEO. En décembre 2026, un nouveau visage la remplace
+> ([[Direction_Artistique_2026]] §8) : **le site au §10, l'application au §11**. Les §1 à §9 décrivent l'application
+> d'avant ce changement.
 
 ---
 
@@ -198,4 +200,124 @@ donc écrites en bleu nuit. Le survol du bouton principal fonce aussi en sombre 
 les deux thèmes. Radix fournit les rôles ARIA, la navigation clavier et la gestion du focus ; l'audit axe-core
 tourne dans les tests Playwright (`a11y.spec.ts`).
 
-> Voir aussi : [[Accessibilite]], [[Direction_Artistique_2026]], `frontend/app/globals.css`, `frontend/lib/palette.ts`.
+---
+
+## 10. Le site : nouveau visage (30/12/2026)
+
+> **Source de vérité** : `landing-page/src/styles/global.css` (jetons et classes communes), `landing-page/src/components/`.
+> Branche `feat/site-soft-look`, pas encore en ligne. Le site n'a qu'un thème, le clair.
+
+### 10.1 Couleurs
+
+| Jeton | Valeur | Rôle |
+| ----- | ------ | ---- |
+| `--canvas` | `#f7f8fc` | la page |
+| `--background` | `#ffffff` | panneaux, cartes, boutons posés sur une peinture |
+| `--card` | `#eceef4` | panneau d'illustration, pied de page |
+| `--block` / `--block-hover` | `#e9ebf3` / `#dde0eb` | bouton secondaire, touche, étiquette neutre |
+| `--muted`, `--paper` | `#f4f5f9` | bloc discret |
+| `--app` | `#f1f3f8` | cadre de l'app dessinée |
+| `--foreground` | `#14161c` | texte principal |
+| `--muted-foreground` | `#4b5060` | texte secondaire |
+| `--subtle` | `#646a7a` | texte tertiaire, seconde moitié d'un titre |
+| `--solid` / `--solid-foreground` | `#14161c` / `#ffffff` | **l'action principale, l'endroit où l'on est** |
+| `--primary` | `#2f6bf6` | la marque : repère du clavier, sélection, trait d'un lien survolé |
+| `--accent` / `--accent-foreground` | `#e9f0ff` / `#1e4fc4` | fond teinté bleu, encre d'un lien survolé |
+| `--on-paint` / `--on-paint-soft` | `#1e2028` / `#3a3e4b` | texte sur une peinture, seconde moitié d'un grand titre |
+| `--border` / `--rule` / `--input` | `#e2e4ed` / `#dfe2ec` / `#cfd3e0` | les rares traits |
+
+États, par paires fond teinté et encre : bleu `#e9f0ff` / `#1e4fc4`, rouge `#ffece6` / `#a52d17`, vert `#e8f5ee` /
+`#23623d`, citron `#f1f7d9` / `#4b6412`, jaune `#fff4dc` / `#7d4b00`, rose `#fdeef5` / `#96305f`, ciel `#e9f0ff` /
+`#2450ae`. Les formes pleines `--shape-*` du §2.2 ne changent pas.
+
+Le bleu `#2f6bf6` ne porte pas de petit texte : 4,3:1 sur la page. Un lien survolé prend l'encre bleue `#1e4fc4`.
+
+### 10.2 Rayons et ombres
+
+| Rayon | Valeur | Pour |
+| ----- | ------ | ---- |
+| `--radius-md` | 6 px | petites pièces (touche, case) |
+| `--radius-lg` | 10 px | contrôles |
+| `--radius-xl` | 14 px | cartes et panneaux |
+| `--radius-2xl` | 20 px | fenêtres et très grands panneaux |
+| pilule | 999 px | boutons et étiquettes |
+
+Un coin intérieur est plus petit que celui qui l'entoure. Un logo de marque n'a ni pastille ni coin arrondi.
+
+Les ombres sont larges et pâles, teintées `#1a1f33`, et portent leur propre filet presque invisible : une carte blanche
+n'a pas de bordure. `--shadow-window` est pour la fenêtre de l'app, `--shadow-float` pour une petite carte posée sur un
+panneau.
+
+### 10.3 Boutons et halo
+
+| Classe | Ce qu'on voit | Quand |
+| ------ | ------------- | ----- |
+| `.btn-primary` | pilule noire ; halo sous le pointeur ou au clavier | l'action de la zone, une seule |
+| `.btn-secondary` | pilule gris lavande | l'autre choix |
+| `.btn-outline` | pilule blanche, ombre légère | sur une peinture ou un panneau gris |
+| `.btn-ghost`, `.link-arrow` | texte seul, flèche qui avance | aller lire la suite |
+
+Hauteurs : 36, 42 et 50 px.
+
+**Le halo** (`--halo`) est un dégradé conique orange `#ff9a3d`, jaune `#ffc65a`, ciel `#4cc3ff` et bleu `#2f6bf6`, flouté
+de 7 px, qui dépasse du bouton de 3 px et s'allume en 220 ms. Il a deux usages : le bouton principal qu'on touche, et
+l'étape en cours de la roue. Dans l'app animée de l'accueil, la roue éteint le sien pendant que le curseur va vers un
+bouton : il n'y en a jamais deux allumés dans un même dessin.
+
+### 10.4 La roue des cinq étapes
+
+`components/visuals/Dial.tsx` : cinq secteurs arrondis (Understand, Plan, Do, Check, Hand over) dans un cercle de
+graduations, un moyeu blanc avec un nombre et deux mots. L'étape en cours est plus large, noire, et porte le halo ; les
+autres restent gris lavande, avec leur icône. Le serveur dessine la roue finie et le navigateur n'anime que la largeur
+des secteurs : sans script, elle est juste. Animations réduites : elle passe d'une étape à l'autre sans glisser.
+
+### 10.5 Les peintures
+
+Huit peintures de musées du domaine public (`src/lib/backgrounds.ts`), choisies pour leur grand ciel calme, servies par
+le site en WebP de 1280, 1920 et 2880 px ; les crédits sont dans les mentions légales. Une peinture ouvre chaque page de
+présentation, et une autre en ferme la plupart ; les pages légales n'en ont pas.
+
+- **Le bas de l'image se fond dans la page** (`.backdrop-fade`).
+- **Un voile blanc très doux** passe derrière le texte (`.backdrop-veil-top`, `.backdrop-veil-center`), plus large sur
+  téléphone, où le texte prend presque toute la largeur.
+- **Le texte y prend sa propre encre** (`--on-paint`), y compris l'intitulé, l'accroche et le premier titre placé sous
+  une peinture.
+- **Le nom peint du pied de page** charge des bandes à sa taille (640, 1280 et 1920 px, de 16 à 91 Ko), pas la peinture
+  entière.
+
+### 10.6 Mouvement
+
+De 160 à 220 ms pour ce qui répond à un geste. Les apparitions au défilement sont plus lentes (650 à 900 ms) et ne
+servent qu'une fois. Avec `prefers-reduced-motion`, tout est posé et rien ne bouge. Un dessin React lit ce réglage par
+`src/lib/use-reduced.ts`, jamais par `useReducedMotion` seul : il répond avant la fin du premier rendu, et React trouve
+alors une autre page que celle qui a été servie.
+
+### 10.7 Contrastes
+
+Seuils : 4,5:1 pour le texte, 3:1 pour le grand texte et les icônes. Calculés le 30/12/2026 sur les jetons :
+
+| Encre | Page | Blanc | `--card` | `--block` |
+| ----- | ---- | ----- | -------- | --------- |
+| `--foreground` | 17,0 | 18,1 | 15,6 | 15,2 |
+| `--muted-foreground` | 7,6 | 8,0 | 6,9 | 6,8 |
+| `--subtle` | 5,1 | 5,4 | 4,7 | 4,5 |
+| `--accent-foreground` | 6,7 | 7,1 | 6,1 | 5,9 |
+
+Blanc sur `--solid` : 18,1. Encres d'état sur leur teinte : de 6,1 à 6,7. `--subtle` ne va pas sur `--block-hover`
+(4,1).
+
+**Sur une peinture, calculer sur les jetons ne suffit pas, et axe ne voit pas les pixels d'une image.** Le contraste se
+mesure sur la page rendue, à l'endroit exact de chaque texte, à 390, 768, 960 et 1440 px. Avant cette mesure, des textes
+tombaient à 1,9:1 sur les traits sombres d'un paysage.
+
+---
+
+## 11. L'application : nouveau visage
+
+> **À compléter** avec la branche qui refait l'application : jetons clairs et sombres, rayons, boutons, halo, roue,
+> contrastes des deux thèmes. Cette section remplacera alors les §1 à §9.
+
+---
+
+> Voir aussi : [[Accessibilite]], [[Direction_Artistique_2026]], `frontend/app/globals.css`, `frontend/lib/palette.ts`,
+> `landing-page/src/styles/global.css`.
