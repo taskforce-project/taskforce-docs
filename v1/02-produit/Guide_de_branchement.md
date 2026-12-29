@@ -147,7 +147,9 @@ Zoom et PagerDuty (« Les outils du répertoire de Claude », plus bas).
   elle. L'écriture ne se coche jamais pour elle : « This tool could also make changes. Tick the box to allow it
   again. ». Une reconnexion garde ce que la personne a choisi, à chaque renouvellement aussi : sans l'écriture, elle ne
   la garde pas, même chez un éditeur qui redit les portées déjà accordées. Une connexion d'une version précédente, qui
-  n'a pas gardé ses portées demandées, ne va pas au-delà de ce qu'elle tenait.
+  n'a pas gardé ses portées demandées, ne va pas au-delà de ce qu'elle tenait. Une connexion en lecture seule n'écrit
+  jamais : Cortex ne voit un outil d'écriture (poster dans Teams) que si l'éditeur en a accordé la portée, et l'outil la
+  vérifie encore au moment de l'appel. Un renouvellement et une reconnexion de la même connexion ne se croisent pas.
 - **Déconnecter** révoque chez l'éditeur quand il le permet : « Disconnected. Your access was revoked at … » ; sinon
   « Disconnected here. … doesn't let TaskForce revoke the access: remove TaskForce in your … settings. »
 - Un outil que le préréglage ne classe pas est une écriture : Cortex demande avant de s'en servir (R158).
