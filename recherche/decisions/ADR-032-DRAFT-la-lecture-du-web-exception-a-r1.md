@@ -364,26 +364,47 @@ règle par défaut (`no-agent-gh`) : rien n'est lu par là ; un espace qui le pe
 résultat arrive (#616). « Une seule demande » se dit de la livraison, pas de toute la
 mission : une page que personne n'a donnée, après un contenu du dehors, se demande encore.
 
-**Une commande qui sort de la copie rapporte un contenu du dehors** (#616). Une commande sort de la copie de l'agent
-quand la règle qui juge l'un de ses morceaux ne la classe ni en lecture ni en écriture dans la copie, ou quand aucune
-règle ne la classe ; une commande composée se juge morceau par morceau, et une commande qui reste dans la copie (git
-local, lectures, écriture dans la copie) ne marque rien. Ce qu'elle rapporte met la mission en `untrusted` dès que
-l'agent reçoit son résultat, réussie ou non, qu'une règle ou une personne l'ait laissée partir ; un résultat que la
-sortie de Claude Code ne montre pas à temps, ou en fin de session, compte comme reçu. Le dossier le garde (`output`, au
-seul dossier, avec l'empreinte de l'appel) ; le serveur dit à la réclamation qu'il le garde (`keepsCommandOutputs`),
-sinon le runner compte la commande dès qu'elle part ; une reprise dont la chaîne en a reçu un part avec
-(`outside: command`). Le vérificateur et la page veulent `untrusted` sur chaque action de l'agent après le premier
-résultat d'une telle commande, ou, sans lui, après la décision ou l'accord qui l'a laissée partir.
+**Un outil que TaskForce ne sait pas rester dans la copie en sort, et ce qu'il rapporte est un contenu du dehors**
+(#616). Une seule liste, pour la porte du runner et le vérificateur (`STAYS_IN_COPY`, `verifier/commands.ts`), dit les
+outils qui restent dans la copie de l'agent, chacun à sa condition : les outils de fichiers quand leurs faits sont
+bornés dans la copie ; les commandes, morceau par morceau ; la tenue de la session sur ce poste ; ce que rend une tâche
+en arrière-plan, dont le lancement a été jugé ; un sous-agent sans isolation, dont chaque action passe par la porte ; le
+web et TaskForce, par leur propre chemin. Tout autre outil sort. Une commande sort quand elle lance un programme connu
+pour sortir, quand la règle qui juge l'un de ses morceaux ne la classe ni en lecture ni en écriture dans la copie, ou
+quand aucune règle ne la classe ; une commande qui reste dans la copie (git local, lectures, écriture dans la copie) ne
+marque rien. Ce qu'une action sortie rapporte met la mission en `untrusted` dès que l'agent reçoit son résultat, réussie
+ou non, qu'une règle ou une personne l'ait laissée partir ; un outil en arrière-plan, dès l'accusé de son lancement ;
+l'appel d'un sous-agent, dès son départ. Un résultat que la sortie de Claude Code ne montre pas à temps, ou en fin de
+session, compte comme reçu. Une ligne `user` de la sortie de Claude Code que le runner n'a pas écrite, et qui n'est pas
+le résultat d'un outil, compte aussi, sauf ce que Claude Code écrit lui-même, reconnu par ses champs : le résumé d'une
+compaction, l'avis d'une tâche de la session, la consigne d'un sous-agent. La session n'a jamais les outils qui ne
+servent à rien en mission et sortent de la copie, ou agissent sur le compte de la personne. Le dossier garde le
+résultat (`output`, au seul dossier, avec l'empreinte de l'appel) ; le serveur dit à la réclamation qu'il le garde
+(`keepsCommandOutputs`), sinon le runner compte l'action dès qu'elle part ; une reprise dont la chaîne en a reçu un part
+avec (`outside: command`).
+
+**La marque du dossier** (#616). La note du runner sur l'agent porte, dès le début et dans la chaîne scellée, la
+version de cette règle qu'il suit (`outsideRule: 1`). Le vérificateur et la page veulent `untrusted` sur chaque action
+de l'agent après le premier résultat d'une action sortie, ou, sans lui, dans un dossier entier qui porte la marque,
+après la décision de la règle qui l'a laissée partir. Ce qu'ils ne présument pas, ils le disent : une commande accordée
+par une personne sans résultat dans le dossier (TaskForce ne peut pas dire si elle a tourné, un avertissement, jamais
+un échec) ; un dossier avec un trou (les commandes sorties n'ont pas pu être vérifiées) ; un dossier sans la marque
+(« This record was made before TaskForce counted what commands bring back. », jamais un échec, le socle reste à 2). Un
+dossier coupé, sans fin, se tait. La marque permettra de changer la règle plus tard sans accuser les dossiers de cette
+version ; un dossier du premier format (celui de la 1.16.0) tient comme avant.
 
 **Les programmes connus pour sortir** marquent la mission quelle que soit la classe que la règle de l'espace leur
 donne : la règle décide si la commande passe, jamais qu'elle n'est pas sortie. Une seule liste pour le runner et le
 vérificateur (`KNOWN_TO_LEAVE`) : GitHub (`gh`) ; le web (`curl`, `wget`) ; un autre ordinateur (`ssh`, `scp`,
-`sftp`) ; un dépôt distant (`git fetch`, `pull`, `clone`, `ls-remote`) ; les installations de paquets (`npm`, `pnpm`,
-`yarn`, `pip`, `uv`, `cargo`, `go`, `gem`, `bundle`, `composer`, `apt`, `brew`, `winget`, `choco`, par leurs
-sous-commandes qui installent). Un programme se lit à travers ce qui le lance sans le changer (`sudo`, `env`,
-`timeout` et les autres) ; `npx` n'y est pas : les missions ordinaires lancent `npx tsc`. **La limite** : un programme
-que TaskForce ne connaît pas, classé en lecture par l'espace, est cru ; la page de vérification dit quand TaskForce a
-cru la règle d'un espace.
+`sftp`) ; un dépôt distant (`git fetch`, `pull`, `clone`, `ls-remote`, `submodule`, `lfs`) ; les installations de
+paquets (`npm`, `pnpm`, `yarn`, `bun`, `bunx`, `pip`, `pipx`, `uv`, `uvx`, `cargo`, `go`, `gem`, `bundle`, `composer`,
+`apt`, `brew`, `winget`, `choco`, `scoop`, par leurs sous-commandes qui installent ou créent) ; les clients d'un
+service distant (`kubectl`, `aws`, `az`, `gcloud`, `glab`, `psql`, `mysql`, `sqlcmd`, `mongosh`, `redis-cli`) ; les
+images (`docker` et `podman`, `pull` et `run`). Un programme se lit à travers ce qui le lance sans le changer (`sudo`,
+`env`, `timeout` et les autres). `npx` (et `npm exec`, `npm x`) peut aller chercher un paquet qui manque : il sort, sauf
+si une règle de l'espace le garde dans la copie. **La limite** : un programme que TaskForce ne connaît pas, ou `npx`,
+qu'une règle de l'espace garde dans la copie, est cru ; la page de vérification dit quand TaskForce a cru la règle d'un
+espace, et pour `npx` qu'il peut aller chercher un paquet.
 
 **Ce que coûtent les commandes** (#616, la mesure). Les mêmes 18 missions, cartes par mission, dépôt public / privé /
 sans dépôt, avec B2b puis avec #616.
@@ -391,15 +412,21 @@ sans dépôt, avec B2b puis avec #616.
 | Mission | Façon de travailler | B2b | #616 |
 | --- | --- | --- | --- |
 | Ordinaire ou état léger | le brief, les lectures, git et lectures dans la copie, `npm test` refusé, le web | voir plus haut | inchangé |
+| Ordinaire ou état léger | la tenue de la session, les fichiers de la copie, un sous-agent sans isolation, une commande de la copie en arrière-plan puis son résultat | selon les outils | inchangé, non marquée |
 | Ordinaire ou état léger | une installation de paquet, réussie ou non ; une commande composée avec `curl` ; un script du dépôt | 2 / 1 / 1 | 2 / 2 / 1, marquée |
+| Ordinaire ou état léger | `npx tsc --noEmit`, `node scripts/gen.js` ou `Get-ChildItem` (PowerShell), accordé par la personne | 2 / 1 / 1 | 2 / 2 / 1, marquée |
+| Ordinaire ou état léger | les trois, puis une écriture | 4 / 3 / 3 | 4 / 4 / 3, marquée |
+| Ordinaire ou état léger | un fichier hors de la copie, accordé ; `Monitor` ; une compétence (`Skill`) | 2 / 1 / 1 | 2 / 2 / 1, marquée |
 | Ordinaire | un paquet, puis une page | 2 / 2 / 1 | 2 / 3 / 2 |
 | Stricte (issue importée) | toutes | voir plus haut | inchangé |
+| Un espace qui garde `npx` dans la copie | `npx tsc --noEmit` | 1 / 0 / 0 | inchangé, non marquée |
 | Un espace qui permet `gh issue view`, classé `read` | ordinaire ou état léger | 1 / 0 / 0 | 1 / 1 / 0, marquée |
 | Un espace qui classe toute commande en lecture et la permet | `gh`, `curl`, `ssh`, `git fetch`, `pip install` | 1 / 0 / 0 | 1 / 1 / 0, marquée |
 | Le même espace | `make build`, que TaskForce ne connaît pas | 1 / 0 / 0 | inchangé, non marquée |
 
-Le seul coût d'une mission ordinaire est une commande qui sort vraiment, comme une installation de paquet : la poussée
-sur un dépôt privé se demande, et une page lue ensuite aussi.
+Le coût d'une mission ordinaire est une question de plus, à la poussée sur un dépôt privé, quand l'agent a lancé une
+commande ou un outil que TaskForce ne sait pas rester dans la copie, comme une installation de paquet ou une commande
+que la personne accorde ; une page lue ensuite se demande aussi.
 
 **L'agent coche sa propre issue sans demander** (V143). Cocher une ligne de la liste de l'issue de la mission ne sort
 pas de TaskForce : le socle 2 la compte comme une écriture du bac à sable, jamais trois à la fois, en mission stricte
