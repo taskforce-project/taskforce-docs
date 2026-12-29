@@ -67,7 +67,8 @@ contenu du dehors, un commentaire qu'un agent a écrit aussi (V140), par la miss
    `.home.arpa`, `.lan`, `.intranet`, `.corp`, `.localdomain`, `.home`, les noms réservés aux essais et aux exemples
    (`.test`, `.example`, `.invalid`), un service d'une grappe Kubernetes (`.svc`). Elle reste demandée. Un hôte se
    compare sans casse ni points finaux, au socle comme dans une règle (`host`) : `LOCALHOST.` est `localhost` (R159 : F1,
-   M2, F4). Une commande (`curl`, `wget`) n'est pas une lecture du web : elle reste une action inconnue, donc demandée.
+   M2, F4). Une commande (`curl`, `wget`) n'est pas une lecture du web : elle reste une action inconnue, donc demandée, et
+   ce qu'elle rapporte est un contenu du dehors (#616).
 4. **R1 reste entier pour tout le reste** : les écritures, les poussées, les pull requests vers un dépôt public, les fusions,
    les écritures dans un outil de l'entreprise (`mcp.write`).
 5. **Le socle porte un numéro.** Le paquet de règles dit le socle pour lequel il est émis (`floor: 2`) ; le moteur juge avec
@@ -327,15 +328,18 @@ vérificateur juge les mêmes règles, avec une minute de marge entre l'heure o�
 
 **La carte dit ce qui part, et pourquoi elle se redemande** (V145). En tête, une ligne dit ce qui part : les commits, les
 fichiers que la pull request changera, comptés comme GitHub les comptera (depuis l'ancêtre commun avec la base), la
-branche, la base, le dépôt et sa visibilité. L'empreinte de l'accord couvre ce nombre de fichiers. Le runner lit la base
+branche, la base, le dépôt et sa visibilité. L'empreinte de l'accord couvre ce nombre de fichiers ; le dossier le garde, et le vérificateur le compare
+(#616 ; un dossier qui ne le porte pas reste bon). Le runner lit la base
 et la branche sur le dépôt que la carte nomme : `origin` lit et pousse sur un seul dépôt GitHub, chacune de ses adresses
-comprise, ou rien ne part. La visibilité se relit entre l'accord et la poussée : changée, rien ne part, et la carte se
+comprise, ou rien ne part ; il lit la base, pousse et relit la branche à l'adresse même où `origin` pousse, vérifiée
+une fois, et les commits se rendent inertes et se comptent sur la base que la carte lit (#616). La visibilité se relit entre l'accord et la poussée : changée, rien ne part, et la carte se
 redemande en disant ce que la personne, ou les règles, avaient permis. Une pull request accordée avec sa poussée qui se
 redemande dit pourquoi, en une phrase, avec l'heure de l'accord : plus de 15 minutes, une autre pull request que celle
 que la personne a lue, la visibilité changée, des règles qui demandent plus, un accord déjà servi. Le serveur garde la
 raison et l'accord visé (`not_covered`, `not_covered_by`). Une pull request qui se demande seule montre son titre et son
-corps, et s'ouvre avec eux. Une poussée dont les commits ne tiennent pas sur la carte dit combien partent, et que la pull
-request se demandera après (`unshown_commits`).
+corps, et s'ouvre avec eux ; elle se relit à la visibilité du moment juste avant de s'ouvrir, et se redemande si elle a
+changé (#616). Une poussée dont les commits ne tiennent pas sur la carte dit combien partent, et que la pull
+request se demandera après (`unshown_commits`) ; la carte de cette pull request le redit (#616).
 
 **Ce que la personne voit** (B2b, la mesure). Le moteur, les faits et l'accord du code, rejoués sur les 18 missions du
 seed (WEB-3 a trois lignes à cocher), hooks dans l'ordre de Claude Code : cartes par mission, dépôt public / privé /
@@ -356,8 +360,46 @@ sans dépôt, avant que le runner lise les réponses du serveur MCP (B2a) puis a
 Une tâche écrite par la personne qui dit de lire un ticket sur le dépôt GitHub public du projet : une carte du début à
 la pull request (la poussée et la pull request ensemble), que l'agent lise la page du ticket, que son adresse soit
 écrite dans la tâche ou qu'il la compose ; la mission est marquée dès la page lue. `gh issue view` est refusé par la
-règle par défaut (`no-agent-gh`) : rien n'est lu par là. « Une seule demande » se dit de la livraison, pas de toute la
+règle par défaut (`no-agent-gh`) : rien n'est lu par là ; un espace qui le permet marque la mission dès que son
+résultat arrive (#616). « Une seule demande » se dit de la livraison, pas de toute la
 mission : une page que personne n'a donnée, après un contenu du dehors, se demande encore.
+
+**Une commande qui sort de la copie rapporte un contenu du dehors** (#616). Une commande sort de la copie de l'agent
+quand la règle qui juge l'un de ses morceaux ne la classe ni en lecture ni en écriture dans la copie, ou quand aucune
+règle ne la classe ; une commande composée se juge morceau par morceau, et une commande qui reste dans la copie (git
+local, lectures, écriture dans la copie) ne marque rien. Ce qu'elle rapporte met la mission en `untrusted` dès que
+l'agent reçoit son résultat, réussie ou non, qu'une règle ou une personne l'ait laissée partir ; un résultat que la
+sortie de Claude Code ne montre pas à temps, ou en fin de session, compte comme reçu. Le dossier le garde (`output`, au
+seul dossier, avec l'empreinte de l'appel) ; le serveur dit à la réclamation qu'il le garde (`keepsCommandOutputs`),
+sinon le runner compte la commande dès qu'elle part ; une reprise dont la chaîne en a reçu un part avec
+(`outside: command`). Le vérificateur et la page veulent `untrusted` sur chaque action de l'agent après le premier
+résultat d'une telle commande, ou, sans lui, après la décision ou l'accord qui l'a laissée partir.
+
+**Les programmes connus pour sortir** marquent la mission quelle que soit la classe que la règle de l'espace leur
+donne : la règle décide si la commande passe, jamais qu'elle n'est pas sortie. Une seule liste pour le runner et le
+vérificateur (`KNOWN_TO_LEAVE`) : GitHub (`gh`) ; le web (`curl`, `wget`) ; un autre ordinateur (`ssh`, `scp`,
+`sftp`) ; un dépôt distant (`git fetch`, `pull`, `clone`, `ls-remote`) ; les installations de paquets (`npm`, `pnpm`,
+`yarn`, `pip`, `uv`, `cargo`, `go`, `gem`, `bundle`, `composer`, `apt`, `brew`, `winget`, `choco`, par leurs
+sous-commandes qui installent). Un programme se lit à travers ce qui le lance sans le changer (`sudo`, `env`,
+`timeout` et les autres) ; `npx` n'y est pas : les missions ordinaires lancent `npx tsc`. **La limite** : un programme
+que TaskForce ne connaît pas, classé en lecture par l'espace, est cru ; la page de vérification dit quand TaskForce a
+cru la règle d'un espace.
+
+**Ce que coûtent les commandes** (#616, la mesure). Les mêmes 18 missions, cartes par mission, dépôt public / privé /
+sans dépôt, avec B2b puis avec #616.
+
+| Mission | Façon de travailler | B2b | #616 |
+| --- | --- | --- | --- |
+| Ordinaire ou état léger | le brief, les lectures, git et lectures dans la copie, `npm test` refusé, le web | voir plus haut | inchangé |
+| Ordinaire ou état léger | une installation de paquet, réussie ou non ; une commande composée avec `curl` ; un script du dépôt | 2 / 1 / 1 | 2 / 2 / 1, marquée |
+| Ordinaire | un paquet, puis une page | 2 / 2 / 1 | 2 / 3 / 2 |
+| Stricte (issue importée) | toutes | voir plus haut | inchangé |
+| Un espace qui permet `gh issue view`, classé `read` | ordinaire ou état léger | 1 / 0 / 0 | 1 / 1 / 0, marquée |
+| Un espace qui classe toute commande en lecture et la permet | `gh`, `curl`, `ssh`, `git fetch`, `pip install` | 1 / 0 / 0 | 1 / 1 / 0, marquée |
+| Le même espace | `make build`, que TaskForce ne connaît pas | 1 / 0 / 0 | inchangé, non marquée |
+
+Le seul coût d'une mission ordinaire est une commande qui sort vraiment, comme une installation de paquet : la poussée
+sur un dépôt privé se demande, et une page lue ensuite aussi.
 
 **L'agent coche sa propre issue sans demander** (V143). Cocher une ligne de la liste de l'issue de la mission ne sort
 pas de TaskForce : le socle 2 la compte comme une écriture du bac à sable, jamais trois à la fois, en mission stricte
