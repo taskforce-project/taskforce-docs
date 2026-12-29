@@ -146,10 +146,14 @@ Zoom et PagerDuty (« Les outils du répertoire de Claude », plus bas).
   was shared with the workspace. Tick the box to share it through your account. », car cocher partage son compte à
   elle. L'écriture ne se coche jamais pour elle : « This tool could also make changes. Tick the box to allow it
   again. ». Une reconnexion garde ce que la personne a choisi, à chaque renouvellement aussi : sans l'écriture, elle ne
-  la garde pas, même chez un éditeur qui redit les portées déjà accordées. Une connexion d'une version précédente, qui
-  n'a pas gardé ses portées demandées, ne va pas au-delà de ce qu'elle tenait. Une connexion en lecture seule n'écrit
-  jamais : Cortex ne voit un outil d'écriture (poster dans Teams) que si l'éditeur en a accordé la portée, et l'outil la
-  vérifie encore au moment de l'appel. Un renouvellement et une reconnexion de la même connexion ne se croisent pas.
+  la garde pas, même chez un éditeur qui redit les portées déjà accordées. Une connexion qui ne sait pas ce que la
+  personne a choisi (faite par une version précédente, sans ses portées demandées) ne fait que lire : poster dans Teams
+  ou ranger dans OneDrive ou Google Drive demande de la reconnecter (« Reconnect … and allow changes »), la fiche propose
+  alors de rendre l'écriture que l'éditeur avait accordée, et la lecture ne change pas. Une connexion en lecture seule
+  n'écrit jamais : Cortex ne voit un outil d'écriture (poster dans Teams) que si l'éditeur en a accordé la portée, et
+  l'outil la vérifie encore au moment de l'appel. Hors de toute transaction, un renouvellement et une reconnexion de la
+  même connexion ne se croisent pas ; appelé dans la transaction d'un appelant (ranger un document), le renouvellement
+  s'écrit encore dans celle-ci : il aura plus tard sa propre transaction.
 - **Déconnecter** révoque chez l'éditeur quand il le permet : « Disconnected. Your access was revoked at … » ; sinon
   « Disconnected here. … doesn't let TaskForce revoke the access: remove TaskForce in your … settings. »
 - Un outil que le préréglage ne classe pas est une écriture : Cortex demande avant de s'en servir (R158).
