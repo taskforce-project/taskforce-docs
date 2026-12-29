@@ -686,20 +686,22 @@ qui ne peut pas aboutir.
   neuf, aux identifiants neufs : la personne devra pouvoir relier son travail à son nouveau compte.
 - **Le travail d'une version d'avant**, laissé dans un dossier sous un compte quand personne n'était connecté, sans
   profil qui le porte : comptes éteints, aucune connexion ne peut le retrouver. La coque lit le compte dans la base du
-  dossier (`desktop/src/earlier-work.ts`, `postgres --single`, sans port et sans rien changer dans les tables),
-  seulement là où le poste
-  garde le mot de passe de la base sous un identifiant qui redonne le nom du dossier, et seulement si la base nomme ce
-  seul compte. Le nom du dossier ne prouve rien (qui écrit le dossier écrit la base) : l'empreinte est un contrôle de
+  dossier (`desktop/src/earlier-work.ts`, `postgres --single`, sans port et sans rien changer dans les tables, une
+  personne par ligne en JSON, où sauts de ligne et guillemets sont échappés), seulement là où le poste garde le mot de
+  passe de la base sous un identifiant qui redonne le nom du dossier, et seulement si la base nomme ce seul compte. Le nom du dossier ne prouve rien (qui écrit le dossier écrit la base) : l'empreinte est un contrôle de
   cohérence, qui écarte un dossier abîmé et choisit le bon compte quand la base en a plusieurs. L'accueil propose ce
   travail au-dessus du nom (« Open the work linked to … »), et Réglages > Account le range avec les autres travaux du
   poste, après la même confirmation. Il devient un profil relié au compte lu (`settings.addEarlierWork`), sans compte
   connecté, ni session, ni licence : le compte lu n'est qu'un lien. Un dossier illisible ne s'ouvre pas ; l'accueil,
-  au-dessus du nom, et Réglages disent où écrire, l'adresse sélectionnable.
+  au-dessus du nom, et Réglages disent où écrire, une fois, l'adresse sélectionnable. Avec un travail proposé ou déjà
+  listé, la note parle d'« Other work from an earlier version », et, à l'accueil, elle précède le « or ».
 - **Ce que la personne voit** : l'accueil propose de commencer avec un nom, et au-dessus le travail d'une version
   d'avant. Réglages > Account dit « TaskForce works on this computer without an account. Using it with a team, or have
-  a question? Write to us at contact@taskforce-project.fr. » ; la carte d'un travail sans compte s'appelle « Your work
-  on this computer », un travail relié montre son adresse en texte ; ni « Manage account online » ni « Sign out ». Le
-  menu du compte n'a ni « Sign in » ni « Log out ». La carte de l'offre dit « TaskForce is free. » et n'annonce pas
+  a question? Write to us at contact@taskforce-project.fr. » ; la carte du travail ouvert s'appelle « Your work on this
+  computer », relié ou non, et un travail relié dit « Made with the TaskForce account {email}. Those accounts are
+  closed: the work stays here. », l'adresse en texte ; ni « Manage account online » ni « Sign out », ni l'aide « Each
+  person on this computer can keep their own work. » (rien ne commence un autre travail depuis Réglages). Le menu n'a ni
+  « Sign in » ni « Log out », et l'onboarding ne montre pas l'adresse technique d'un travail sans compte. La carte de l'offre dit « TaskForce is free. » et n'annonce pas
   d'offre d'équipe.
 - **La confidentialité** (la page Privacy, les mentions légales, Réglages > Privacy & Data) : « TaskForce needs no
   account. The online accounts of earlier versions are closed, and we have no copy of them. », puis où écrire pour
