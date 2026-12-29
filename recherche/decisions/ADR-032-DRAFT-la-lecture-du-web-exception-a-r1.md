@@ -337,7 +337,8 @@ aucun réglage de git n'envoie l'adresse vérifiée ailleurs : lu avant la carte
 la relecture de la branche et l'ouverture de la pull request (#616). Les réglages de git du dépôt se relèvent à la
 préparation, avant l'agent, et se comparent entrée par entrée aux mêmes moments : changés, rien ne part, et le travail
 reste commité dans le dossier de la mission ; seuls quelques réglages que git ou une autre mission du même clone écrivent
-d'eux-mêmes ne comptent pas. Les fichiers LFS ne partent que si aucun réglage ne donne à Git LFS une autre adresse. Un
+d'eux-mêmes ne comptent pas. Les fichiers LFS partent à l'adresse vérifiée de la branche, et seulement si aucun réglage
+ne donne à Git LFS une autre adresse. Un
 agent ne change pas les réglages de git : `git config` est refusé sans rien demander (`cap:git-settings`, une décision
 du runner que les vérificateurs connaissent) (#616). La visibilité se relit entre l'accord et la poussée : changée, rien ne part, et la carte se
 redemande en disant ce que la personne, ou les règles, avaient permis. Une pull request accordée avec sa poussée qui se
