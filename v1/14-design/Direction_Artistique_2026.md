@@ -3,7 +3,7 @@ id: direction-artistique-2026
 title: Direction artistique 2026 - du portfolio aux surfaces douces
 doc_type: design
 statut: applique
-version: 0.3
+version: 0.4
 date: "30/12/2026"
 auteur: Pierre MICHEL
 review_cycle: on-change
@@ -16,7 +16,7 @@ related:
 
 # Direction artistique 2026 : du portfolio aux surfaces douces
 
-**Version :** 0.3 (nouveau visage de décembre 2026 au §8 : le site est fait, l'application suit)
+**Version :** 0.4 (nouveau visage de décembre 2026 au §8 : le site et l'application sont faits, pas encore en ligne)
 **Date :** 30/12/2026
 **Auteur(s) :** Pierre MICHEL
 
@@ -219,5 +219,32 @@ fait, ni qu'un dossier est infalsifiable ou conforme à une norme ; ce qu'une v�
 
 ### 8.3 L'application
 
-> **À compléter** avec la branche qui refait l'application : ses règles propres, son thème sombre, ce qui est gardé et ce
-> qui part. Les valeurs vont au [[Design_System]] §11.
+Fait sur la branche `feat/soft-look` (30/12/2026), pas encore en ligne. Les valeurs sont au [[Design_System]] §11.
+
+Les neuf règles du site valent ici. L'application en ajoute huit, parce qu'on y travaille des heures et qu'on y accorde
+des droits :
+
+1. **Un fond, un panneau.** La barre de gauche est posée sur le fond de la fenêtre, sans surface à elle ; le contenu vit
+   dans un seul panneau arrondi. La barre de titre et le fond de démarrage de la fenêtre Windows ont la même couleur.
+2. **Le thème sombre a les mêmes rôles.** Le plein y devient blanc, à texte noir. Ce n'est pas le clair inversé : chaque
+   surface y a sa valeur, et le creux d'une colonne reste plus sombre que les cartes qu'il porte.
+3. **Le noir plein ne sert ni à filtrer ni à cocher une liste.** Il dit « on est ici » (menu, étape) et « l'action de la
+   page ». Un onglet qui trie une liste se pose en clair ; un choix parmi plusieurs prend un contour.
+4. **Accorder n'est jamais un accident.** Aucun raccourci ne valide une demande, et le bouton qui accorde ne reçoit jamais
+   le clavier tout seul.
+5. **Aucun chiffre inventé.** Le centre de la roue montre un nombre vrai (fichiers, tests, demandes) ou seulement le nom
+   de l'étape.
+6. **La roue ne remplace rien.** La liste des étapes reste ce qu'on lit au clavier et à la voix ; la roue est muette pour
+   un lecteur d'écran, et s'efface quand la place manque. Pareil pour la palette « Where to? » (Ctrl+K).
+7. **La densité reste** : 28, 32 et 36 px pour les contrôles. Le nouveau visage ne fait perdre aucune ligne.
+8. **Les réglages d'accès gagnent toujours** : contraste élevé, tailles de texte, police adaptée, mouvement réduit. En
+   contraste élevé, une surface qui ne se voyait qu'à son ombre prend un vrai bord, et le halo s'éteint.
+
+**Ce qui est gardé** : la place de chaque chose, les raccourcis, les textes de sécurité d'une livraison, la palette des
+statuts et des priorités, les tuiles de couleur des projets, les peintures de la connexion.
+
+**Ce qui part** : les angles droits, les bordures autour de chaque bloc, le bouton bleu à liseré, les libellés en
+capitales espacées, le grand « 404 » rayé.
+
+**Les mots** suivent le menu partout où la personne les lit : « Projects » et non « Operations », « My work » et non
+« My queue », « Cycle » et non « Sprint ». Les noms du code et les adresses n'ont pas changé.

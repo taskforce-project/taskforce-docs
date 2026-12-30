@@ -3,7 +3,7 @@ id: design-system
 title: Design system et charte graphique de TaskForce
 doc_type: design
 statut: valide
-version: 2.1
+version: 2.2
 date: "30/12/2026"
 auteur: Pierre MICHEL
 tags: [design, ui, ux, tokens, couleurs, typographie, shadcn, radix, tailwind]
@@ -314,8 +314,127 @@ tombaient à 1,9:1 sur les traits sombres d'un paysage.
 
 ## 11. L'application : nouveau visage
 
-> **À compléter** avec la branche qui refait l'application : jetons clairs et sombres, rayons, boutons, halo, roue,
-> contrastes des deux thèmes. Cette section remplacera alors les §1 à §9.
+> **Source de vérité** : `frontend/app/globals.css` (jetons), `frontend/components/ui/` (composants de base).
+> Branche `feat/soft-look`, pas encore en ligne. Les règles sont dans [[Direction_Artistique_2026]] §8.3.
+>
+> Cette section remplace les valeurs des §1 à §9. En restent justes : l'usage des formes et des séries (§2.3), les
+> icônes (§6), l'espacement (§7) et le mode daltonien (§8).
+
+### 11.1 Couleurs
+
+| Jeton | Clair | Sombre | Rôle |
+| ----- | ----- | ------ | ---- |
+| `--canvas` / `--canvas-high` | `#eceef4` / `#fafbfd` | `#0a0c11` / `#141821` | le fond de la fenêtre, sa lumière au centre |
+| `--background` | `#ffffff` | `#13161d` | le panneau |
+| `--card` / `--popover` | `#ffffff` | `#171a22` / `#1b1f29` | carte ; menu et fenêtre |
+| `--block` / `--block-hover` | `#e9ebf3` / `#dde0eb` | `#212632` / `#2b3140` | bloc, étiquette neutre |
+| `--block-soft`, `--muted`, `--field` | `#f4f5f9` | `#191d26` | bloc discret, champ |
+| `--well` | `#f4f5f9` | `#0e1118` | le creux qui porte des cartes (colonne du tableau) |
+| `--soft` / `--soft-hover` | `#374992` à 11 % / 18 % | `#8fa5dd` à 11 % / 18 % | bouton secondaire : un voile, visible sur toute surface |
+| `--foreground` | `#14161c` | `#f2f3f7` | texte principal |
+| `--muted-foreground` | `#4b5060` | `#b4b9c8` | texte secondaire |
+| `--subtle` | `#646a7a` | `#9298a9` | texte tertiaire |
+| `--primary` / `--primary-hover` | `#14161c` / `#2c303b` | `#f2f3f7` / `#d9dce6` | **l'action principale, l'endroit où l'on est** |
+| `--primary-foreground` | `#ffffff` | `#14161c` | texte posé dessus |
+| `--brand`, `--ring` | `#2f6bf6` | `#5b8cff` | la marque : repère du clavier, sélection, travail en cours |
+| `--destructive` | `#b8321a` | `#ff7a5c` | geste qui détruit, échec |
+| `--border` / `--input`, `--rule` | `#e2e4ed` / `#d6d9e5` | `#252a36` / `#323949` | les rares traits |
+| `--control-line` | `#7f8598` | `#767d92` | bord d'une case ou d'un interrupteur éteint |
+
+Les états, par paires fond teinté et encre :
+
+| Famille | Clair | Sombre |
+| ------- | ----- | ------ |
+| bleu | `#e9f0ff` / `#1e4fc4` | `#14213f` / `#a9c1ff` |
+| rouge | `#fdece7` / `#a92d16` | `#33170f` / `#ff9479` |
+| vert | `#e8f5ee` / `#23623d` | `#12291d` / `#86d9a6` |
+| citron | `#f3f9dc` / `#4b6412` | `#1d2610` / `#cfe985` |
+| jaune | `#fff4dc` / `#7d4b00` | `#2e230d` / `#ffc666` |
+| rose | `#fdeef5` / `#96305f` | `#311827` / `#ff9ccb` |
+| ciel | `#e9f0ff` / `#2450ae` | `#14213f` / `#a9c1ff` |
+
+Jaune : une règle pas suivie, ou quelque chose attend la personne. Rouge : dossier modifié, échec, geste qui détruit.
+
+**Deux pièges.** `text-primary` n'est plus bleu : un lien ou un état « en cours » prend `text-ink-blue`. Et
+`bg-primary` n'est plus une couleur : une jauge peut l'utiliser, une catégorie jamais.
+
+### 11.2 Coins, ombres, tailles
+
+| Classe | Valeur | Pour |
+| ------ | ------ | ---- |
+| `rounded-sm` | 6 px | petites pièces : touche, ligne de menu, case, pastille carrée |
+| `rounded-md` | 10 px | contrôles : champ, bouton d'icône, ligne qu'on choisit |
+| `rounded-lg`, `rounded-xl` | 14 px | cartes et panneau |
+| `rounded-2xl` et plus | 20 px | fenêtres |
+| `rounded-full` | pilule | bouton à texte, étiquette, onglet |
+
+`rounded` tout court (4 px) ne sert plus. Un coin intérieur est plus petit que celui qui l'entoure.
+
+Les ombres sont froides (`#1a1f33`) et portent leur propre filet : `shadow-card` pour une carte, `shadow-raised` pour
+le panneau et la barre d'écriture, `shadow-window` pour une fenêtre. Une surface qui en a une n'a pas de bordure.
+
+Deux tailles de texte s'ajoutent à l'échelle : `text-2xs` (11 px) et `text-ui` (13 px, titres de barre et de volet).
+Elles sont en rem, donc suivent le réglage de taille du texte. Une nouvelle taille nommée se déclare aussi dans
+`lib/utils.ts`, sans quoi `cn` la prend pour une couleur et l'efface.
+
+### 11.3 Composants
+
+| Composant | Ce qu'on voit |
+| --------- | ------------- |
+| `Button` `default` | pilule pleine ; halo sous la souris ou au clavier ; une seule par zone |
+| `Button` `outline`, `secondary` | pilule en voile, sans bord |
+| `Button` `icon` | carré arrondi (10 px), pas une pilule |
+| `Badge` | pilule, paire teinte et encre, sans bord |
+| `TabsList` | gouttière en voile ; l'onglet ouvert est plein. `variant="filter"` quand il trie une liste : il se pose en clair |
+| Choix parmi plusieurs | `bg-block-soft` et contour `ring-1 ring-inset ring-primary` |
+| Carte d'une conversation | `rounded-lg bg-card p-3 shadow-card` ; fond jaune quand elle attend un accord |
+| `DataTable` | l'en-tête n'est un bouton que s'il trie ; une colonne sans titre donne son nom par `name` |
+| `ErrorScreen` | un panneau sur le fond, le code une fois, le rouge seulement pour une panne |
+| `BrandMark` | le monogramme, noir en clair, blanc en sombre |
+
+### 11.4 Le halo et la roue
+
+**Le halo** (`#ff9a3d`, `#ffc65a`, `#4cc3ff`, `#2f6bf6`) s'allume sur le bouton principal qu'on touche, sur le secteur
+actif de la roue et sur ce qui travaille à l'instant. Jamais deux fixes à l'écran, jamais un décor.
+
+**La roue** (`components/ui/dial.tsx`) sert deux fois :
+
+- **La mission** (`components/delivery/mission-wheel.tsx`) : cinq secteurs, l'étape en cours en plein, un nombre vrai au
+  centre. Petite dans un volet étroit, grande à partir de 660 px.
+- **La palette Ctrl+K** (`components/palette-wheel.tsx`) : « Where to? », les destinations de l'app, tant que rien n'est
+  tapé et que la fenêtre fait au moins 760 px de large et 560 de haut.
+
+Dans les deux cas, la liste d'à côté porte tout : la roue n'a ni arrêt au clavier ni texte pour un lecteur d'écran.
+
+### 11.5 Mouvement
+
+180 ms, courbe `ease-soft`, à peine élastique. Avec `prefers-reduced-motion`, toute animation et toute transition
+s'arrêtent.
+
+### 11.6 Contraste élevé
+
+`html.high-contrast` force des valeurs claires, dans les deux thèmes : texte noir, fonds blancs, plus d'ombre ni de halo.
+Ce qui ne tenait qu'à une ombre ou à un voile (carte, panneau, bouton secondaire, étiquette, onglets, touche) prend un
+bord noir. Quand Windows impose ses propres couleurs (`forced-colors`), les mêmes éléments gardent un bord.
+
+### 11.7 Contrastes
+
+Calculés le 30/12/2026 sur les jetons. Seuils : 4,5:1 pour le texte, 3:1 pour le grand texte, les icônes et les bords
+d'un contrôle.
+
+| Encre | Panneau | Fond | `--block` | `--block-hover` |
+| ----- | ------- | ---- | --------- | --------------- |
+| `--foreground` | 18,1 / 16,3 | 15,6 / 17,6 | 15,2 / 13,6 | 13,7 / 11,7 |
+| `--muted-foreground` | 8,0 / 9,2 | 6,9 / 10,0 | 6,7 / 7,7 | 6,1 / 6,6 |
+| `--subtle` | 5,4 / 6,3 | 4,7 / 6,8 | 4,5 / 5,2 | **4,1** / 4,5 |
+| `--ink-blue` | 7,1 / 10,1 | 6,1 / 11,0 | 5,9 / 8,5 | 5,4 / 7,3 |
+| `--destructive` | 6,0 / 7,1 | 5,2 / 7,6 | 5,0 / 5,9 | 4,5 / 5,1 |
+
+Dans chaque case : clair / sombre. Texte sur le plein : 18,1 / 16,3, et 13,2 au survol. Encres d'état sur leur teinte :
+de 6,0 à 6,7 en clair, de 7,7 à 11,7 en sombre. `--control-line` : 3,7 / 4,4 sur le panneau.
+
+`--subtle` ne va ni sur `--block-hover`, ni sur un voile `--soft` posé sur un bloc ou sur le fond (3,9 en clair) :
+prendre `--muted-foreground`. `--brand` ne porte pas de petit texte sur un bloc (3,9) : prendre `--ink-blue`.
 
 ---
 
