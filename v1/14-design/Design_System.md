@@ -407,10 +407,23 @@ actif de la roue et sur ce qui travaille à l'instant. Jamais deux fixes à l'é
 
 Dans les deux cas, la liste d'à côté porte tout : la roue n'a ni arrêt au clavier ni texte pour un lecteur d'écran.
 
+Une étape qui a échoué prend la teinte rouge (`tint-red`, icône `ink-red`), montrée ou non. Là où la mission s'est arrêtée,
+ou là où une étape a échoué, le centre dit « Stopped » ou « Failed » sous le nom de l'étape, sans nombre.
+
 ### 11.5 Mouvement
 
-180 ms, courbe `ease-soft`, à peine élastique. Avec `prefers-reduced-motion`, toute animation et toute transition
-s'arrêtent.
+180 ms, courbe `ease-soft`, à peine élastique. En mouvement réduit, toute animation et toute transition s'arrêtent ; un
+fondu sans déplacement peut rester.
+
+Le mouvement réduit vient du système ou de l'app (« Reduce motion », Settings, Accessibility), et la règle est la même en
+CSS et en JavaScript :
+
+- le réglage de l'app allumé suffit, quoi que dise le système ;
+- éteint, le système décide : l'app ne remet jamais de mouvement là où il le refuse.
+
+Un composant écrit `motion-reduce:` (la variante lit les deux réglages) ; ce qui bouge par JavaScript passe par
+`lib/hooks/use-reduced-motion.ts`, jamais par la requête média seule. Un script en tête de page (`lib/first-paint.ts`)
+pose le réglage avant le premier affichage.
 
 ### 11.6 Contraste élevé
 
