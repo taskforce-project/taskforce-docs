@@ -278,8 +278,8 @@ le site en WebP de 1280, 1920 et 2880 px ; les crédits sont dans les mentions l
 présentation, et une autre en ferme la plupart ; les pages légales n'en ont pas.
 
 - **Le bas de l'image se fond dans la page** (`.backdrop-fade`).
-- **Un voile blanc très doux** passe derrière le texte (`.backdrop-veil-top`, `.backdrop-veil-center`), plus large sur
-  téléphone, où le texte prend presque toute la largeur.
+- **Un voile blanc très doux** passe derrière le texte (`.backdrop-veil-top`, `.backdrop-veil-center`), plus large quand
+  le texte prend presque toute la largeur : sur téléphone, et jusqu'à 1023 px au milieu d'une bande.
 - **Le texte y prend sa propre encre** (`--on-paint`), y compris l'intitulé, l'accroche et le premier titre placé sous
   une peinture.
 - **Le nom peint du pied de page** charge des bandes à sa taille (640, 1280 et 1920 px, de 16 à 91 Ko), pas la peinture
