@@ -205,7 +205,7 @@ tourne dans les tests Playwright (`a11y.spec.ts`).
 ## 10. Le site : nouveau visage (30/12/2026)
 
 > **Source de vérité** : `landing-page/src/styles/global.css` (jetons et classes communes), `landing-page/src/components/`.
-> Branche `feat/site-soft-look`, pas encore en ligne. Le site n'a qu'un thème, le clair.
+> Sur `dev` depuis le 30/12/2026 (taskforce-fullstack, PR 619), pas encore en production. Le site n'a qu'un thème, le clair.
 
 ### 10.1 Couleurs
 
@@ -315,7 +315,7 @@ tombaient à 1,9:1 sur les traits sombres d'un paysage.
 ## 11. L'application : nouveau visage
 
 > **Source de vérité** : `frontend/app/globals.css` (jetons), `frontend/components/ui/` (composants de base).
-> Branche `feat/soft-look`, pas encore en ligne. Les règles sont dans [[Direction_Artistique_2026]] §8.3.
+> Sur `dev` depuis le 30/12/2026 (taskforce-fullstack, PR 620), pas encore en production. Les règles sont dans [[Direction_Artistique_2026]] §8.3.
 >
 > Cette section remplace les valeurs des §1 à §9. En restent justes : l'usage des formes et des séries (§2.3), les
 > icônes (§6), l'espacement (§7) et le mode daltonien (§8).

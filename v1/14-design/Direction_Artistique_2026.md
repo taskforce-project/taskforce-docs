@@ -16,7 +16,7 @@ related:
 
 # Direction artistique 2026 : du portfolio aux surfaces douces
 
-**Version :** 0.4 (nouveau visage de décembre 2026 au §8 : le site et l'application sont faits, pas encore en ligne)
+**Version :** 0.4 (nouveau visage de décembre 2026 au §8 : le site et l'application sont sur `dev`, pas encore en production)
 **Date :** 30/12/2026
 **Auteur(s) :** Pierre MICHEL
 
@@ -186,7 +186,7 @@ une phrase : **des surfaces plutôt que des lignes, et une seule chose forte par
 
 ### 8.2 Le site
 
-Fait sur la branche `feat/site-soft-look` (30/12/2026), pas encore en ligne. Les valeurs sont au [[Design_System]] §10.
+Sur `dev` depuis le 30/12/2026 (PR 619), pas encore en production. Les valeurs sont au [[Design_System]] §10.
 
 **Les règles**
 
@@ -219,7 +219,7 @@ fait, ni qu'un dossier est infalsifiable ou conforme à une norme ; ce qu'une v�
 
 ### 8.3 L'application
 
-Fait sur la branche `feat/soft-look` (30/12/2026), pas encore en ligne. Les valeurs sont au [[Design_System]] §11.
+Sur `dev` depuis le 30/12/2026 (PR 620), pas encore en production. Les valeurs sont au [[Design_System]] §11.
 
 Les neuf règles du site valent ici. L'application en ajoute huit, parce qu'on y travaille des heures et qu'on y accorde
 des droits :
