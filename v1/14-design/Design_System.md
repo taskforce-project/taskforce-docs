@@ -386,7 +386,8 @@ Elles sont en rem, donc suivent le réglage de taille du texte. Une nouvelle tai
 | `Button` `icon` | carré arrondi (10 px), pas une pilule |
 | `Badge` | pilule, paire teinte et encre, sans bord |
 | `TabsList` | gouttière en voile ; l'onglet ouvert est plein. `variant="filter"` quand il trie une liste : il se pose en clair |
-| Choix parmi plusieurs | `bg-block-soft` et contour `ring-1 ring-inset ring-primary` |
+| Réglage à deux ou trois valeurs | gouttière `bg-block` ; la valeur choisie se pose en clair (`bg-card shadow-card`, `bg-block-hover` en sombre) |
+| Choix parmi plusieurs, filtre en pastilles | contour `ring-1 ring-inset ring-primary`, jamais le plein |
 | Carte d'une conversation | `rounded-lg bg-card p-3 shadow-card` ; fond jaune quand elle attend un accord |
 | `DataTable` | l'en-tête n'est un bouton que s'il trie ; une colonne sans titre donne son nom par `name` |
 | `ErrorScreen` | un panneau sur le fond, le code une fois, le rouge seulement pour une panne |
@@ -416,6 +417,11 @@ s'arrêtent.
 `html.high-contrast` force des valeurs claires, dans les deux thèmes : texte noir, fonds blancs, plus d'ombre ni de halo.
 Ce qui ne tenait qu'à une ombre ou à un voile (carte, panneau, bouton secondaire, étiquette, onglets, touche) prend un
 bord noir. Quand Windows impose ses propres couleurs (`forced-colors`), les mêmes éléments gardent un bord.
+
+La variante `dark:` de Tailwind s'arrête donc là où le contraste élevé commence (`@custom-variant dark`) : sans cela, un
+logo inversé pour le sombre devenait blanc sur blanc. La fenêtre Windows reçoit aussi des boutons foncés.
+
+Une colonne qui porte des mots a une largeur en rem (`w-18`), jamais en pixels : au plus grand texte, elle déborderait.
 
 ### 11.7 Contrastes
 
