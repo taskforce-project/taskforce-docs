@@ -696,6 +696,14 @@ l'empreinte de ce que l'agent a reçu, sous-agents compris. Une lecture que la p
 dossier d'une mission jugée au socle 2 s'exporte au format `taskforce-evidence/2` ; celui d'avant reste au premier, et
 se vérifie comme avant.
 
+Couvert le 31/12 : qui a fait quoi, pour dessiner le travail comme un arbre. Chaque action porte le numéro de son appel
+d'outil et celui de son sous-agent, le même sur sa demande, sa décision, sa demande à une personne et son résultat ;
+chaque sous-agent a son lancement et sa fin (qui l'a lancé, sa consigne, son temps, ses jetons). La fin de la mission
+garde la consommation telle que Claude Code l'annonce, jamais comme une mesure de TaskForce. Une personne peut noter ou
+épingler un événement ou un sous-agent : un événement de plus à la fin de la chaîne, sous un nouveau sceau. Un nombre qui
+manque est inconnu, jamais zéro. L'arbre est ce que rapporte l'ordinateur de l'agent : il aide à comprendre qui a fait
+quoi, il ne le prouve pas ; les décisions des règles n'en dépendent pas. Le contrat : `contracts/README.md`, « The work tree » et « Notes and pins ».
+
 ### 9.3 Sans troncature silencieuse
 
 Aujourd'hui, la chronologie garde 500 événements au plus et coupe les textes à 600 caractères. En v2, le contenu
@@ -704,7 +712,9 @@ garde son empreinte et un résumé. Une limite de taille reste, pour tenir la ch
 s'applique.
 
 Fait le 28/10, première marche : la chronologie affichée garde ses 500 événements, le dossier continue au-delà. Il a
-son plafond, 10 000 événements côté runner comme côté serveur, et le dit par un dernier événement `limit.reached`. Les
+son plafond, 15 000 événements côté runner comme côté serveur (10 000 jusqu'au 31/12 : une action en prend trois depuis
+que son résultat se garde, et le plafond tient environ 5 000 actions, comme avant), et le dit par un dernier événement
+`limit.reached`. Les
 textes restent coupés à 2 000 caractères : le contenu complet dans le stockage de fichiers reste à faire.
 
 ### 9.4 Conservation
